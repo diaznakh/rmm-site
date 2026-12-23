@@ -1,20 +1,9 @@
-{
+﻿{
   "name": "rmm-site",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 5180",
-    "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0 --port 4180",
-    "check": "node scripts/check.mjs"
-  },
-  "dependencies": {
-    "@fontsource-variable/anek-latin": "^5.3.1",
-    "@fontsource/courier-prime": "^5.3.1",
-    "@fontsource/rozha-one": "^5.3.1"
-  },
-  "devDependencies": {
-    "vite": "^8.4.5"
+    "build": "node scripts/build.mjs"
   }
 }
