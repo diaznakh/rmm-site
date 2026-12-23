@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en-IN" data-mode="restaurant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RMM Management System · QR ordering for Srinagar</title>
+  <meta name="description" content="QR ordering and service operations for the cafés, restaurants, boutique hotels and houseboats of Srinagar. One system for tables and rooms.">
+  <meta name="theme-color" content="#111C4E">
+  <meta property="og:title" content="RMM Management System">
+  <meta property="og:description" content="Every table. Every room. One ticket. QR ordering and service operations for Srinagar.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="wrap site-header__row">
+      <a class="wordmark" href="#top" aria-label="RMM home">RMM</a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#guests">Guests</a>
+        <a href="#kitchen">Kitchen</a>
+        <a href="#floor">Floor</a>
+        <a href="#owner">Owner</a>
+        <a href="#loyalty">Loyalty</a>
+      </nav>
+      <a class="btn btn--zafran btn--sm" href="#demo">Request a demo</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1 · HERO -->
+    <section class="band band--hero" id="top" aria-labelledby="hero-title" data-hero>
+      <svg class="lattice" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="khatamband" width="120" height="120" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#C9A65C" stroke-width="1">
+              <path d="M35 0H85L120 35V85L85 120H35L0 85V35Z"/>
+              <path d="M60 18L72 48L102 60L72 72L60 102L48 72L18 60L48 48Z"/>
+              <path d="M35 0L60 18L85 0M120 35L102 60L120 85M85 120L60 102L35 120M0 85L18 60L0 35"/>
+            </g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#khatamband)"/>
+      </svg>
+
+      <div class="wrap hero">
+        <div class="hero__copy">
+          <h1 class="display hero__title" id="hero-title">Every table.<br>Every room.<br>One ticket.</h1>
+          <p class="hero__lede">QR ordering and service operations for the cafés, restaurants, hotels and houseboats of Srinagar.</p>
+          <div class="hero__actions">
+            <a class="btn btn--zafran btn--lg" href="#demo">Request a demo</a>
+            <div class="mode-toggle" role="group" aria-label="Venue mode">
+              <button type="button" data-mode-set="restaurant" aria-pressed="true">Restaurant</button>
+              <button type="button" data-mode-set="houseboat" aria-pressed="false">Houseboat</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage" data-stage>
+          <div class="stage__fit" data-stage-fit>
+            <div class="stage__world" data-stage-world>
+              <div class="plinth" aria-hidden="true"><div class="plinth__top"></div><i class="plinth__edge"></i></div>
+
+              <!-- Owner desktop -->
+              <div class="device device--desk" data-device="desk" role="button" tabindex="0" aria-label="Owner desktop. Bring into focus" style="--x:300px;--y:40px;--z:-90px;--w:560px;--h:340px;--d:18px;">
+                <i class="shadow-contact" aria-hidden="true"></i>
+                <div class="slab">
+                  <div class="slab__face slab__front bezel">
+                    <div class="screen screen--desk">
+                      <div class="mini-side"><b>Orders</b><b>Bills</b><b>Menu</b><b>QR</b><b>Settings</b></div>
+                      <div class="mini-chart">
+                        <p class="mini-chart__title">Sales by hour</p>
+                        <div class="mini-bars"><i style="--v:.32"></i><i style="--v:.55"></i><i style="--v:.78"></i><i style="--v:.92"></i><i style="--v:.6"></i><i style="--v:.42"></i><i style="--v:.48"></i><i style="--v:.68"></i><i style="--v:.74"></i></div>
+                      </div>
+                    </div>
+                    <i class="glass" aria-hidden="true"></i>
+                  </div>
+                  <div class="slab__face slab__back"></div>
+                  <i class="slab__edge e-top"></i><i class="slab__edge e-right"></i><i class="slab__edge e-bottom"></i><i class="slab__edge e-left"></i>
+                </div>
+                <div class="desk-stand" aria-hidden="true"><i></i></div>
+              </div>
+
+              <!-- Slate KDS tablet -->
+              <div class="device device--kds" data-device="kds" role="button" tabindex="0" aria-label="Kitchen screen. Bring into focus" style="--x:150px;--y:282px;--z:70px;--w:420px;--h:262px;--d:14px;">
+                <i class="shadow-contact" aria-hidden="true"></i>
+                <div class="slab">
+                  <div class="slab__face slab__front bezel bezel--slate">
+                    <div class="screen screen--kds">
+                      <div class="kcol"><p>New</p><div class="kt kt--new"><b><span data-code="a">T-01</span></b><span>2 × Kahwa</span></div></div>
+                      <div class="kcol"><p>Preparing</p><div class="kt kt--late"><b><span data-code="b">T-04</span></b><span>Rogan Josh</span><span>Tsot</span></div></div>
+                      <div class="kcol"><p>Ready</p><div class="kt kt--ready"><b><span data-code="c">T-07</span></b><span>Pick up</span></div></div>
+                    </div>
+                    <i class="glass" aria-hidden="true"></i>
+                  </div>
+                  <div class="slab__face slab__back"></div>
+                  <i class="slab__edge e-top"></i><i class="slab__edge e-right"></i><i class="slab__edge e-bottom"></i><i class="slab__edge e-left"></i>
+                </div>
+              </div>
+
+              <!-- Guest phone -->
+              <div class="device device--phone" data-device="phone" role="button" tabindex="0" aria-label="Guest phone. Bring into focus" style="--x:700px;--y:180px;--z:150px;--w:200px;--h:400px;--d:12px;">
+                <i class="shadow-contact" aria-hidden="true"></i>
+                <div class="slab">
+                  <div class="slab__face slab__front bezel bezel--phone">
+                    <div class="screen screen--phone">
+                      <div class="pw-head"><span>Welcome to</span><b class="display-num" data-code="b">T-04</b></div>
+                      <div class="pw-item"><b>Kahwa</b><span>₹120</span></div>
+                      <div class="pw-item"><b>Rogan Josh</b><span>Half ₹290 · Full ₹520</span></div>
+                      <div class="pw-item"><b>Tsot</b><span>₹20</span></div>
+                      <div class="pw-cta">Track my order</div>
+                    </div>
+                    <i class="glass" aria-hidden="true"></i>
+                  </div>
+                  <div class="slab__face slab__back"></div>
+                  <i class="slab__edge e-top"></i><i class="slab__edge e-right"></i><i class="slab__edge e-bottom"></i><i class="slab__edge e-left"></i>
+                </div>
+              </div>
+
+              <!-- Thermal printer + KOT -->
+              <div class="device device--printer" data-device="printer" role="button" tabindex="0" aria-label="Kitchen printer. Bring into focus" style="--x:560px;--y:420px;--z:110px;--w:170px;--h:92px;--d:120px;">
+                <i class="shadow-contact" aria-hidden="true"></i>
+                <div class="kot-clip" aria-hidden="true">
+                  <div class="kot paper" data-kot>
+                    <p class="kot__title">KOT <span data-kot-code>T-04</span></p>
+                    <p>2 × Kahwa</p>
+                    <p>1 × Rogan Josh (Half)</p>
+                    <p>3 × Tsot</p>
+                    <p class="kot__foot">58 mm / 80 mm</p>
+                  </div>
+                </div>
+                <div class="slab">
+                  <div class="slab__face slab__front printer-face"><i class="printer-led"></i></div>
+                  <div class="slab__face slab__back"></div>
+                  <i class="slab__edge e-top printer-top"><i class="printer-slot"></i></i><i class="slab__edge e-right"></i><i class="slab__edge e-bottom"></i><i class="slab__edge e-left"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Brushed brass key tag -->
+            <div class="keytag" data-keytag>
+              <div class="keytag__swing" data-keytag-swing>
+                <i class="keytag__cord" aria-hidden="true"></i>
+                <i class="keytag__shadow" aria-hidden="true"></i>
+                <div class="keytag__twist" data-keytag-twist role="img" aria-label="Brass key tag">
+                  <div class="keytag__layer" style="--i:-2"></div><div class="keytag__layer" style="--i:-1"></div><div class="keytag__layer" style="--i:0"></div><div class="keytag__layer" style="--i:1"></div><div class="keytag__layer" style="--i:2"></div>
+                  <div class="keytag__face keytag__face--front"><span class="engrave">T-04</span></div>
+                  <div class="keytag__face keytag__face--back"><span class="engrave">R-102</span></div>
+                </div>
+                <i class="keytag__ring" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="stage__close" data-stage-close hidden>Close</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · GUESTS -->
+    <section class="band band--paper" id="guests" aria-labelledby="guests-title">
+      <div class="wrap split">
+        <div class="split__copy">
+          <h2 class="display h2" id="guests-title">Guests scan.<br>Nothing to install.</h2>
+          <ul class="rules">
+            <li>Veg and non-veg marks, Half and Full portions</li>
+            <li>Live order tracking and a running tab</li>
+            <li>Table Wi-Fi card and suggestion box</li>
+            <li>Sudoku while the food is cooking</li>
+          </ul>
+        </div>
+
+        <div class="tilt-stage" data-tilt data-reveal>
+          <div class="tilt-body phone3d" data-tilt-body>
+            <div class="slab">
+              <div class="slab__face slab__front bezel bezel--phone">
+                <div class="screen guest" data-guest>
+                  <div class="guest__head">
+                    <h3 class="display guest__title">Menu</h3>
+                    <span class="display-num guest__code" data-code="b">T-04</span>
+                  </div>
+                  <div class="guest__filters">
+                    <button type="button" class="chip-toggle" data-veg-only aria-pressed="false">Veg only</button>
+                  </div>
+                  <ul class="guest__list" aria-label="Menu items">
+                    <li class="dish" data-dish="kahwa" data-veg="true">
+                      <svg class="dish__art" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" fill="#111C4E"/><path d="M28 20h16l-3 8c10 4 12 20 3 26l4 8H24l4-8c-9-6-7-22 3-26z" fill="#C9A65C"/><path d="M45 36c12-2 8-14 16-16M27 34c-12 0-14 14-2 14" fill="none" stroke="#C9A65C" stroke-width="3"/></svg>
+                      <div class="dish__body"><b>Kahwa</b><span class="dish__price"><span data-qty-label>2</span> × ₹120</span></div>
+                      <svg class="mark" viewBox="0 0 20 20" role="img" aria-label="Veg"><rect x="1" y="1" width="18" height="18" fill="none" stroke="#1E6B41" stroke-width="2"/><circle cx="10" cy="10" r="4" fill="#1E6B41"/></svg>
+                      <div class="stepper"><button type="button" data-step="-1" aria-label="One less Kahwa">−</button><output data-qty>2</output><button type="button" data-step="1" aria-label="One more Kahwa">+</button></div>
+                    </li>
+                    <li class="dish" data-dish="rogan" data-veg="false">
+                      <svg class="dish__art" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" fill="#F4A51C"/><circle cx="36" cy="36" r="28" fill="#C9A65C"/><circle cx="36" cy="36" r="22" fill="#A9252F"/><path d="M24 34c6-10 14-6 12 2s-12 8-12-2zM40 38c4-10 14-4 10 4s-10 4-10-4z" fill="#6E1620"/></svg>
+                      <div class="dish__body">
+                        <b>Rogan Josh</b>
+                        <div class="seg" role="group" aria-label="Rogan Josh portion">
+                          <button type="button" data-portion="half" aria-pressed="false">Half ₹290</button>
+                          <button type="button" data-portion="full" aria-pressed="true">Full ₹520</button>
+                        </div>
+                      </div>
+                      <svg class="mark" viewBox="0 0 20 20" role="img" aria-label="Non-veg"><rect x="1" y="1" width="18" height="18" fill="none" stroke="#A9252F" stroke-width="2"/><path d="M10 5l5 9H5z" fill="#A9252F"/></svg>
+                      <div class="stepper"><button type="button" data-step="-1" aria-label="One less Rogan Josh">−</button><output data-qty>1</output><button type="button" data-step="1" aria-label="One more Rogan Josh">+</button></div>
+                    </li>
+                    <li class="dish" data-dish="tsot" data-veg="true">
+                      <svg class="dish__art" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" fill="#A9252F"/><circle cx="36" cy="36" r="26" fill="#E8C27A"/><path d="M20 30l32 12M30 20l12 32M22 44l26-20" stroke="#9C6B2A" stroke-width="3"/></svg>
+                      <div class="dish__body"><b>Tsot</b><span class="dish__price"><span data-qty-label>4</span> × ₹20</span></div>
+                      <svg class="mark" viewBox="0 0 20 20" role="img" aria-label="Veg"><rect x="1" y="1" width="18" height="18" fill="none" stroke="#1E6B41" stroke-width="2"/><circle cx="10" cy="10" r="4" fill="#1E6B41"/></svg>
+                      <div class="stepper"><button type="button" data-step="-1" aria-label="One less Tsot">−</button><output data-qty>4</output><button type="button" data-step="1" aria-label="One more Tsot">+</button></div>
+                    </li>
+                    <li class="dish" data-dish="gushtaba" data-veg="false">
+                      <svg class="dish__art" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" fill="#C9A65C"/><circle cx="36" cy="38" r="24" fill="#EEF0EC"/><circle cx="30" cy="36" r="7" fill="#A9252F"/><circle cx="42" cy="34" r="7" fill="#A9252F"/><circle cx="37" cy="45" r="7" fill="#A9252F"/></svg>
+                      <div class="dish__body"><b>Gushtaba</b><span class="dish__price" data-gushtaba-price><span data-qty-label>0</span> × ₹650</span></div>
+                      <svg class="mark" viewBox="0 0 20 20" role="img" aria-label="Non-veg"><rect x="1" y="1" width="18" height="18" fill="none" stroke="#A9252F" stroke-width="2"/><path d="M10 5l5 9H5z" fill="#A9252F"/></svg>
+                      <div class="stepper"><button type="button" data-step="-1" aria-label="One less Gushtaba">−</button><output data-qty>0</output><button type="button" data-step="1" aria-label="One more Gushtaba">+</button></div>
+                    </li>
+                  </ul>
+                  <div class="guest__tab" aria-live="polite"><span>Running tab</span><b data-tab-total>₹840</b></div>
+                </div>
+                <i class="glass" aria-hidden="true"></i>
+              </div>
+              <div class="slab__face slab__back"></div>
+              <i class="slab__edge e-top"></i><i class="slab__edge e-right"></i><i class="slab__edge e-bottom"></i><i class="slab__edge e-left"></i>
+            </div>
+          </div>
+          <i class="offset-plate" aria-hidden="true"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · KITCHEN PASS -->
+    <section class="band band--slate" id="kitchen" aria-labelledby="kitchen-title">
+      <div class="wrap">
+        <h2 class="display h2" id="kitchen-title">The pass, readable from across the kitchen</h2>
+        <p class="lede">Live timers, urgency colours, all-day counts and 58 mm or 80 mm KOT printing.</p>
+
+        <div class="kds" data-kds>
+          <section class="kds__col kds__col--new" aria-labelledby="kds-new">
+            <h3 id="kds-new">New</h3>
+            <div class="kds__stack" data-col="new">
+              <article class="ticket ticket--new" data-ticket="a" data-start="135">
+                <header><b data-code="a">T-01</b><time data-timer>02:15</time></header>
+                <ul><li data-item="Kahwa" data-n="2">2 × Kahwa</li><li data-item="Haak" data-n="1">1 × Haak</li></ul>
+                <button type="button" class="ticket__act" data-act="start">Start</button>
+              </article>
+            </div>
+          </section>
+          <section class="kds__col kds__col--prep" aria-labelledby="kds-prep">
+            <h3 id="kds-prep">Preparing</h3>
+            <div class="kds__stack" data-col="prep">
+              <article class="ticket ticket--late" data-ticket="b" data-start="1185">
+                <header><b data-code="b">T-04</b><time data-timer>19:45</time></header>
+                <ul class="checks">
+                  <li data-item="Rogan Josh" data-n="1"><label><input type="checkbox"><span>1 × Rogan Josh</span></label></li>
+                  <li data-item="Tsot" data-n="4"><label><input type="checkbox" checked><span>4 × Tsot</span></label></li>
+                  <li data-item="Kahwa" data-n="2"><label><input type="checkbox"><span>2 × Kahwa</span></label></li>
+                </ul>
+              </article>
+            </div>
+          </section>
+          <section class="kds__col kds__col--ready" aria-labelledby="kds-ready">
+            <h3 id="kds-ready">Ready</h3>
+            <div class="kds__stack" data-col="ready">
+              <article class="ticket ticket--ready" data-ticket="c">
+                <header><b data-code="c">T-07</b></header>
+                <ul><li data-item="Yakhni" data-n="1">1 × Yakhni</li><li data-item="Tsot" data-n="2">2 × Tsot</li></ul>
+                <button type="button" class="ticket__act" data-act="pickup">Pick up</button>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <div class="allday paper" aria-live="polite">
+          <p class="allday__title">All day</p>
+          <ul data-allday></ul>
+          <button type="button" class="btn btn--line-paper" data-kds-reset hidden>Reset the pass</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · FLOOR FEED -->
+    <section class="band band--paper" id="floor" aria-labelledby="floor-title">
+      <div class="wrap split split--floor">
+        <div class="split__copy">
+          <h2 class="display h2" id="floor-title">The floor hears every call</h2>
+          <p class="lede">Water, bill, waiter and housekeeping requests arrive on one feed, beside the food that is ready to carry out.</p>
+        </div>
+        <div class="feed" data-feed>
+          <ol class="feed__list" aria-live="polite">
+            <li class="call" data-table="b"><b class="display-num" data-code="b">T-04</b><span>Water, please</span><button type="button" class="btn btn--ink btn--xs" data-call="done">Done</button></li>
+            <li class="call" data-table="a"><b class="display-num" data-code="a">T-01</b><span data-mode-text='{"restaurant":"Call waiter","houseboat":"Housekeeping"}'>Call waiter</span><button type="button" class="btn btn--ink btn--xs" data-call="done">Done</button></li>
+            <li class="call call--ready" data-table="c"><b class="display-num" data-code="c">T-07</b><span>Order ready to serve</span><button type="button" class="btn btn--ink btn--xs" data-call="done">Picked up</button></li>
+            <li class="call" data-table="b"><b class="display-num" data-code="b">T-04</b><span>Bill requested</span><button type="button" class="btn btn--ink btn--xs" data-call="settle">Settle and reset</button></li>
+          </ol>
+          <button type="button" class="btn btn--line" data-feed-replay hidden>Replay calls</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · OWNER'S DESK -->
+    <section class="band band--indigo" id="owner" aria-labelledby="owner-title">
+      <div class="wrap">
+        <h2 class="display h2" id="owner-title">The owner’s desk</h2>
+        <div class="tilt-stage tilt-stage--desk" data-tilt data-tilt-max="4" data-reveal>
+          <div class="tilt-body desk3d" data-tilt-body>
+            <div class="desk3d__frame">
+              <nav class="owner-side" aria-label="Owner dashboard">
+                <button type="button" aria-current="true" data-panel="sales">Sales</button>
+                <button type="button" data-panel="live">Live orders</button>
+                <button type="button" data-panel="bills">Table bills</button>
+                <button type="button" data-panel="menu">Menu and stock</button>
+                <button type="button" data-panel="qr">QR standees</button>
+                <button type="button" data-panel="settings">Settings</button>
+              </nav>
+              <div class="owner-main">
+                <figure class="card chart" data-panel-target="sales live settings">
+                  <figcaption class="display chart__title">Sales by hour</figcaption>
+                  <div class="bars" data-bars></div>
+                  <p class="chart__note">Sample data</p>
+                </figure>
+
+                <div class="invoice paper" data-panel-target="bills" aria-label="Tax invoice">
+                  <p class="invoice__head">TAX INVOICE · <span data-code="b">T-04</span></p>
+                  <p>GSTIN [YOUR GSTIN]</p>
+                  <dl class="invoice__lines" data-invoice-lines></dl>
+                  <dl class="invoice__tax">
+                    <div><dt>CGST 2.5%</dt><dd data-cgst>21.00</dd></div>
+                    <div><dt>SGST 2.5%</dt><dd data-sgst>21.00</dd></div>
+                  </dl>
+                  <div class="invoice__total"><span>Total</span><b data-invoice-total>₹882.00</b></div>
+                </div>
+
+                <div class="card stock" data-panel-target="menu" data-stock>
+                  <div>
+                    <h3 class="display stock__name">Gushtaba</h3>
+                    <p class="stock__state" data-stock-state>Available on the menu</p>
+                  </div>
+                  <button type="button" class="btn btn--chinar-line" data-eighty-six aria-pressed="false">86 this dish</button>
+                </div>
+
+                <div class="standee" data-panel-target="qr">
+                  <p class="display-num standee__code" data-code="b">T-04</p>
+                  <svg class="standee__qr" data-qr role="img" aria-label="QR code"></svg>
+                  <p class="standee__cta">Scan to order</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · LOYALTY -->
+    <section class="band band--paper" id="loyalty" aria-labelledby="loyalty-title">
+      <div class="wrap split split--loyalty">
+        <div class="tilt-stage" data-tilt data-reveal>
+          <div class="tilt-body card3d" data-tilt-body>
+            <div class="slab">
+              <div class="slab__face slab__front stampcard" data-stampcard>
+                <p class="display stampcard__title">Stamp card</p>
+                <ol class="stamps" data-stamps aria-label="Visits stamped"></ol>
+                <button type="button" class="btn btn--zafran btn--sm" data-stamp-btn>Settle a visit</button>
+              </div>
+              <div class="slab__face slab__back stampcard stampcard--back"></div>
+              <i class="slab__edge e-top"></i><i class="slab__edge e-right"></i><i class="slab__edge e-bottom"></i><i class="slab__edge e-left"></i>
+            </div>
+          </div>
+          <i class="offset-plate offset-plate--card" aria-hidden="true"></i>
+        </div>
+        <div class="split__copy">
+          <h2 class="display h2" id="loyalty-title">Bring your regulars back</h2>
+          <p class="lede">Phone-number stamp cards, redeem codes, seven-day analytics, live offers on the welcome screen and one-click WhatsApp promo links.</p>
+          <div class="tiers" role="img" aria-label="Regulars tiers: top 10% VIPs, middle 60%, bottom 30%">
+            <span style="--f:10">10</span><span style="--f:60">60</span><span style="--f:30">30</span>
+          </div>
+          <p class="tiers__cap">Regulars tiers: top 10% VIPs, middle 60%, bottom 30%</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · INFRASTRUCTURE -->
+    <section class="band band--brass" aria-labelledby="infra-title">
+      <div class="wrap">
+        <h2 class="display h2" id="infra-title">Built to run a real business</h2>
+        <ul class="infra">
+          <li>Your own domain, your own brand</li>
+          <li>Supabase Postgres with row-level security</li>
+          <li>Atomic order numbering</li>
+          <li>Audit logs and persistent rate limiting</li>
+          <li>Razorpay checkout</li>
+          <li>WhatsApp Cloud API</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 9 · REQUEST A DEMO -->
+    <section class="band band--zafran" id="demo" aria-labelledby="demo-title">
+      <div class="wrap split split--demo">
+        <h2 class="display demo__title" id="demo-title">See it at your own table.</h2>
+        <div class="demo__panel">
+          <form class="form" data-demo-form novalidate>
+            <div class="field">
+              <label for="f-name">Your name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="e-name">
+              <p class="field__err" id="e-name" data-err-for="name"></p>
+            </div>
+            <div class="field">
+              <label for="f-biz">Business name</label>
+              <input id="f-biz" name="business" type="text" autocomplete="organization" required minlength="2" maxlength="120" aria-describedby="e-biz">
+              <p class="field__err" id="e-biz" data-err-for="business"></p>
+            </div>
+            <div class="field">
+              <label for="f-type">Type</label>
+              <select id="f-type" name="type" required aria-describedby="e-type">
+                <option value="">Choose one</option>
+                <option>Café</option>
+                <option>Restaurant</option>
+                <option>Boutique hotel</option>
+                <option>Houseboat</option>
+              </select>
+              <p class="field__err" id="e-type" data-err-for="type"></p>
+            </div>
+            <div class="field">
+              <label for="f-phone">Phone or WhatsApp</label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" aria-describedby="e-phone">
+              <p class="field__err" id="e-phone" data-err-for="phone"></p>
+            </div>
+            <button type="submit" class="btn btn--ink btn--block">Request a demo</button>
+          </form>
+
+          <div class="confirm" data-demo-confirm hidden tabindex="-1" aria-labelledby="confirm-title">
+            <div class="confirm__slot" aria-hidden="true"></div>
+            <div class="confirm__clip">
+              <div class="confirm__slip paper" data-confirm-slip>
+                <p class="confirm__title" id="confirm-title">DEMO REQUEST</p>
+                <dl data-confirm-list></dl>
+                <p class="confirm__note">We will call to set a time at your venue.</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn--line" data-demo-edit>Edit details</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>RMM Management System, Srinagar, Kashmir</p></div>
+  </footer>
+</body>
+</html>
