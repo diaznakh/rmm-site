@@ -200,6 +200,20 @@ a {
   line-height: 0.96;
   letter-spacing: -0.015em;
   color: var(--paper);
+  animation: hero-unblur 680ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+
+@keyframes hero-unblur {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .hero-sub {
@@ -239,6 +253,7 @@ a {
 
 .key-tag {
   position: relative;
+  overflow: hidden;
   width: 170px;
   padding: 46px 20px 30px;
   border-radius: 86px 86px 14px 14px;
@@ -246,7 +261,24 @@ a {
   color: var(--indigo);
   text-align: center;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transform: rotate(7deg);
+  --tag-rx: 0deg;
+  --tag-ry: 0deg;
+  --gx: 50%;
+  --gy: 20%;
+  --glare-op: 0;
+  transform: perspective(800px) rotate(7deg) rotateX(var(--tag-rx)) rotateY(var(--tag-ry));
+  transition: transform 220ms cubic-bezier(0.22, 0.8, 0.2, 1), box-shadow 220ms ease;
+  will-change: transform;
+}
+
+.key-tag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(255, 252, 235, 0.55), transparent 58%);
+  opacity: var(--glare-op);
+  transition: opacity 220ms ease;
+  pointer-events: none;
 }
 
 .key-tag-hole {
@@ -405,6 +437,24 @@ a {
   position: relative;
   overflow: hidden;
   background: #f4efe6;
+}
+
+/* Subtle glass sheen shifting with 3D tilt & scroll */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 4;
+  background: linear-gradient(
+    118deg,
+    transparent 36%,
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(255, 255, 255, 0.04) 54%,
+    transparent 64%
+  );
+  transform: translate3d(var(--sheen-x, 0%), 0, 0);
+  transition: transform 320ms cubic-bezier(0.22, 0.8, 0.2, 1);
+  pointer-events: none;
 }
 
 .screen img,
@@ -1076,6 +1126,21 @@ a {
   line-height: 1.35;
 }
 
+/* Fade Content reveal on scroll (JS adds .reveal / .is-visible) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 0.8, 0.2, 1),
+    transform 540ms cubic-bezier(0.22, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 /* Zafran CTA band */
 .cta-band {
   background: var(--zafran);
@@ -1197,13 +1262,25 @@ a {
   html {
     scroll-behavior: auto;
   }
+  .hero-copy h1 {
+    animation: none !important;
+  }
   .walkthrough,
   .copy-layer,
   .device,
+  .screen::after,
   .screen img,
   .screen .tablet-idle,
+  .key-tag,
+  .key-tag::after,
+  .btn-zafran,
+  .reveal,
   .chapter,
   .stage-dot {
     transition: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

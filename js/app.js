@@ -110,11 +110,13 @@
       progressFill.style.transform = `scaleX(${fill.toFixed(4)})`;
     }
 
-    // Smooth continuous vertical parallax drift + subtle mobile yaw
+    // Smooth continuous vertical parallax drift + subtle mobile yaw & glass sheen
     if (!reduceMotion) {
       const localPhase = floatIdx - Math.round(floatIdx);
       const drift = (-localPhase * (desktopMQ.matches ? 18 : 12)).toFixed(2);
       stage.style.setProperty("--drift-y", `${drift}px`);
+      const sheen = (Math.sin(floatIdx * Math.PI * 0.5) * 14).toFixed(2);
+      stage.style.setProperty("--sheen-x", `${sheen}%`);
       if (!desktopMQ.matches) {
         const yaw = (Math.sin(floatIdx * Math.PI * 0.5) * 4.5).toFixed(2);
         stage.style.setProperty("--scroll-yaw", `${yaw}deg`);
@@ -166,7 +168,7 @@
   activateChapter(0);
   updateFromScroll();
 
-  // Subtle pointer 3D parallax on desktop
+  // Subtle pointer 3D parallax & glass sheen on desktop
   if (!reduceMotion && finePointer) {
     pin.addEventListener("pointermove", (e) => {
       if (!desktopMQ.matches) return;
@@ -175,11 +177,71 @@
       const ny = (e.clientY - rect.top) / rect.height - 0.5;
       stage.style.setProperty("--tilt-y", `${(nx * 7).toFixed(2)}deg`);
       stage.style.setProperty("--tilt-x", `${(-ny * 5).toFixed(2)}deg`);
+      stage.style.setProperty("--sheen-x", `${(nx * 22).toFixed(2)}%`);
     });
     pin.addEventListener("pointerleave", () => {
       stage.style.setProperty("--tilt-y", "0deg");
       stage.style.setProperty("--tilt-x", "0deg");
+      stage.style.setProperty("--sheen-x", "0%");
     });
+
+    // Brass key tag tilt + glare sheen
+    const keyTag = document.querySelector(".key-tag");
+    if (keyTag) {
+      keyTag.addEventListener("pointermove", (e) => {
+        const rect = keyTag.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        keyTag.style.setProperty("--tag-ry", `${((px - 0.5) * 20).toFixed(2)}deg`);
+        keyTag.style.setProperty("--tag-rx", `${((0.5 - py) * 16).toFixed(2)}deg`);
+        keyTag.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
+        keyTag.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+        keyTag.style.setProperty("--glare-op", "1");
+      });
+      keyTag.addEventListener("pointerleave", () => {
+        keyTag.style.setProperty("--tag-ry", "0deg");
+        keyTag.style.setProperty("--tag-rx", "0deg");
+        keyTag.style.setProperty("--glare-op", "0");
+      });
+    }
+
+    // Subtle magnet pull on Zafran CTA buttons
+    document.querySelectorAll(".btn-zafran").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
+        const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 6;
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      btn.addEventListener("pointerleave", () => {
+        btn.style.transform = "";
+      });
+    });
+  }
+
+  // Staggered Fade Content reveal for platform items and demo form
+  const revealTargets = [
+    ...Array.from(document.querySelectorAll(".infra-item")),
+    document.querySelector(".form-card"),
+  ].filter(Boolean);
+
+  if (!reduceMotion && "IntersectionObserver" in window && revealTargets.length > 0) {
+    revealTargets.forEach((el, idx) => {
+      el.classList.add("reveal");
+      el.style.setProperty("--reveal-delay", `${Math.min(idx, 5) * 55}ms`);
+    });
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.18 },
+    );
+    revealTargets.forEach((el) => io.observe(el));
   }
 
   // Request a demo form
