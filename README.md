@@ -57,7 +57,7 @@ document.addEventListener("rmm:demo-request", (event) => {
 
 - `index.html`: all sections, in order: header, hero, guests, kitchen pass, floor feed, owner's desk, loyalty, infrastructure, demo request, footer.
 - `src/css/base.css`: tokens, type, buttons, bands.
-- `src/css/stage.css`: the hero stage, devices, thermal printer and brass key tag.
+- `src/css/stage.css`: the hero stage, devices, thermal printer and cobalt key tag. Palette is midnight `#07080D`, electric cobalt `#2F5BFF`, and acid lime `#C8FF00` only.
 - `src/css/bands.css`: the section scenes and the form.
 - `src/js/store.js`: shared order state (guest phone, invoice, 86 toggle).
 - `src/js/mode.js`: the Restaurant and Houseboat switch for table and room codes.

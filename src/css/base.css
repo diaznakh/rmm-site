@@ -1,16 +1,21 @@
 :root {
-  --indigo: #111C4E;
-  --paper: #EEF0EC;
-  --zafran: #F4A51C;
-  --brass: #C9A65C;
-  --slate: #1A222B;
-  --chinar: #A9252F;
-  --haak: #1E6B41;
+  /* The only three colours. Older token names resolve to these. */
+  --midnight: #07080D;
+  --cobalt: #2F5BFF;
+  --lime: #C8FF00;
 
-  --thermal: #FBFAF3;
-  --brass-hi: #E6CD8E;
-  --brass-lo: #8C6A2C;
-  --indigo-deep: #0B1238;
+  --indigo: var(--midnight);
+  --paper: var(--lime);
+  --zafran: var(--lime);
+  --brass: var(--cobalt);
+  --slate: var(--midnight);
+  --chinar: var(--cobalt);
+  --haak: var(--lime);
+
+  --thermal: var(--lime);
+  --brass-hi: var(--cobalt);
+  --brass-lo: var(--midnight);
+  --indigo-deep: var(--midnight);
 
   --f-display: "Rozha One", "Times New Roman", serif;
   --f-ui: "Anek Latin Variable", "Arial Narrow", system-ui, sans-serif;
@@ -30,6 +35,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 76px;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -40,8 +46,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--indigo);
-  color: var(--indigo);
+  background: var(--midnight);
+  color: var(--lime);
   font-family: var(--f-ui);
   font-size: 18px;
   line-height: 1.5;
@@ -85,41 +91,41 @@ ul, ol { padding: 0; list-style: none; }
 .h2 { font-size: clamp(38px, 4.6vw, 62px); text-wrap: balance; }
 .lede { font-size: clamp(17px, 1.4vw, 19px); max-width: 46ch; margin-top: 18px; }
 
-/* Buttons: square, hard offset shadow, physical press. */
+/* Buttons: quiet pills. Lime is the one primary action. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border: 0; border-radius: var(--r);
+  border: 0; border-radius: 999px;
   font-family: var(--f-ui); font-weight: 750; letter-spacing: .005em;
   text-decoration: none; white-space: nowrap;
-  transition: transform .14s var(--ease-press), box-shadow .14s var(--ease-press), background-color .2s;
+  transition: transform .14s var(--ease-press), background-color .2s, color .2s;
 }
 .btn--sm { font-size: 16px; padding: 11px 18px; }
 .btn--lg { font-size: 19px; padding: 16px 26px; }
 .btn--xs { font-size: 15px; padding: 9px 14px; }
 .btn--block { width: 100%; font-size: 18px; padding: 15px 20px; }
 
-.btn--zafran { background: var(--zafran); color: var(--indigo); box-shadow: 6px 6px 0 var(--brass); }
-.btn--zafran:hover { transform: translate(-1px, -1px); box-shadow: 7px 7px 0 var(--brass); }
-.btn--zafran:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--brass); }
-.btn--zafran:focus-visible { outline-color: var(--paper); }
+.btn--zafran { background: var(--lime); color: var(--midnight); }
+.btn--zafran:hover { background: var(--cobalt); color: var(--lime); }
+.btn--zafran:active { transform: translateY(1px); }
+.btn--zafran:focus-visible { outline-color: var(--lime); }
 
-.btn--ink { background: var(--indigo); color: var(--paper); }
-.btn--ink:hover { background: #1b2866; }
+.btn--ink { background: var(--midnight); color: var(--lime); }
+.btn--ink:hover { background: var(--cobalt); color: var(--lime); }
 .btn--ink:active { transform: translateY(1px); }
 
-.btn--line { background: transparent; color: var(--indigo); border: 1.5px solid var(--indigo); padding: 10px 16px; font-size: 16px; }
-.btn--line:hover { background: var(--indigo); color: var(--paper); }
-.btn--line-paper { background: transparent; color: var(--indigo); border: 1.5px dashed var(--indigo); padding: 8px 14px; font-family: var(--f-paper); font-weight: 700; font-size: 15px; margin-top: 14px; }
+.btn--line { background: transparent; color: var(--midnight); border: 1.5px solid var(--midnight); padding: 10px 16px; font-size: 16px; }
+.btn--line:hover { background: var(--midnight); color: var(--lime); }
+.btn--line-paper { background: transparent; color: var(--midnight); border: 1.5px dashed var(--midnight); padding: 8px 14px; font-family: var(--f-paper); font-weight: 700; font-size: 15px; margin-top: 14px; border-radius: 999px; }
 
-.btn--chinar-line { background: transparent; color: var(--chinar); border: 1.5px solid var(--chinar); padding: 10px 16px; font-size: 16px; }
-.btn--chinar-line[aria-pressed="true"] { background: var(--chinar); color: var(--paper); }
+.btn--chinar-line { background: transparent; color: var(--lime); border: 1.5px solid var(--cobalt); padding: 10px 16px; font-size: 16px; }
+.btn--chinar-line[aria-pressed="true"] { background: var(--cobalt); color: var(--lime); }
 
 /* Thermal paper: matte, faint fibre, printed in Courier only. */
 .paper {
   background-color: var(--thermal);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .33 0 0 0 0 .28 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  color: var(--indigo);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .027 0 0 0 0 .031 0 0 0 0 .051 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--midnight);
   font-family: var(--f-paper);
 }
 
@@ -131,7 +137,7 @@ ul, ol { padding: 0; list-style: none; }
   border-bottom: 1px solid transparent;
   transition: border-color .3s;
 }
-.site-header.is-scrolled { border-bottom-color: rgba(201, 166, 92, .45); }
+.site-header.is-scrolled { border-bottom-color: color-mix(in srgb, var(--cobalt) 55%, transparent); }
 .site-header__row { display: flex; align-items: center; gap: 28px; height: 72px; }
 .wordmark {
   font-family: var(--f-ui); font-weight: 800; font-stretch: 125%; font-size: 28px; letter-spacing: .02em;
@@ -142,8 +148,8 @@ ul, ol { padding: 0; list-style: none; }
   color: var(--paper); text-decoration: none; font-weight: 600; font-size: 16px;
   padding: 6px 0; border-bottom: 1px solid transparent;
 }
-.site-nav a:hover { border-bottom-color: var(--brass); }
-.site-header .btn { margin-left: 8px; box-shadow: 4px 4px 0 var(--brass); }
+.site-nav a:hover { border-bottom-color: var(--cobalt); }
+.site-header .btn { margin-left: 8px; }
 @media (max-width: 860px) {
   .site-nav { display: none; }
   .site-header .btn { margin-left: auto; }
@@ -151,16 +157,17 @@ ul, ol { padding: 0; list-style: none; }
 
 /* Bands */
 .band { position: relative; padding-block: clamp(72px, 10vw, 128px); }
-.band--paper { background: var(--paper); color: var(--indigo); }
-.band--indigo { background: var(--indigo); color: var(--paper); }
-.band--slate { background: var(--slate); color: var(--paper); }
-.band--brass { background: var(--brass); color: var(--indigo); }
-.band--zafran { background: var(--zafran); color: var(--indigo); }
+.band--paper { background: var(--lime); color: var(--midnight); }
+.band--indigo { background: var(--midnight); color: var(--lime); }
+.band--slate { background: var(--midnight); color: var(--lime); }
+.band--brass { background: var(--cobalt); color: var(--lime); }
+.band--zafran { background: var(--lime); color: var(--midnight); }
 
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 88px); align-items: center; }
 @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
 
-.rules { margin-top: 32px; border-bottom: 1px solid var(--indigo); max-width: 520px; }
-.rules li { border-top: 1px solid var(--indigo); padding: 13px 0; font-weight: 650; font-size: 18px; }
+.rules { margin-top: 32px; border-bottom: 1px solid var(--midnight); max-width: 520px; }
+.rules li { border-top: 1px solid var(--midnight); padding: 13px 0; font-weight: 650; font-size: 18px; }
 
-.site-footer { background: var(--indigo); color: var(--paper); padding-block: 30px; font-size: 16px; border-top: 1px solid rgba(201, 166, 92, .35); }
+.site-footer { background: var(--midnight); color: var(--lime); padding-block: 30px; font-size: 16px; border-top: 1px solid color-mix(in srgb, var(--cobalt) 45%, transparent); }
+.band--brass .infra li { border-top-color: var(--lime); font-size: 19px; }
