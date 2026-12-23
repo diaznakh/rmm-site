@@ -34,28 +34,17 @@
   });
 
   function scrollToChapter(index) {
-    if (desktopMQ.matches) {
-      const rect = walkthrough.getBoundingClientRect();
-      const startY = window.scrollY + rect.top - 68;
-      const scrollable = Math.max(1, walkthrough.offsetHeight - pin.offsetHeight);
-      const targetY = startY + (index / (total - 1)) * scrollable;
-      window.scrollTo({ top: targetY, behavior: reduceMotion ? "auto" : "smooth" });
-    } else {
-      chapters[index]?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-    }
+    const rect = walkthrough.getBoundingClientRect();
+    const startY = window.scrollY + rect.top - 68;
+    const scrollable = Math.max(1, walkthrough.offsetHeight - pin.offsetHeight);
+    const targetY = startY + (index / (total - 1)) * scrollable;
+    window.scrollTo({ top: targetY, behavior: reduceMotion ? "auto" : "smooth" });
   }
 
   function syncDesktopGeometry() {
-    if (!desktopMQ.matches) {
-      walkthrough.style.height = "";
-      for (const ch of chapters) {
-        ch.style.opacity = "";
-        ch.style.transform = "";
-      }
-      return;
-    }
-
-    const stepPx = Math.max(460, Math.round(window.innerHeight * 0.72));
+    const stepPx = desktopMQ.matches
+      ? Math.max(460, Math.round(window.innerHeight * 0.72))
+      : Math.max(320, Math.round(window.innerHeight * 0.54));
     const totalHeight = pin.offsetHeight + stepPx * (total - 1);
     walkthrough.style.height = `${totalHeight}px`;
 
@@ -108,55 +97,38 @@
   function updateFromScroll() {
     ticking = false;
 
-    if (desktopMQ.matches) {
-      const rect = walkthrough.getBoundingClientRect();
-      const scrollable = Math.max(1, walkthrough.offsetHeight - pin.offsetHeight);
-      const raw = clamp01((68 - rect.top) / scrollable);
-      const floatIdx = raw * (total - 1);
-      const nearest = Math.round(floatIdx);
+    const rect = walkthrough.getBoundingClientRect();
+    const scrollable = Math.max(1, walkthrough.offsetHeight - pin.offsetHeight);
+    const raw = clamp01((68 - rect.top) / scrollable);
+    const floatIdx = raw * (total - 1);
+    const nearest = Math.round(floatIdx);
 
-      activateChapter(nearest);
+    activateChapter(nearest);
 
-      if (progressFill) {
-        const fill = (1 / total) + raw * (1 - 1 / total);
-        progressFill.style.transform = `scaleX(${fill.toFixed(4)})`;
-      }
-
-      // Smooth continuous vertical parallax drift on devices
-      if (!reduceMotion) {
-        const localPhase = floatIdx - Math.round(floatIdx);
-        const drift = (-localPhase * 18).toFixed(2);
-        stage.style.setProperty("--drift-y", `${drift}px`);
-      }
-
-      // Only the nearest chapter is visible — zero double-exposed overlapping text
-      for (let i = 0; i < total; i += 1) {
-        const ch = chapters[i];
-        const isCurrent = i === nearest;
-        ch.style.opacity = isCurrent ? "1" : "0";
-        ch.style.transform = isCurrent
-          ? "translate3d(0, 0, 0)"
-          : `translate3d(0, ${i > nearest ? 18 : -18}px, 0)`;
-      }
-      return;
-    }
-
-    // Mobile (< 960px): pick chapter closest to focal band
-    const focusY = window.innerHeight * 0.68;
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    for (let i = 0; i < total; i += 1) {
-      const rect = chapters[i].getBoundingClientRect();
-      const center = rect.top + rect.height / 2;
-      const dist = Math.abs(center - focusY);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestIdx = i;
-      }
-    }
-    activateChapter(bestIdx);
     if (progressFill) {
-      progressFill.style.transform = `scaleX(${((bestIdx + 1) / total).toFixed(4)})`;
+      const fill = (1 / total) + raw * (1 - 1 / total);
+      progressFill.style.transform = `scaleX(${fill.toFixed(4)})`;
+    }
+
+    // Smooth continuous vertical parallax drift + subtle mobile yaw
+    if (!reduceMotion) {
+      const localPhase = floatIdx - Math.round(floatIdx);
+      const drift = (-localPhase * (desktopMQ.matches ? 18 : 12)).toFixed(2);
+      stage.style.setProperty("--drift-y", `${drift}px`);
+      if (!desktopMQ.matches) {
+        const yaw = (Math.sin(floatIdx * Math.PI * 0.5) * 4.5).toFixed(2);
+        stage.style.setProperty("--scroll-yaw", `${yaw}deg`);
+      }
+    }
+
+    // Only the nearest chapter is visible — zero double-exposed overlapping text
+    for (let i = 0; i < total; i += 1) {
+      const ch = chapters[i];
+      const isCurrent = i === nearest;
+      ch.style.opacity = isCurrent ? "1" : "0";
+      ch.style.transform = isCurrent
+        ? "translate3d(0, 0, 0)"
+        : `translate3d(0, ${i > nearest ? 16 : -16}px, 0)`;
     }
   }
 

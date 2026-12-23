@@ -590,76 +590,194 @@ a {
 }
 
 /* ==========================================================================
-   Mobile (< 960px): Sticky single active device + natural scrolling chapters
+   Mobile (< 960px): Pinned 3D Cinematographic Walkthrough
    ========================================================================== */
 @media (max-width: 959px) {
-  .walkthrough-pin {
+  .walkthrough {
+    /* Updated dynamically by JS to match chapter count cleanly */
+    height: 980vh;
+  }
+
+  .walkthrough-anchors {
     display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .wt-anchor {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .walkthrough-pin {
+    position: sticky;
+    top: 68px;
+    height: calc(100vh - 68px);
+    height: calc(100dvh - 68px);
+    overflow: hidden;
   }
 
   .wt-viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: calc(100% - 28px);
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
   }
 
   .stage-3d {
-    position: sticky;
-    top: 68px;
-    z-index: 20;
-    height: 410px;
-    background: var(--wt-bg);
-    transition: background-color 680ms cubic-bezier(0.22, 0.8, 0.2, 1);
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 280px;
+    width: 100%;
+    perspective: 1200px;
+    --scroll-yaw: 0deg;
   }
 
+  .phone-body {
+    width: min(192px, 24dvh);
+    height: min(394px, 48dvh);
+    padding: 7px;
+    border-radius: 26px;
+  }
+  .phone-screen {
+    border-radius: 20px;
+  }
+  .phone-btn-left-1 { top: 21%; height: 18px; }
+  .phone-btn-left-2 { top: 27%; height: 30px; }
+  .phone-btn-right { top: 30%; height: 40px; }
+
+  .tablet-body {
+    width: min(340px, 84vw);
+    height: min(262px, 65vw);
+    padding: 9px;
+    border-radius: 18px;
+  }
+  .tablet-screen {
+    border-radius: 11px;
+  }
+  .tablet-cam {
+    top: 4px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+  }
+
+  /* Real 3D choreography on mobile matching desktop story beats */
   .stage-3d[data-layout="stage-right"] .device-phone {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    z-index: 3;
+    z-index: 6;
+    transform:
+      translate3d(-12px, var(--drift-y), 36px)
+      rotateY(calc(-7deg + var(--scroll-yaw)))
+      rotateX(2deg)
+      scale(0.96);
   }
   .stage-3d[data-layout="stage-right"] .device-tablet {
-    opacity: 0;
-    transform: translate3d(44px, 0, -80px) scale(0.86);
-    pointer-events: none;
-    z-index: 1;
+    opacity: 0.18;
+    z-index: 2;
+    transform:
+      translate3d(42%, calc(14px + var(--drift-y) * 0.4), -150px)
+      rotateY(-20deg)
+      rotateX(3deg)
+      scale(0.62);
   }
 
-  .stage-3d[data-layout="stage-left"] .device-tablet,
+  .stage-3d[data-layout="stage-both"] .device-phone {
+    opacity: 1;
+    z-index: 6;
+    transform:
+      translate3d(-56%, calc(4px + var(--drift-y)), 34px)
+      rotateY(calc(11deg + var(--scroll-yaw) * 0.6))
+      rotateX(2deg)
+      scale(0.66);
+  }
   .stage-3d[data-layout="stage-both"] .device-tablet {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    z-index: 3;
+    z-index: 4;
+    transform:
+      translate3d(14%, calc(6px + var(--drift-y) * 0.7), 6px)
+      rotateY(calc(-9deg - var(--scroll-yaw) * 0.5))
+      rotateX(2deg)
+      scale(0.76);
   }
-  .stage-3d[data-layout="stage-left"] .device-phone,
-  .stage-3d[data-layout="stage-both"] .device-phone {
-    opacity: 0;
-    transform: translate3d(-44px, 0, -80px) scale(0.86);
-    pointer-events: none;
-    z-index: 1;
+
+  .stage-3d[data-layout="stage-left"] .device-tablet {
+    opacity: 1;
+    z-index: 6;
+    transform:
+      translate3d(0, var(--drift-y), 36px)
+      rotateY(calc(6deg + var(--scroll-yaw)))
+      rotateX(2deg)
+      scale(0.94);
+  }
+  .stage-3d[data-layout="stage-left"] .device-phone {
+    opacity: 0.16;
+    z-index: 2;
+    transform:
+      translate3d(-58%, calc(14px + var(--drift-y) * 0.4), -150px)
+      rotateY(20deg)
+      rotateX(3deg)
+      scale(0.56);
   }
 
   .copy-layer {
     position: relative;
-    padding: 8px 0 40px;
+    flex: 0 0 144px;
+    width: 100%;
+    padding: 12px 0 8px;
+    border-top: 1px solid var(--wt-rule);
+    z-index: 12;
   }
 
   .chapter {
-    padding: 36px 0;
-    border-top: 1px solid var(--wt-rule);
-    opacity: 0.44;
-    transition: opacity 280ms ease;
-    scroll-margin-top: 490px;
+    position: absolute;
+    inset: 12px 0 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    pointer-events: none;
+    transition: opacity 220ms cubic-bezier(0.22, 0.8, 0.2, 1), transform 260ms cubic-bezier(0.22, 0.8, 0.2, 1);
+    will-change: opacity, transform;
   }
 
   .chapter.is-active {
-    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .chapter h2 {
+    margin-top: 6px;
+    font-size: clamp(1.5rem, 6.2vw, 1.9rem);
+    line-height: 1.06;
+  }
+
+  .chapter p {
+    margin-top: 8px;
+    max-width: 100%;
+    font-size: 0.92rem;
+    line-height: 1.42;
   }
 
   .stage-meta {
-    position: sticky;
-    bottom: 0;
-    z-index: 25;
-    background: var(--wt-bg);
-    transition: background-color 680ms cubic-bezier(0.22, 0.8, 0.2, 1);
+    flex: 0 0 auto;
+    width: calc(100% - 28px);
+    padding: 10px 0 14px;
+    gap: 8px 12px;
+  }
+
+  .stage-dot {
+    width: 10px;
+    height: 4px;
+  }
+
+  .stage-dot.is-active {
+    width: 20px;
   }
 }
 
