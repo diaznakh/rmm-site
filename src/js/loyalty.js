@@ -1,7 +1,7 @@
 import { reducedMotion } from "./store.js";
 
 const SLOTS = 8;
-const STAMP = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#C8FF00"/><circle cx="60" cy="60" r="50" fill="none" stroke="#07080D" stroke-width="2" stroke-dasharray="3 5"/><path d="M60 22L70 50L98 60L70 70L60 98L50 70L22 60L50 50Z" fill="#07080D"/></svg>`;
+const STAMP = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#F4A51C"/><circle cx="60" cy="60" r="50" fill="none" stroke="#111C4E" stroke-width="2" stroke-dasharray="3 5"/><path d="M60 22L70 50L98 60L70 70L60 98L50 70L22 60L50 50Z" fill="#111C4E"/></svg>`;
 
 export function initLoyalty() {
   const card = document.querySelector("[data-stampcard]");

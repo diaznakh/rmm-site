@@ -85,7 +85,7 @@ export function initOwner() {
       qr.setAttribute("viewBox", `-2 -2 ${rows.length + 4} ${rows.length + 4}`);
       qr.setAttribute("shape-rendering", "crispEdges");
       qr.setAttribute("aria-label", `QR code for ${code}`);
-      qr.innerHTML = `<rect x="-2" y="-2" width="${rows.length + 4}" height="${rows.length + 4}" fill="#C8FF00"/><path fill="#07080D" d="${qrPath(rows)}"/>`;
+      qr.innerHTML = `<rect x="-2" y="-2" width="${rows.length + 4}" height="${rows.length + 4}" fill="#fff"/><path fill="#111C4E" d="${qrPath(rows)}"/>`;
     }
   });
 }
