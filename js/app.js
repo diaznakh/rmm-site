@@ -2,6 +2,8 @@
   const walkthrough = document.getElementById("walkthrough");
   const pin = document.getElementById("walkthrough-pin");
   const stage = document.getElementById("stage-3d");
+  const ghostEl = document.getElementById("stage-ghost");
+  const manifesto = document.getElementById("manifesto-copy");
   const counterEl = document.getElementById("stage-counter");
   const labelEl = document.getElementById("stage-label");
   const progressFill = document.getElementById("progress-fill");
@@ -20,6 +22,12 @@
 
   let activeIndex = -1;
   let ticking = false;
+  let smoothRaw = 0;
+  let rawReady = false;
+  let tiltX = 0;
+  let tiltY = 0;
+  let targetTiltX = 0;
+  let targetTiltY = 0;
 
   // Build quick-jump progress buttons
   const dots = chapters.map((ch, idx) => {
@@ -94,14 +102,35 @@
     return Math.min(1, Math.max(0, v));
   }
 
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
   function updateFromScroll() {
     ticking = false;
 
     const rect = walkthrough.getBoundingClientRect();
     const scrollable = Math.max(1, walkthrough.offsetHeight - pin.offsetHeight);
-    const raw = clamp01((68 - rect.top) / scrollable);
+    const targetRaw = clamp01((68 - rect.top) / scrollable);
+    if (!rawReady || reduceMotion) {
+      smoothRaw = targetRaw;
+      rawReady = true;
+    } else {
+      smoothRaw = lerp(smoothRaw, targetRaw, 0.18);
+      if (Math.abs(smoothRaw - targetRaw) < 0.0004) smoothRaw = targetRaw;
+    }
+
+    if (!reduceMotion) {
+      tiltX = lerp(tiltX, targetTiltX, 0.16);
+      tiltY = lerp(tiltY, targetTiltY, 0.16);
+      stage.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+      stage.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+    }
+
+    const raw = smoothRaw;
     const floatIdx = raw * (total - 1);
     const nearest = Math.round(floatIdx);
+    const phase = floatIdx - nearest;
 
     activateChapter(nearest);
 
@@ -110,28 +139,61 @@
       progressFill.style.transform = `scaleX(${fill.toFixed(4)})`;
     }
 
-    // Smooth continuous vertical parallax drift + subtle mobile yaw & glass sheen
+    if (ghostEl) {
+      ghostEl.textContent = String(nearest + 1).padStart(2, "0");
+    }
+
     if (!reduceMotion) {
-      const localPhase = floatIdx - Math.round(floatIdx);
-      const drift = (-localPhase * (desktopMQ.matches ? 18 : 12)).toFixed(2);
+      const drift = (-phase * (desktopMQ.matches ? 42 : 22)).toFixed(2);
+      const lift = (Math.sin(phase * Math.PI) * (desktopMQ.matches ? -28 : -14)).toFixed(2);
+      const spin = (phase * (desktopMQ.matches ? 16 : 8)).toFixed(2);
+      const punch = ((1 - Math.min(1, Math.abs(phase) * 2.2)) * 0.055).toFixed(4);
+      const ghostScale = (1 + Math.abs(phase) * 0.18).toFixed(3);
       stage.style.setProperty("--drift-y", `${drift}px`);
-      const sheen = (Math.sin(floatIdx * Math.PI * 0.5) * 14).toFixed(2);
+      stage.style.setProperty("--lift", `${lift}px`);
+      stage.style.setProperty("--spin", `${spin}deg`);
+      stage.style.setProperty("--punch", punch);
+      pin.style.setProperty("--ghost-s", ghostScale);
+      pin.style.setProperty("--copy-shift", `${(-phase * 26).toFixed(2)}px`);
+      const sheen = ((phase * 36) + tiltY * 1.4).toFixed(2);
       stage.style.setProperty("--sheen-x", `${sheen}%`);
       if (!desktopMQ.matches) {
-        const yaw = (Math.sin(floatIdx * Math.PI * 0.5) * 4.5).toFixed(2);
-        stage.style.setProperty("--scroll-yaw", `${yaw}deg`);
+        stage.style.setProperty("--scroll-yaw", `${(phase * 10).toFixed(2)}deg`);
       }
     }
 
-    // Only the nearest chapter is visible — zero double-exposed overlapping text
     for (let i = 0; i < total; i += 1) {
       const ch = chapters[i];
-      const isCurrent = i === nearest;
-      ch.style.opacity = isCurrent ? "1" : "0";
-      ch.style.transform = isCurrent
-        ? "translate3d(0, 0, 0)"
-        : `translate3d(0, ${i > nearest ? 16 : -16}px, 0)`;
+      const dist = Math.abs(floatIdx - i);
+      const visible = dist < 0.72;
+      const opacity = visible ? Math.max(0, 1 - dist / 0.72) : 0;
+      ch.style.opacity = opacity.toFixed(3);
+      ch.style.transform = `translate3d(0, ${((i - floatIdx) * 28).toFixed(2)}px, 0)`;
+      ch.style.filter = reduceMotion || !visible ? "none" : `blur(${(dist * 8).toFixed(2)}px)`;
     }
+
+    lightManifesto();
+
+    const settling =
+      Math.abs(smoothRaw - targetRaw) > 0.0004 ||
+      (!reduceMotion && (Math.abs(tiltX - targetTiltX) > 0.02 || Math.abs(tiltY - targetTiltY) > 0.02));
+    if (settling) requestUpdate();
+  }
+
+  function lightManifesto() {
+    if (!manifesto) return;
+    const words = manifesto.querySelectorAll(".mw");
+    if (!words.length) return;
+    if (reduceMotion) {
+      words.forEach((word) => word.classList.add("is-lit"));
+      return;
+    }
+    const rect = manifesto.getBoundingClientRect();
+    const start = window.innerHeight * 0.82;
+    const end = window.innerHeight * 0.28;
+    const progress = clamp01((start - rect.top) / Math.max(1, start - end));
+    const lit = Math.round(progress * words.length);
+    words.forEach((word, idx) => word.classList.toggle("is-lit", idx < lit));
   }
 
   function requestUpdate() {
@@ -164,6 +226,17 @@
     requestUpdate();
   });
 
+  if (manifesto) {
+    const words = manifesto.textContent.trim().split(/\s+/);
+    manifesto.textContent = "";
+    words.forEach((word) => {
+      const span = document.createElement("span");
+      span.className = "mw";
+      span.textContent = word;
+      manifesto.appendChild(span);
+    });
+  }
+
   syncDesktopGeometry();
   activateChapter(0);
   updateFromScroll();
@@ -175,14 +248,14 @@
       const rect = pin.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / rect.width - 0.5;
       const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      stage.style.setProperty("--tilt-y", `${(nx * 7).toFixed(2)}deg`);
-      stage.style.setProperty("--tilt-x", `${(-ny * 5).toFixed(2)}deg`);
-      stage.style.setProperty("--sheen-x", `${(nx * 22).toFixed(2)}%`);
+      targetTiltY = nx * 16;
+      targetTiltX = -ny * 11;
+      requestUpdate();
     });
     pin.addEventListener("pointerleave", () => {
-      stage.style.setProperty("--tilt-y", "0deg");
-      stage.style.setProperty("--tilt-x", "0deg");
-      stage.style.setProperty("--sheen-x", "0%");
+      targetTiltX = 0;
+      targetTiltY = 0;
+      requestUpdate();
     });
 
     // Brass key tag tilt + glare sheen

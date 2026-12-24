@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RMM Management System — Every table. Every room. One ticket.</title>
+  <script>document.documentElement.classList.add("js");</script>
   <meta name="description" content="QR ordering and service operations for cafés, restaurants, boutique hotels, and houseboats in Srinagar, Kashmir.">
   <meta name="theme-color" content="#111C4E">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -14,6 +15,7 @@
   <script src="js/app.js" defer></script>
 </head>
 <body>
+  <div class="page-grain" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container header-inner">
       <a class="wordmark" href="#top" aria-label="RMM home">RMM</a>
@@ -30,6 +32,7 @@
   <main id="top">
     <!-- Hero -->
     <section class="hero">
+      <p class="hero-ghost" aria-hidden="true">RMM</p>
       <svg class="hero-lattice" aria-hidden="true">
         <defs>
           <pattern id="kashmiri-lattice" width="48" height="48" patternUnits="userSpaceOnUse">
@@ -42,11 +45,16 @@
 
       <div class="container hero-grid">
         <div class="hero-copy">
-          <h1>Every table.<br>Every room.<br>One ticket.</h1>
+          <p class="hero-kicker">Srinagar · cafés, hotels, houseboats</p>
+          <h1>
+            <span class="hero-line"><span>Every table.</span></span>
+            <span class="hero-line"><span>Every room.</span></span>
+            <span class="hero-line"><span><em>One ticket.</em></span></span>
+          </h1>
           <p class="hero-sub">QR ordering and service operations for cafés, restaurants, hotels, and houseboats in Srinagar.</p>
           <div class="hero-actions">
             <a class="btn btn-zafran btn-lg" href="#request-demo">Request a demo</a>
-            <a class="btn btn-outline btn-lg" href="#walkthrough">Scroll walkthrough</a>
+            <a class="btn btn-outline btn-lg" href="#walkthrough">Scroll the floor</a>
           </div>
         </div>
 
@@ -61,6 +69,17 @@
         </div>
       </div>
     </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>Scan</span><span>Order</span><span>Kitchen</span><span>Floor</span><span>Owner</span><span>Rooms</span>
+        </div>
+        <div class="marquee-group">
+          <span>Scan</span><span>Order</span><span>Kitchen</span><span>Floor</span><span>Owner</span><span>Rooms</span>
+        </div>
+      </div>
+    </div>
 
     <!-- Cinematographic continuous scroll walkthrough -->
     <section class="walkthrough" id="walkthrough" data-tone="cream" aria-label="Product walkthrough">
@@ -78,6 +97,7 @@
 
         <!-- Viewport stage -->
         <div class="wt-viewport">
+          <div class="stage-ghost" id="stage-ghost" aria-hidden="true">01</div>
           <!-- 3D Hardware Layer -->
           <div class="stage-3d" id="stage-3d" data-layout="stage-right">
             <!-- Phone Hardware -->
@@ -212,6 +232,10 @@
     </section>
 
     <!-- Brass infrastructure strip -->
+    <section class="manifesto" aria-label="How a ticket moves">
+      <p class="manifesto-copy" id="manifesto-copy">A guest scans. The kitchen sees the ticket. The floor hears the call. The owner sees the bill.</p>
+    </section>
+
     <section class="infra" id="built" aria-labelledby="infra-heading">
       <div class="container">
         <h2 id="infra-heading">Built to run a real business</h2>
@@ -230,7 +254,7 @@
     <section class="cta-band" id="request-demo" aria-labelledby="cta-heading">
       <div class="container cta-grid">
         <div>
-          <h2 id="cta-heading">See it at your own table.</h2>
+          <h2 id="cta-heading">See it at<br>your own table.</h2>
         </div>
 
         <div class="form-card">
