@@ -260,10 +260,19 @@
     const business = String(data.get("business") || "").trim();
     const type = String(data.get("type") || "Café");
     const phone = String(data.get("phone") || "").trim();
+    const consent = data.get("consent") === "on";
 
     if (!name || !business || !phone) {
       if (errorEl) {
         errorEl.textContent = "Please enter your name, business name, and phone or WhatsApp number.";
+        errorEl.hidden = false;
+      }
+      return;
+    }
+
+    if (!consent) {
+      if (errorEl) {
+        errorEl.textContent = "Please tick the consent box to submit your demo request.";
         errorEl.hidden = false;
       }
       return;

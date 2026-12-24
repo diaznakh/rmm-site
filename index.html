@@ -252,6 +252,11 @@
             <label for="f-phone">Phone or WhatsApp</label>
             <input id="f-phone" name="phone" type="tel" autocomplete="tel" required>
 
+            <label class="consent-row" for="f-consent">
+              <input id="f-consent" name="consent" type="checkbox" required>
+              <span>I agree to the <a class="consent-link" href="privacy.html">Privacy Policy</a> and consent to RMM using these details to contact me about a demo.</span>
+            </label>
+
             <p class="form-error" id="form-error" role="alert" hidden></p>
             <button type="submit" class="btn btn-indigo btn-full">Request a demo</button>
           </form>
@@ -270,8 +275,20 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>RMM Management System, Srinagar, Kashmir</span>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <strong>[Legal Business Name]</strong>
+        <span>[Full Registered Address], Srinagar, Jammu &amp; Kashmir</span>
+        <span>Grievance Officer: [Grievance Officer Name] · [grievance@yourdomain.com] · [Grievance Phone]</span>
+      </div>
+      <nav class="footer-links" aria-label="Legal and company">
+        <a href="about.html">About</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+        <a href="refund.html">Refunds &amp; Cancellations</a>
+      </nav>
     </div>
   </footer>
 </body>
