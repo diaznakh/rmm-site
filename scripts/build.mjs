@@ -5,9 +5,10 @@ const dist = path.resolve("dist");
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 
-for (const entry of ["index.html", "css", "js", "assets", "_headers", "robots.txt"]) {
+const htmlFiles = fs.readdirSync(".").filter((f) => f.endsWith(".html"));
+for (const entry of [...htmlFiles, "css", "js", "assets", "_headers", "robots.txt"]) {
   if (fs.existsSync(entry)) {
     fs.cpSync(entry, path.join(dist, entry), { recursive: true });
   }
 }
-console.log("Built static rmm-site into dist/");
+console.log(`Built static rmm-site into dist/ (${htmlFiles.length} pages)`);
