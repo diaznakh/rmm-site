@@ -165,11 +165,12 @@
     for (let i = 0; i < total; i += 1) {
       const ch = chapters[i];
       const dist = Math.abs(floatIdx - i);
-      const visible = dist < 0.72;
-      const opacity = visible ? Math.max(0, 1 - dist / 0.72) : 0;
+      const settled = dist < 0.22;
+      const visible = dist < 0.55;
+      const opacity = settled ? 1 : visible ? Math.max(0, 1 - (dist - 0.22) / 0.33) : 0;
       ch.style.opacity = opacity.toFixed(3);
-      ch.style.transform = `translate3d(0, ${((i - floatIdx) * 28).toFixed(2)}px, 0)`;
-      ch.style.filter = reduceMotion || !visible ? "none" : `blur(${(dist * 8).toFixed(2)}px)`;
+      ch.style.transform = `translate3d(0, ${((i - floatIdx) * 18).toFixed(2)}px, 0)`;
+      ch.style.filter = "none";
     }
 
     lightManifesto();
