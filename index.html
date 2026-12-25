@@ -1003,9 +1003,9 @@
           <div class="spotlight form-card reveal d1">
             <form id="demo-form" novalidate>
               <label for="f-name">Your name</label>
-              <input id="f-name" name="name" type="text" autocomplete="name" required />
+              <input id="f-name" name="name" type="text" maxlength="80" autocomplete="name" required />
               <label for="f-business">Business name</label>
-              <input id="f-business" name="business" type="text" autocomplete="organization" required />
+              <input id="f-business" name="business" type="text" maxlength="100" autocomplete="organization" required />
               <label for="f-type">Type</label>
               <select id="f-type" name="type">
                 <option value="Café">Café</option>
@@ -1014,7 +1014,7 @@
                 <option value="Houseboat">Houseboat</option>
               </select>
               <label for="f-phone">Phone or WhatsApp</label>
-              <input id="f-phone" name="phone" type="tel" autocomplete="tel" required />
+              <input id="f-phone" name="phone" type="tel" maxlength="20" autocomplete="tel" required />
               <label class="consent-row" for="f-consent">
                 <input id="f-consent" name="consent" type="checkbox" required />
                 <span>I agree to the <a class="consent-link" href="privacy.html">Privacy Policy</a> and consent to RMM using these details to contact me about a demo.</span>
@@ -1286,12 +1286,14 @@
         }
       }
 
-      /* Flying pulse effect for Simulator */
+      /* Flying pulse effect for Simulator (strictly bounded against rapid-click DoS) */
+      const MAX_PULSES = 30;
       const pulses = [];
       function firePulse(fromEl, toEl) {
         if (reduceMotion || !fromEl || !toEl) return;
         const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
         for (let k = 0; k < 5; k++) {
+          if (pulses.length >= MAX_PULSES) pulses.shift();
           pulses.push({ x0: a.left + a.width * 0.5, y0: a.top + a.height * 0.5, x1: b.left + Math.min(b.width * 0.35, 160), y1: b.top + 60 + k * 8, cx: (a.left + b.left) * 0.5, cy: Math.min(a.top, b.top) - 90 - k * 20, t: -k * 0.07, speed: 1.55 + k * 0.08 });
         }
       }
@@ -1449,16 +1451,40 @@
       }
       syncWt(); activate(0); updateWt();
 
-      /* Live QR-to-Kitchen Simulator */
+      /* Live QR-to-Kitchen Simulator (hardened: allowlists, caps, cooldowns, XSS-escaped rendering) */
       const STAGES = ["received", "preparing", "ready", "served"];
       const LABELS = { received: "Received", preparing: "Preparing", ready: "Ready", served: "Served" };
-      const fmt = (n) => "₹" + n.toLocaleString("en-IN");
+      const ALLOWED_TABLES = new Set(["T-04", "T-08", "R-102", "HB-02"]);
+      const ALLOWED_MENU = new Map([
+        ["Kashmiri Kahwa", 240],
+        ["Rogan Josh Bowl", 580],
+        ["Truffle Garlic Naan", 220],
+        ["Saffron Phirni", 290],
+        ["Yakhni Pulao", 460],
+        ["Wazwan Tasting Tray", 1250],
+      ]);
+      const MAX_ACTIVE_ORDERS = 8;
+      const MAX_TOTAL_ORDERS = 20;
+      const MAX_CART_QTY = 30;
+      const SAMPLE_COOLDOWN_MS = 1200;
+      const SEND_COOLDOWN_MS = 800;
+      const STAFF_COOLDOWN_MS = 3000;
+
+      const escapeHtml = (val) => String(val).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;",
+      }[ch]));
+      const fmt = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
       const seedOrders = () => ([
         { num: 1026, table: "T-04", items: [{ name: "Kashmiri Kahwa", price: 240, qty: 1 }, { name: "Truffle Garlic Naan", price: 220, qty: 1 }], total: 460, status: "preparing", time: "Live" },
       ]);
       let table = "T-04", cart = [], orders = seedOrders(), nextNum = 1027, sales = 460, lastNewNum = null, soundOn = false, audioCtx = null;
+      let lastSampleAt = 0, lastSendAt = 0, lastStaffAt = 0, lastChimeAt = 0;
+
       const playChime = (freq = 660) => {
         if (!soundOn) return;
+        const nowMs = Date.now();
+        if (nowMs - lastChimeAt < 180) return;
+        lastChimeAt = nowMs;
         try {
           audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
           const o = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -1468,52 +1494,115 @@
           o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.3);
         } catch {}
       };
+
       const cartEl = document.getElementById("cart-items"), totalEl = document.getElementById("cart-total");
       const sendBtn = document.getElementById("send-order"), kdsEl = document.getElementById("kds-board");
+      const sampleBtn = document.getElementById("fire-sample"), callStaffBtn = document.getElementById("call-staff-btn");
       const toastEl = document.getElementById("staff-toast"), soundBtn = document.getElementById("sound-toggle");
+
+      let toastTimer;
+      function showFeedNotice(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      }
+
+      function addOrder(orderTable, items, pulseOrigin) {
+        const safeTable = ALLOWED_TABLES.has(orderTable) ? orderTable : "T-04";
+        const activeCount = orders.filter((o) => o.status !== "served").length;
+        if (activeCount >= MAX_ACTIVE_ORDERS) {
+          showFeedNotice(`Demo queue full (${MAX_ACTIVE_ORDERS} active max) — advance or reset tickets.`);
+          return false;
+        }
+        const safeItems = items.filter((x) => ALLOWED_MENU.has(x.name) && Number.isInteger(x.qty) && x.qty >= 1 && x.qty <= 20)
+          .map((x) => ({ name: x.name, price: ALLOWED_MENU.get(x.name), qty: x.qty }));
+        if (!safeItems.length) return false;
+        const total = safeItems.reduce((a, b) => a + b.price * b.qty, 0);
+        lastNewNum = nextNum;
+        orders.unshift({ num: nextNum++, table: safeTable, items: safeItems, total, status: "received", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        if (orders.length > MAX_TOTAL_ORDERS) orders.length = MAX_TOTAL_ORDERS;
+        sales += total;
+        renderKds();
+        firePulse(pulseOrigin, kdsEl);
+        playChime(720);
+        return true;
+      }
+
       soundBtn.addEventListener("click", () => { soundOn = !soundOn; soundBtn.textContent = soundOn ? "Chime: On" : "Chime: Off"; if (soundOn) playChime(587); });
       document.querySelectorAll("#table-row .chip").forEach((c) => c.addEventListener("click", () => {
+        const nextTable = c.dataset.table;
+        if (!ALLOWED_TABLES.has(nextTable)) return;
         document.querySelectorAll("#table-row .chip").forEach((x) => x.classList.remove("active"));
-        c.classList.add("active"); table = c.dataset.table;
+        c.classList.add("active"); table = nextTable;
       }));
+
       function renderCart() {
         if (!cart.length) { cartEl.textContent = "Empty cart — tap any dish above."; totalEl.textContent = "₹0"; sendBtn.disabled = true; return; }
         const sum = cart.reduce((a, b) => a + b.price * b.qty, 0);
-        cartEl.innerHTML = cart.map((it, i) => `<div class="cart-row"><span>${it.name} <em style="color:var(--gold);font-style:normal;">×${it.qty}</em></span><span style="display:inline-flex;align-items:center;gap:8px;"><span style="font-family:var(--mono);font-size:0.82rem;color:var(--muted);">${fmt(it.price * it.qty)}</span><button data-dec="${i}">−</button></span></div>`).join("");
+        cartEl.innerHTML = cart.map((it, i) => `<div class="cart-row"><span>${escapeHtml(it.name)} <em style="color:var(--gold);font-style:normal;">×${Number(it.qty)}</em></span><span style="display:inline-flex;align-items:center;gap:8px;"><span style="font-family:var(--mono);font-size:0.82rem;color:var(--muted);">${escapeHtml(fmt(it.price * it.qty))}</span><button data-dec="${i}" type="button" aria-label="Remove one">−</button></span></div>`).join("");
         totalEl.textContent = fmt(sum); sendBtn.disabled = false;
         cartEl.querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => {
-          const i = Number(b.dataset.dec); if (cart[i].qty > 1) cart[i].qty--; else cart.splice(i, 1); renderCart();
+          const i = Number(b.dataset.dec);
+          if (!Number.isInteger(i) || i < 0 || i >= cart.length) return;
+          if (cart[i].qty > 1) cart[i].qty--; else cart.splice(i, 1);
+          renderCart();
         }));
       }
+
       document.querySelectorAll("#menu-grid .dish-btn").forEach((b) => b.addEventListener("click", () => {
-        const name = b.dataset.name, price = Number(b.dataset.price), found = cart.find((x) => x.name === name);
+        const name = b.dataset.name;
+        if (!ALLOWED_MENU.has(name)) return;
+        const totalQty = cart.reduce((sum, x) => sum + x.qty, 0);
+        if (totalQty >= MAX_CART_QTY) {
+          showFeedNotice(`Cart limit reached (${MAX_CART_QTY} items max in demo).`);
+          return;
+        }
+        const price = ALLOWED_MENU.get(name);
+        const found = cart.find((x) => x.name === name);
         if (found) { if (found.qty < 20) found.qty++; } else cart.push({ name, price, qty: 1 });
         renderCart();
       }));
+
       document.getElementById("clear-cart").addEventListener("click", () => { cart = []; renderCart(); });
       document.getElementById("reset-sim")?.addEventListener("click", () => {
         cart = []; orders = seedOrders(); nextNum = 1027; sales = 460; lastNewNum = null;
+        lastSampleAt = 0; lastSendAt = 0; lastStaffAt = 0;
+        if (sampleBtn) sampleBtn.disabled = false;
+        if (callStaffBtn) callStaffBtn.disabled = false;
         toastEl.classList.remove("show");
         renderCart(); renderKds();
       });
-      document.getElementById("fire-sample")?.addEventListener("click", (e) => {
+
+      sampleBtn?.addEventListener("click", () => {
+        const nowMs = Date.now();
+        if (nowMs - lastSampleAt < SAMPLE_COOLDOWN_MS) return;
         const samples = [
-          { table: "R-102", items: [{ name: "Yakhni Pulao", price: 460, qty: 1 }, { name: "Saffron Phirni", price: 290, qty: 1 }] },
-          { table: "HB-02", items: [{ name: "Wazwan Tasting Tray", price: 1250, qty: 1 }] },
-          { table: "T-08", items: [{ name: "Rogan Josh Bowl", price: 580, qty: 1 }, { name: "Kashmiri Kahwa", price: 240, qty: 2 }] },
+          { table: "R-102", items: [{ name: "Yakhni Pulao", qty: 1 }, { name: "Saffron Phirni", qty: 1 }] },
+          { table: "HB-02", items: [{ name: "Wazwan Tasting Tray", qty: 1 }] },
+          { table: "T-08", items: [{ name: "Rogan Josh Bowl", qty: 1 }, { name: "Kashmiri Kahwa", qty: 2 }] },
         ];
         const pick = samples[nextNum % samples.length];
-        const total = pick.items.reduce((a, b) => a + b.price * b.qty, 0);
-        lastNewNum = nextNum;
-        orders.unshift({ num: nextNum++, table: pick.table, items: pick.items, total, status: "received", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-        sales += total; renderKds(); firePulse(e.currentTarget, kdsEl); playChime(720);
+        if (!addOrder(pick.table, pick.items, sampleBtn)) return;
+        lastSampleAt = nowMs;
+        sampleBtn.disabled = true;
+        sampleBtn.textContent = "Dispatched ✓";
+        setTimeout(() => {
+          sampleBtn.disabled = false;
+          sampleBtn.textContent = "Fire sample order";
+        }, SAMPLE_COOLDOWN_MS);
       });
-      let toastTimer;
-      document.getElementById("call-staff-btn").addEventListener("click", () => {
-        toastEl.textContent = `Floor feed alert sent for ${table} · waiter notified`;
-        toastEl.classList.add("show"); playChime(523);
-        clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+
+      callStaffBtn?.addEventListener("click", () => {
+        const nowMs = Date.now();
+        if (nowMs - lastStaffAt < STAFF_COOLDOWN_MS) return;
+        lastStaffAt = nowMs;
+        showFeedNotice(`Floor feed alert sent for ${table} · waiter notified`);
+        playChime(523);
+        callStaffBtn.disabled = true;
+        setTimeout(() => { callStaffBtn.disabled = false; }, STAFF_COOLDOWN_MS);
       });
+
       function renderKds() {
         const act = orders.filter((o) => o.status !== "served").length;
         const srv = orders.filter((o) => o.status === "served").length;
@@ -1527,7 +1616,8 @@
           const next = STAGES[STAGES.indexOf(o.status) + 1];
           const cls = o.status === "ready" ? "tag-gold" : o.status === "preparing" ? "tag-warn" : o.status === "served" ? "tag-ok" : "";
           const fresh = o.num === lastNewNum ? " is-new" : "";
-          return `<div class="ticket status-${o.status}${fresh}"><div class="ticket-top"><div class="ticket-meta"><strong style="font-weight:600;">#${o.num}</strong><span class="ticket-table">${o.table}</span><span style="color:var(--faint);">${o.time}</span></div><span class="status-tag ${cls}">${LABELS[o.status]}</span></div><div class="ticket-items">${o.items.map((x) => `${x.qty}× ${x.name}`).join(" · ")}</div><div class="ticket-foot"><span class="ticket-price">${fmt(o.total)}</span>${next ? `<button class="ghost-sm" data-adv="${o.num}">Mark ${LABELS[next]} →</button>` : `<span style="font-family:var(--mono);font-size:11px;color:var(--faint);">Completed</span>`}</div></div>`;
+          const itemsStr = o.items.map((x) => `${Number(x.qty)}× ${escapeHtml(x.name)}`).join(" · ");
+          return `<div class="ticket status-${escapeHtml(o.status)}${fresh}"><div class="ticket-top"><div class="ticket-meta"><strong style="font-weight:600;">#${Number(o.num)}</strong><span class="ticket-table">${escapeHtml(o.table)}</span><span style="color:var(--faint);">${escapeHtml(o.time)}</span></div><span class="status-tag ${cls}">${escapeHtml(LABELS[o.status])}</span></div><div class="ticket-items">${itemsStr}</div><div class="ticket-foot"><span class="ticket-price">${escapeHtml(fmt(o.total))}</span>${next ? `<button class="ghost-sm" data-adv="${Number(o.num)}" type="button">Mark ${escapeHtml(LABELS[next])} →</button>` : `<span style="font-family:var(--mono);font-size:11px;color:var(--faint);">Completed</span>`}</div></div>`;
         }).join("");
         lastNewNum = null;
         kdsEl.querySelectorAll("[data-adv]").forEach((b) => b.addEventListener("click", () => {
@@ -1537,43 +1627,57 @@
           if (n) { o.status = n; playChime(n === "ready" ? 784 : 620); renderKds(); }
         }));
       }
+
       sendBtn.addEventListener("click", () => {
-        if (!cart.length) return;
-        const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
-        lastNewNum = nextNum;
-        orders.unshift({ num: nextNum++, table, items: cart.map((x) => ({ ...x })), total, status: "received", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-        sales += total; cart = []; renderCart(); renderKds(); firePulse(sendBtn, kdsEl); playChime(720);
+        const nowMs = Date.now();
+        if (!cart.length || nowMs - lastSendAt < SEND_COOLDOWN_MS) return;
+        if (!addOrder(table, cart, sendBtn)) return;
+        lastSendAt = nowMs;
+        cart = [];
+        renderCart();
       });
       renderKds();
 
-      /* Request-a-Demo Form */
+      /* Request-a-Demo Form (bounded lengths, strict allowlist, E.164 phone range, draft persistence) */
       const form = document.getElementById("demo-form"), doneBox = document.getElementById("form-done");
       const doneSummary = document.getElementById("done-summary"), errEl = document.getElementById("form-error");
       const copyBtn = document.getElementById("copy-request"), resetBtn = document.getElementById("reset-form");
-      let lastSummary = "";
+      const ALLOWED_TYPES = new Set(["Café", "Restaurant", "Boutique Hotel", "Houseboat"]);
+      let lastSummary = "", lastSubmitAt = 0;
       const DRAFT_KEY = "rmm-demo-draft";
       try {
         const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
         if (saved && form) {
-          ["name", "business", "type", "phone"].forEach((k) => { if (saved[k] && form.elements[k]) form.elements[k].value = saved[k]; });
+          ["name", "business", "type", "phone"].forEach((k) => { if (typeof saved[k] === "string" && form.elements[k]) form.elements[k].value = saved[k].slice(0, 100); });
         }
       } catch {}
       form?.addEventListener("input", () => {
         try {
           const d = new FormData(form);
-          sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ name: d.get("name"), business: d.get("business"), type: d.get("type"), phone: d.get("phone") }));
+          sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+            name: String(d.get("name") || "").slice(0, 80),
+            business: String(d.get("business") || "").slice(0, 100),
+            type: ALLOWED_TYPES.has(String(d.get("type"))) ? String(d.get("type")) : "Café",
+            phone: String(d.get("phone") || "").slice(0, 20),
+          }));
         } catch {}
       });
       form?.addEventListener("submit", (e) => {
         e.preventDefault();
+        const nowMs = Date.now();
+        if (nowMs - lastSubmitAt < 1500) return;
         const d = new FormData(form);
-        const name = String(d.get("name") || "").trim(), business = String(d.get("business") || "").trim();
-        const type = String(d.get("type") || "Café"), phone = String(d.get("phone") || "").trim();
+        const name = String(d.get("name") || "").trim().slice(0, 80);
+        const business = String(d.get("business") || "").trim().slice(0, 100);
+        const rawType = String(d.get("type") || "Café");
+        const type = ALLOWED_TYPES.has(rawType) ? rawType : "Café";
+        const phone = String(d.get("phone") || "").trim().slice(0, 20);
         const digits = phone.replace(/\D/g, "");
         if (!name || !business || !phone) { errEl.textContent = "Please enter your name, business name, and phone or WhatsApp number."; errEl.hidden = false; return; }
-        if (digits.length < 10) { errEl.textContent = "Please enter a valid phone or WhatsApp number (at least 10 digits)."; errEl.hidden = false; return; }
+        if (digits.length < 10 || digits.length > 15) { errEl.textContent = "Please enter a valid phone or WhatsApp number (10–15 digits)."; errEl.hidden = false; return; }
         if (d.get("consent") !== "on") { errEl.textContent = "Please tick the consent box to submit your demo request."; errEl.hidden = false; return; }
         errEl.hidden = true;
+        lastSubmitAt = nowMs;
         try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
         lastSummary = `Name: ${name}\nBusiness: ${business}\nType: ${type}\nPhone/WhatsApp: ${phone}`;
         doneSummary.textContent = lastSummary;
@@ -1584,7 +1688,10 @@
       copyBtn?.addEventListener("click", async () => {
         try { await navigator.clipboard.writeText(lastSummary); copyBtn.textContent = "Copied"; setTimeout(() => { copyBtn.textContent = "Copy details"; }, 1800); } catch { copyBtn.textContent = "Copy failed"; }
       });
-      resetBtn?.addEventListener("click", () => { form?.reset(); doneBox.hidden = true; form.hidden = false; });
+      resetBtn?.addEventListener("click", () => {
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
+        form?.reset(); doneBox.hidden = true; form.hidden = false;
+      });
     })();
   </script>
 </body>
