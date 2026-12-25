@@ -1,279 +1,1415 @@
-<!doctype html>
-<html lang="en">
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RMM Management System — Every table. Every room. One ticket.</title>
-  <meta name="description" content="QR ordering and service operations for cafés, restaurants, boutique hotels, and houseboats in Srinagar, Kashmir.">
-  <meta name="theme-color" content="#111C4E">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400;75..125,500;75..125,600;75..125,700&family=Courier+Prime:wght@400;700&family=Rozha+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
-  <script src="js/app.js" defer></script>
+  <meta name="description" content="QR ordering and service operations for cafés, restaurants, boutique hotels, and houseboats in Srinagar, Kashmir." />
+  <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("rmm-theme");
+        if (stored === "light") document.documentElement.classList.remove("dark");
+        else document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      /* Light mode: archival warm paper SaaS */
+      --bg: #f7f6f2;
+      --bg-translucent: rgba(247, 246, 242, 0.72);
+      --surface: rgba(255, 254, 250, 0.88);
+      --surface-solid: #fffefa;
+      --surface-2: #f0eee7;
+      --ink: #141413;
+      --muted: rgba(20, 20, 19, 0.62);
+      --faint: rgba(20, 20, 19, 0.44);
+      --border: rgba(20, 20, 19, 0.1);
+      --border-strong: rgba(184, 132, 12, 0.45);
+      --gold: #b8840c;
+      --gold-bright: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.12);
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #b91c1c;
+      --shadow: 0 20px 50px rgba(20, 20, 19, 0.06);
+      --shadow-lg: 0 32px 80px rgba(20, 20, 19, 0.12);
+      --device-shell: linear-gradient(155deg, #27241f, #11100e 58%, #090908);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --max-w: 1220px;
+      --sans: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html.dark {
+      /* Dark mode: obsidian charcoal SaaS + warm gold dither */
+      --bg: #0f0f0e;
+      --bg-translucent: rgba(15, 15, 14, 0.72);
+      --surface: rgba(21, 20, 18, 0.84);
+      --surface-solid: #161513;
+      --surface-2: rgba(28, 26, 23, 0.92);
+      --ink: #f5f4f0;
+      --muted: rgba(245, 244, 240, 0.64);
+      --faint: rgba(245, 244, 240, 0.42);
+      --border: rgba(245, 244, 240, 0.09);
+      --border-strong: rgba(234, 179, 8, 0.4);
+      --gold: #eab308;
+      --gold-bright: #f7e6c4;
+      --gold-soft: rgba(234, 179, 8, 0.12);
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.46);
+      --shadow-lg: 0 36px 90px rgba(0, 0, 0, 0.64);
+      --device-shell: linear-gradient(155deg, #2a251e, #110f0d 58%, #090807);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s var(--ease), color 0.35s var(--ease);
+    }
+    body { min-height: 100vh; overflow-x: hidden; background: var(--bg); color: var(--ink); line-height: 1.56; }
+
+    /* ReactBits-style WebGL Bayer Dither Background */
+    #dither-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+      transition: opacity 0.4s ease;
+    }
+    html.dark #dither-canvas { opacity: 0.68; }
+
+    /* Soft readability scrim so SaaS cards & copy pop cleanly over the dither */
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 90% 80% at 50% 42%, transparent 0%, var(--bg) 96%);
+      opacity: 0.72;
+    }
+
+    #pulse-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 100;
+      background: linear-gradient(90deg, #a56e36, #eab308, #f7e6c4);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+
+    /* =====================================================================
+       HEADER
+       ===================================================================== */
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 70; height: 68px;
+      border-bottom: 1px solid transparent;
+      transition: background 0.3s var(--ease), border-color 0.3s var(--ease), backdrop-filter 0.3s var(--ease);
+    }
+    .site-header.scrolled {
+      background: var(--bg-translucent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom-color: var(--border);
+    }
+    .header-inner {
+      max-width: var(--max-w); height: 100%; margin: 0 auto;
+      padding: 0 clamp(18px, 4vw, 40px);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.025em; }
+    .brand svg { width: 22px; height: 19px; }
+    .brand em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--gold); margin-left: 1px; }
+
+    .nav-desktop { display: flex; align-items: center; gap: 4px; list-style: none; }
+    .nav-desktop a {
+      font-size: 13px; color: var(--muted); padding: 7px 13px; border-radius: 999px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .nav-desktop a:hover, .nav-desktop a.active { color: var(--ink); background: var(--gold-soft); }
+
+    .header-actions { display: inline-flex; align-items: center; gap: 8px; }
+    .theme-toggle {
+      width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
+      display: grid; place-items: center;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      transition: border-color 0.2s ease, transform 0.2s var(--ease);
+    }
+    .theme-toggle:hover { border-color: var(--border-strong); transform: scale(1.04); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    html.dark .icon-sun { display: block; }
+    html.dark .icon-moon { display: none; }
+
+    /* =====================================================================
+       BUTTONS
+       ===================================================================== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      border: 1px solid transparent; cursor: pointer; position: relative; overflow: hidden;
+      transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.25s ease, background 0.22s ease;
+      white-space: nowrap;
+    }
+    .btn-lg { padding: 12px 24px; font-size: 14px; }
+    .btn-primary {
+      background: #eab308; color: #0f0f0e; font-weight: 600;
+      box-shadow: 0 8px 26px rgba(234, 179, 8, 0.26);
+    }
+    .btn-primary::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
+      background: radial-gradient(120px circle at var(--sx, 50%) var(--sy, 50%), rgba(255,255,255,0.55), transparent 65%);
+    }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary:hover { box-shadow: 0 12px 32px rgba(234, 179, 8, 0.42); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface); color: var(--ink); border-color: var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); background: var(--gold-soft); }
+
+    /* =====================================================================
+       SHARED SAAS BANDS & TYPOGRAPHY (Generous breathing room!)
+       ===================================================================== */
+    main { position: relative; z-index: 10; }
+
+    .band {
+      position: relative;
+      border-top: 1px solid var(--border);
+      background: rgba(247, 246, 242, 0.42);
+      backdrop-filter: blur(2px);
+    }
+    html.dark .band { background: rgba(15, 15, 14, 0.56); }
+
+    .section {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: clamp(118px, 14vh, 176px) clamp(18px, 4vw, 40px);
+    }
+
+    .section-header {
+      max-width: 680px;
+      margin-bottom: 52px;
+    }
+
+    .kicker {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 18px;
+    }
+    .version-pill {
+      padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--gold-soft);
+      color: var(--gold); font-weight: 500; letter-spacing: 0.06em;
+    }
+
+    h1, h2 {
+      font-family: var(--serif); font-weight: 400; letter-spacing: -0.025em; line-height: 1.04;
+      color: var(--ink);
+    }
+    h1 em, h2 em { font-style: italic; color: var(--gold); }
+    h2 { font-size: clamp(2.15rem, 4.3vw, 3.3rem); margin-bottom: 16px; }
+    .lede { font-size: clamp(1rem, 1.28vw, 1.12rem); color: var(--muted); max-width: 56ch; line-height: 1.66; }
+
+    .spotlight {
+      position: relative; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      transition: border-color 0.3s ease, transform 0.35s var(--ease);
+    }
+    .spotlight::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(234, 179, 8, 0.11), transparent 60%);
+    }
+    .spotlight:hover { border-color: var(--border-strong); }
+    .spotlight:hover::before { opacity: 1; }
+
+    /* =====================================================================
+       HERO
+       ===================================================================== */
+    .hero {
+      min-height: 100svh; max-width: var(--max-w); margin: 0 auto;
+      padding: 118px clamp(18px, 4vw, 40px) 72px;
+      display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(300px, 0.84fr);
+      gap: clamp(30px, 5vw, 64px); align-items: center;
+    }
+    .hero h1 { font-size: clamp(3rem, 6.2vw, 5.1rem); margin-bottom: 20px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 26px; }
+    .hero-meta {
+      list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px;
+      font-family: var(--mono); font-size: 11px; color: var(--faint);
+    }
+    .hero-meta li { display: inline-flex; align-items: center; gap: 7px; }
+    .hero-meta li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: 0.8; }
+
+    /* Live Queue Preview Card */
+    .preview-card { padding: 22px; }
+    .preview-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .preview-head-left { display: inline-flex; align-items: center; gap: 10px; }
+    .preview-head h3 { font-family: var(--sans); font-size: 14px; font-weight: 500; }
+    .preview-count {
+      font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-strong);
+    }
+    .preview-meta { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+    .preview-list { list-style: none; }
+    .preview-item {
+      display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center;
+      padding: 14px 8px; border-bottom: 1px solid var(--border);
+      transition: background 0.2s ease; border-radius: 10px;
+    }
+    .preview-item:last-child { border-bottom: none; }
+    .preview-item:hover { background: var(--gold-soft); }
+    .preview-item strong { display: block; font-size: 13px; font-weight: 500; color: var(--ink); }
+    .preview-item small { display: block; font-size: 12px; color: var(--muted); }
+
+    .glyph {
+      width: 34px; height: 34px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      display: grid; place-items: center;
+    }
+    .glyph-grid { display: grid; grid-template-columns: repeat(3, 4px); gap: 3px; }
+    .glyph-grid i { width: 4px; height: 4px; border-radius: 1px; background: var(--border); display: block; }
+    .glyph-grid i.on { background: var(--ink); opacity: 0.72; }
+    .glyph-grid i.gold { background: var(--gold-bright); box-shadow: 0 0 6px var(--gold-bright); }
+    .glyph-grid i.ok { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+    .glyph-grid i.warn { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+
+    .status-tag { font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
+    .tag-gold { color: var(--gold); background: var(--gold-soft); border-color: var(--border-strong); }
+    .tag-ok { color: var(--ok); background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.28); }
+    .tag-warn { color: var(--warn); background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.28); }
+
+    .preview-foot {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--mono); font-size: 11px; color: var(--faint);
+    }
+    .preview-foot a { color: var(--gold); }
+    .preview-foot a:hover { text-decoration: underline; }
+
+    /* =====================================================================
+       13-CHAPTER PINNED 3D WALKTHROUGH
+       ===================================================================== */
+    .walkthrough { position: relative; z-index: 12; border-top: 1px solid var(--border); }
+    .walkthrough-anchors { position: relative; height: 0; pointer-events: none; }
+    .wt-anchor { position: absolute; left: 0; width: 1px; height: 1px; }
+
+    .walkthrough-pin {
+      position: sticky; top: 68px; height: calc(100svh - 68px);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 22px clamp(18px, 4vw, 40px) 24px;
+      max-width: 1300px; margin: 0 auto; overflow: hidden;
+    }
+    .wt-progress { width: 100%; height: 2px; border-radius: 99px; background: var(--border); overflow: hidden; flex-shrink: 0; }
+    .wt-progress-fill {
+      width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0.077);
+      background: linear-gradient(90deg, #a56e36, #eab308, #f7e6c4);
+      transition: transform 0.12s linear;
+    }
+
+    .wt-viewport {
+      flex: 1; display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+      gap: clamp(20px, 4vw, 52px); align-items: center; position: relative; min-height: 0;
+    }
+    .copy-layer { position: relative; min-height: 210px; display: flex; align-items: center; }
+    .chapter {
+      position: absolute; left: 0; right: 0; opacity: 0; transform: translate3d(0, 16px, 0);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); pointer-events: none;
+    }
+    .chapter.is-active { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
+    .chapter-num {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 12px;
+    }
+    .chapter-num::after { content: ""; width: 28px; height: 1px; background: var(--border-strong); }
+    .chapter h2 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); margin-bottom: 12px; }
+    .chapter p { color: var(--muted); font-size: clamp(0.95rem, 1.2vw, 1.06rem); max-width: 44ch; line-height: 1.65; }
+
+    .stage-3d {
+      --tilt-x: 0deg; --tilt-y: 0deg; --drift-y: 0px; --sheen-x: 0%;
+      position: relative; height: min(68vh, 540px);
+      display: flex; align-items: center; justify-content: center; perspective: 1400px;
+      transform: translate3d(0, var(--drift-y), 0) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+      transition: transform 0.26s var(--ease);
+    }
+    .device { position: absolute; transition: transform 0.7s var(--ease), opacity 0.52s var(--ease); will-change: transform, opacity; }
+    .device-body {
+      background: var(--device-shell); border: 1px solid rgba(234, 179, 8, 0.32);
+      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(247, 230, 196, 0.24);
+      position: relative; overflow: hidden;
+    }
+    .device-body::after {
+      content: ""; position: absolute; inset: -40%; pointer-events: none;
+      background: linear-gradient(115deg, transparent 36%, rgba(247, 230, 196, 0.08) 50%, transparent 64%);
+      transform: translateX(var(--sheen-x)); transition: transform 0.35s var(--ease);
+    }
+    .screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0c0b0a; }
+    .screen img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: top center;
+      opacity: 0; transform: scale(1.03);
+      transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
+    }
+    .screen img.is-active { opacity: 1; transform: scale(1); }
+    .phone-body { width: min(246px, 56vw); aspect-ratio: 9 / 19.2; border-radius: 34px; padding: 9px; }
+    .phone-body .screen { border-radius: 25px; }
+    .tablet-body { width: min(490px, 78vw); aspect-ratio: 16 / 10.6; border-radius: 22px; padding: 10px; }
+    .tablet-body .screen { border-radius: 13px; }
+    .tablet-idle {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 45%, rgba(234, 179, 8, 0.14), #0c0b0a 72%);
+      color: rgba(245, 244, 240, 0.35); font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
+      opacity: 0; transition: opacity 0.4s ease;
+    }
+    .tablet-idle.is-active { opacity: 1; }
+
+    .stage-3d[data-layout="stage-right"] .device-phone { transform: translate3d(0,0,40px) rotateY(-8deg) scale(1); opacity: 1; z-index: 3; }
+    .stage-3d[data-layout="stage-right"] .device-tablet { transform: translate3d(90px,24px,-120px) rotateY(-12deg) scale(0.75); opacity: 0.14; z-index: 1; }
+    .stage-3d[data-layout="stage-both"] .device-phone { transform: translate3d(-192px,34px,60px) rotateY(10deg) scale(0.84); opacity: 1; z-index: 4; }
+    .stage-3d[data-layout="stage-both"] .device-tablet { transform: translate3d(68px,-12px,0) rotateY(-8deg) scale(0.92); opacity: 1; z-index: 2; }
+    .stage-3d[data-layout="stage-left"] .device-phone { transform: translate3d(-238px,46px,-90px) rotateY(16deg) scale(0.68); opacity: 0.25; z-index: 1; }
+    .stage-3d[data-layout="stage-left"] .device-tablet { transform: translate3d(16px,0,40px) rotateY(-6deg) scale(1.03); opacity: 1; z-index: 3; }
+
+    .stage-meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); flex-shrink: 0;
+    }
+    .stage-meta-left { display: inline-flex; align-items: center; gap: 14px; }
+    .stage-counter { font-family: var(--mono); font-size: 12px; color: var(--gold); letter-spacing: 0.1em; }
+    .stage-label { font-size: 13px; color: var(--muted); }
+    .stage-dots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .wt-dot { width: 16px; height: 4px; border-radius: 99px; border: none; padding: 0; cursor: pointer; background: var(--border); transition: width 0.28s var(--ease), background 0.25s ease; }
+    .wt-dot:hover { background: var(--border-strong); }
+    .wt-dot.is-active { width: 30px; background: var(--gold); }
+
+    /* =====================================================================
+       SAAS PILLARS (Calm transition out of the 13-step scroll demo!)
+       ===================================================================== */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .pillar-card {
+      padding: 30px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pillar-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: grid; place-items: center;
+      border: 1px solid var(--border-strong);
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+    .pillar-icon svg { width: 20px; height: 20px; }
+    .pillar-card h3 {
+      font-family: var(--sans);
+      font-size: 1.08rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    .pillar-card p { font-size: 0.92rem; color: var(--muted); line-height: 1.62; }
+
+    /* =====================================================================
+       LIVE QR-TO-KITCHEN SIMULATOR
+       ===================================================================== */
+    .sim-dashboard { border-radius: 20px; overflow: hidden; }
+    .sim-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 16px 24px; border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .sim-kpis { display: flex; flex-wrap: wrap; gap: 22px; }
+    .kpi-chip { display: flex; align-items: baseline; gap: 7px; font-size: 12px; color: var(--muted); }
+    .kpi-chip strong { font-family: var(--mono); font-size: 14px; color: var(--ink); font-weight: 500; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px;
+      padding: 5px 11px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--border-strong); color: var(--gold);
+    }
+    .live-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: blink 1.6s ease-in-out infinite; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .sim-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+    .sim-col { padding: 26px; }
+    .sim-col + .sim-col { border-left: 1px solid var(--border); background: rgba(0, 0, 0, 0.02); }
+    html.dark .sim-col + .sim-col { background: rgba(0, 0, 0, 0.24); }
+    .sim-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; display: block; }
+    .table-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; }
+    .chip {
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-family: var(--mono); font-size: 12px; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--ink); }
+    .chip.active { background: #eab308; border-color: #eab308; color: #0f0f0e; font-weight: 600; }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .dish-btn {
+      text-align: left; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-solid); color: var(--ink); cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px;
+      transition: transform 0.2s var(--ease), border-color 0.2s ease, background 0.2s ease;
+    }
+    .dish-btn:hover { border-color: var(--gold); transform: translateY(-2px); background: var(--gold-soft); }
+    .dish-btn b { font-size: 0.88rem; font-weight: 500; }
+    .dish-btn small { font-size: 0.78rem; color: var(--gold); font-family: var(--mono); }
+
+    .cart-box { padding: 16px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-2); }
+    .cart-items { display: flex; flex-direction: column; gap: 8px; min-height: 52px; margin-bottom: 12px; font-size: 0.85rem; color: var(--muted); }
+    .cart-row { display: flex; align-items: center; justify-content: space-between; color: var(--ink); }
+    .cart-row button { border: 1px solid var(--border); background: var(--surface-solid); color: var(--muted); width: 22px; height: 22px; border-radius: 6px; cursor: pointer; }
+    .cart-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .cart-total { font-family: var(--mono); font-size: 1.02rem; color: var(--ink); font-weight: 500; }
+    .ghost-sm { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+    .ghost-sm:hover { border-color: var(--border-strong); color: var(--ink); }
+    .send-btn { padding: 9px 16px; border-radius: 999px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; background: #eab308; color: #0f0f0e; }
+    .send-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .kds-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .kds-board { display: flex; flex-direction: column; gap: 11px; min-height: 290px; }
+    .kds-empty { border: 1px dashed var(--border); border-radius: 13px; padding: 54px 18px; text-align: center; color: var(--faint); font-size: 0.88rem; }
+    .ticket { padding: 14px 16px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-solid); animation: ticketIn 0.38s var(--ease); }
+    .ticket.status-ready { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-soft); }
+    .ticket.status-served { opacity: 0.52; }
+    @keyframes ticketIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .ticket-top, .ticket-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ticket-top { margin-bottom: 7px; }
+    .ticket-meta { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
+    .ticket-table { padding: 2px 7px; border-radius: 5px; background: var(--gold-soft); color: var(--gold); }
+    .ticket-items { font-size: 0.84rem; color: var(--muted); margin-bottom: 11px; }
+    .ticket-price { font-family: var(--mono); font-size: 0.84rem; color: var(--ink); }
+    .staff-toast { margin-top: 11px; padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--gold-soft); color: var(--gold); font-size: 0.82rem; display: none; }
+    .staff-toast.show { display: block; animation: ticketIn 0.3s var(--ease); }
+
+    /* =====================================================================
+       INFRASTRUCTURE & PLANS
+       ===================================================================== */
+    .infra-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .infra-item { padding: 22px 22px; border-radius: 15px; font-size: 0.94rem; }
+    .infra-item small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 7px; }
+
+    /* =====================================================================
+       DEMO FORM
+       ===================================================================== */
+    .cta-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 68px); align-items: center; }
+    .form-card { padding: clamp(26px, 3.5vw, 38px); }
+    .form-card label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin: 14px 0 6px; }
+    .form-card label:first-of-type { margin-top: 0; }
+    .form-card input[type="text"], .form-card input[type="tel"], .form-card select {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-solid); color: var(--ink); font-size: 0.94rem; outline: none;
+    }
+    .form-card input:focus, .form-card select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+    .consent-row { display: flex !important; align-items: flex-start; gap: 9px; margin-top: 16px !important; font-size: 12px !important; line-height: 1.48; cursor: pointer; }
+    .consent-row input { width: 15px; height: 15px; margin-top: 2px; accent-color: #eab308; flex-shrink: 0; }
+    .consent-link { color: var(--gold); text-decoration: underline; }
+    .form-error { margin-top: 10px; font-size: 12px; color: var(--err); }
+    .btn-full { width: 100%; margin-top: 18px; }
+    .done-title { font-family: var(--serif); font-size: 1.6rem; margin-bottom: 10px; }
+    .done-summary { white-space: pre-line; font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); padding: 14px; border-radius: 11px; margin-bottom: 14px; }
+
+    /* Calm staggered reveals so sections settle cleanly as you arrive */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
+    }
+    .reveal.d1 { transition-delay: 90ms; }
+    .reveal.d2 { transition-delay: 180ms; }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+    /* Multi-column SaaS Footer */
+    .footer-wrap {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid var(--border);
+      background: var(--bg-translucent);
+      backdrop-filter: blur(12px);
+    }
+    .footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 58px clamp(18px, 4vw, 40px) 44px;
+      display: grid;
+      grid-template-columns: minmax(240px, 1.4fr) repeat(3, minmax(120px, 1fr));
+      gap: 32px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-brand { display: flex; flex-direction: column; gap: 8px; }
+    .footer-brand strong { color: var(--ink); font-weight: 500; }
+    .footer-brand span { font-size: 12px; color: var(--faint); line-height: 1.55; }
+    .footer-col h4 {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--faint); margin-bottom: 12px; font-weight: 500;
+    }
+    .footer-col a { display: block; padding: 4px 0; font-size: 13px; color: var(--muted); }
+    .footer-col a:hover { color: var(--gold); }
+    .footer-bottom {
+      max-width: var(--max-w); margin: 0 auto;
+      padding: 18px clamp(18px, 4vw, 40px) 32px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      font-family: var(--mono); font-size: 11px; color: var(--faint);
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding-top: 104px; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .infra-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wt-viewport { grid-template-columns: 1fr; align-content: center; gap: 16px; }
+      .copy-layer { min-height: 150px; order: 2; }
+      .stage-3d { height: 42vh; order: 1; }
+      .stage-3d[data-layout="stage-both"] .device-phone { transform: translate3d(-115px,16px,40px) scale(0.68); }
+      .stage-3d[data-layout="stage-both"] .device-tablet { transform: translate3d(42px,-8px,0) scale(0.7); }
+      .stage-3d[data-layout="stage-left"] .device-phone { transform: translate3d(-120px,24px,-60px) scale(0.54); opacity: 0.2; }
+      .stage-3d[data-layout="stage-left"] .device-tablet { transform: translate3d(0,0,20px) scale(0.84); }
+      .sim-body, .cta-grid { grid-template-columns: 1fr; }
+      .sim-col + .sim-col { border-left: none; border-top: 1px solid var(--border); }
+      .footer { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 680px) {
+      .nav-desktop { display: none; }
+      .menu-grid, .infra-grid, .footer { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="wordmark" href="#top" aria-label="RMM home">RMM</a>
-      <nav class="nav-links" aria-label="Sections">
-        <a href="#walkthrough">Walkthrough</a>
-        <a href="#kitchen">Kitchen</a>
-        <a href="#owner">Owner</a>
-        <a href="#built">Platform</a>
-      </nav>
-      <a class="btn btn-zafran" href="#request-demo">Request a demo</a>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <canvas id="dither-canvas" aria-hidden="true"></canvas>
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <canvas id="pulse-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="RMM home">
+        <svg viewBox="0 0 28 22" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="rmmGold" x1="0" y1="0" x2="28" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f7e6c4" />
+              <stop offset="55%" stop-color="#eab308" />
+              <stop offset="100%" stop-color="#a56e36" />
+            </linearGradient>
+          </defs>
+          <path d="M5 20L10.5 2h3.6L8.6 20H5Z" fill="url(#rmmGold)" />
+          <path d="M12.2 20L17.7 2h3.6L15.8 20h-3.6Z" fill="url(#rmmGold)" opacity="0.86" />
+          <path d="M19.4 20L24.9 2H28L22.5 20h-3.1Z" fill="url(#rmmGold)" opacity="0.62" />
+        </svg>
+        <span>RMM<em>OS</em></span>
+      </a>
+
+      <ul class="nav-desktop" aria-label="Primary">
+        <li><a href="#walkthrough">Walkthrough</a></li>
+        <li><a href="#pillars">Features</a></li>
+        <li><a href="#simulator">Simulator</a></li>
+        <li><a href="#built">Platform</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+      </ul>
+
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light and dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3Z" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+        <a class="btn btn-primary specular" href="#request-demo">Request a demo</a>
+      </div>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <svg class="hero-lattice" aria-hidden="true">
-        <defs>
-          <pattern id="kashmiri-lattice" width="48" height="48" patternUnits="userSpaceOnUse">
-            <path d="M24 0C24 14 34 24 48 24C34 24 24 34 24 48C24 34 14 24 0 24C14 24 24 14 24 0Z" fill="none" stroke="#C9A65C" stroke-width="0.9"/>
-            <path d="M0 0C14 0 24 10 24 24C24 10 34 0 48 0M0 48C14 48 24 38 24 24C24 38 34 48 48 48" fill="none" stroke="#C9A65C" stroke-width="0.6"/>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#kashmiri-lattice)"/>
-      </svg>
-
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <h1>Every table.<br>Every room.<br>One ticket.</h1>
-          <p class="hero-sub">QR ordering and service operations for cafés, restaurants, hotels, and houseboats in Srinagar.</p>
-          <div class="hero-actions">
-            <a class="btn btn-zafran btn-lg" href="#request-demo">Request a demo</a>
-            <a class="btn btn-outline btn-lg" href="#walkthrough">Scroll walkthrough</a>
-          </div>
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div>
+        <p class="kicker reveal">
+          <span class="version-pill">Srinagar</span>
+          QR Ordering · KDS · Staff · Owner
+        </p>
+        <h1 class="reveal d1">
+          Every table.<br />
+          Every room.<br />
+          <em>One ticket.</em>
+        </h1>
+        <p class="lede reveal d2">
+          QR ordering and service operations for cafés, restaurants, boutique hotels, and houseboats in Srinagar — zero app installs, real-time kitchen flow.
+        </p>
+        <div class="hero-actions reveal d2">
+          <a class="btn btn-primary btn-lg specular" href="#simulator">Try live simulator</a>
+          <a class="btn btn-secondary btn-lg" href="#walkthrough">Scroll 13 screens ↓</a>
         </div>
+        <ul class="hero-meta reveal d2">
+          <li>13-step live walkthrough</li>
+          <li>Supabase Postgres + RLS</li>
+          <li>Direct UPI &amp; GST ready</li>
+        </ul>
+      </div>
 
-        <div class="hero-tag-wrap" aria-hidden="true">
-          <div class="key-tag-cord"></div>
-          <div class="key-tag">
-            <span class="key-tag-hole"></span>
-            <span class="key-tag-code">T-04</span>
-            <span class="key-tag-rule"></span>
-            <span class="key-tag-code">R-102</span>
+      <div class="spotlight preview-card reveal d1" aria-label="Live service flow preview">
+        <div class="preview-head">
+          <div class="preview-head-left">
+            <h3>Live service queue</h3>
+            <span class="preview-count" id="hero-queue-count">3</span>
           </div>
+          <span class="preview-meta">SSE · demo</span>
+        </div>
+        <ul class="preview-list">
+          <li class="preview-item">
+            <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i class="on"></i><i></i><i class="on"></i><i></i><i class="gold"></i><i></i><i class="on"></i><i></i><i class="on"></i></span></span>
+            <span><strong>Order #1026 · Table T-04</strong><small>Kashmiri Kahwa · Truffle Naan</small></span>
+            <span class="status-tag tag-gold">Preparing</span>
+          </li>
+          <li class="preview-item">
+            <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="warn"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+            <span><strong>Service call · Room R-102</strong><small>Guest requested water &amp; bill</small></span>
+            <span class="status-tag tag-warn">Waiting</span>
+          </li>
+          <li class="preview-item">
+            <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i></i><i class="on"></i><i></i><i class="on"></i><i class="ok"></i><i class="on"></i><i></i><i class="on"></i><i></i></span></span>
+            <span><strong>Houseboat · Suite HB-02</strong><small>Room folio synced cleanly</small></span>
+            <span class="status-tag tag-ok">Settled</span>
+          </li>
+        </ul>
+        <div class="preview-foot">
+          <span>Synced across guest, KDS &amp; owner</span>
+          <a href="#simulator">Open simulator →</a>
         </div>
       </div>
     </section>
 
-    <!-- Cinematographic continuous scroll walkthrough -->
-    <section class="walkthrough" id="walkthrough" data-tone="cream" aria-label="Product walkthrough">
-      <!-- Invisible scroll anchors for direct nav jumps -->
+    <!-- 13-CHAPTER PINNED 3D WALKTHROUGH -->
+    <section class="walkthrough" id="walkthrough" aria-label="Product walkthrough">
       <div class="walkthrough-anchors" aria-hidden="true">
         <span id="kitchen" class="wt-anchor" data-anchor-index="6"></span>
         <span id="owner" class="wt-anchor" data-anchor-index="9"></span>
       </div>
 
-      <div class="walkthrough-pin" id="walkthrough-pin" data-layout="stage-right" data-tone="cream">
-        <!-- Top continuous progress hairline -->
-        <div class="stage-progress" aria-hidden="true">
-          <div class="stage-progress-fill" id="progress-fill"></div>
+      <div class="walkthrough-pin" id="walkthrough-pin">
+        <div class="wt-progress" aria-hidden="true">
+          <div class="wt-progress-fill" id="wt-progress-fill"></div>
         </div>
 
-        <!-- Viewport stage -->
         <div class="wt-viewport">
-          <!-- 3D Hardware Layer -->
-          <div class="stage-3d" id="stage-3d" data-layout="stage-right">
-            <!-- Phone Hardware -->
-            <div class="device device-phone" id="device-phone">
-              <div class="phone-btn phone-btn-left-1"></div>
-              <div class="phone-btn phone-btn-left-2"></div>
-              <div class="phone-btn phone-btn-right"></div>
-              <div class="device-body phone-body">
-                <div class="screen phone-screen" id="phone-screen">
-                  <img data-phone="01-welcome-hub" src="assets/screens/01-welcome-hub.webp" alt="Chinar Brew & Kitchen Welcome Hub on phone" class="is-active" decoding="async">
-                  <img data-phone="02-loyalty" src="assets/screens/02-loyalty.webp" alt="Loyalty Stamp Card sheet on phone" loading="lazy" decoding="async">
-                  <img data-phone="03-suggestion" src="assets/screens/03-suggestion.webp" alt="Anonymous Suggestion Box sheet on phone" loading="lazy" decoding="async">
-                  <img data-phone="04-menu" src="assets/screens/04-menu.webp" alt="Guest QR Menu on phone" loading="lazy" decoding="async">
-                  <img data-phone="05-cart" src="assets/screens/05-cart.webp" alt="Menu with cart bar showing ₹179 total" loading="lazy" decoding="async">
-                  <img data-phone="06-checkout" src="assets/screens/06-checkout.webp" alt="Checkout screen with GST breakdown" loading="lazy" decoding="async">
-                  <img data-phone="07-tracker" src="assets/screens/07-tracker.webp" alt="Live order #1026 tracker on phone" loading="lazy" decoding="async">
-                  <img data-phone="08-call-staff" src="assets/screens/08-call-staff.webp" alt="Table request drawer with Call waiter, Request bill, Water" loading="lazy" decoding="async">
-                  <img data-phone="14-houseboat-hub" src="assets/screens/14-houseboat-hub.webp" alt="Dal Crest Boutique Houseboat Welcome Hub for Room R-102" loading="lazy" decoding="async">
-                </div>
-              </div>
-              <div class="device-shadow phone-shadow"></div>
-            </div>
-
-            <!-- Tablet Hardware -->
-            <div class="device device-tablet" id="device-tablet">
-              <div class="tablet-btn tablet-btn-1"></div>
-              <div class="tablet-btn tablet-btn-2"></div>
-              <div class="device-body tablet-body">
-                <span class="tablet-cam" aria-hidden="true"></span>
-                <div class="screen tablet-screen" id="tablet-screen">
-                  <div class="tablet-idle is-active" data-tablet="idle" aria-hidden="true"></div>
-                  <img data-tablet="09-kds" src="assets/screens/09-kds.webp" alt="Kitchen Display System showing order #1026" loading="lazy" decoding="async">
-                  <img data-tablet="10-staff" src="assets/screens/10-staff.webp" alt="Floor and waiter services feed" loading="lazy" decoding="async">
-                  <img data-tablet="11-owner" src="assets/screens/11-owner.webp" alt="Owner Command Center overview" loading="lazy" decoding="async">
-                  <img data-tablet="12-owner-live" src="assets/screens/12-owner-live.webp" alt="Owner live orders table" loading="lazy" decoding="async">
-                  <img data-tablet="13-owner-menu" src="assets/screens/13-owner-menu.webp" alt="Owner menu and 86 stock editor" loading="lazy" decoding="async">
-                </div>
-              </div>
-              <div class="device-shadow tablet-shadow"></div>
-            </div>
+          <div class="copy-layer">
+            <article class="chapter is-active" data-index="0" data-phone="01-welcome-hub" data-tablet="idle" data-layout="stage-right" data-label="Welcome Hub"><span class="chapter-num">01</span><h2>Guests scan. <em>Nothing</em> to install.</h2><p>One QR opens the menu, loyalty card, table Wi-Fi, Sudoku, and suggestion box right in the browser.</p></article>
+            <article class="chapter" data-index="1" data-phone="02-loyalty" data-tablet="idle" data-layout="stage-right" data-label="Loyalty Stamp Card"><span class="chapter-num">02</span><h2>Phone-number <em>stamp</em> cards.</h2><p>One stamp is awarded automatically when a visit is settled. No app, no plastic card to lose.</p></article>
+            <article class="chapter" data-index="2" data-phone="03-suggestion" data-tablet="idle" data-layout="stage-right" data-label="Suggestion Box"><span class="chapter-num">03</span><h2>Honest feedback, <em>privately.</em></h2><p>Guests send anonymous notes straight to the owner dashboard before they leave the table.</p></article>
+            <article class="chapter" data-index="3" data-phone="04-menu" data-tablet="idle" data-layout="stage-right" data-label="Guest QR Menu"><span class="chapter-num">04</span><h2>Veg marks, portions, <em>prep times.</em></h2><p>Half and Full variants, instant search, veg-only filtering, and original dish artwork.</p></article>
+            <article class="chapter" data-index="4" data-phone="05-cart" data-tablet="idle" data-layout="stage-right" data-label="Running Cart"><span class="chapter-num">05</span><h2>Live cart, <em>always</em> in reach.</h2><p>Every item updates the running total immediately with zero page reloads.</p></article>
+            <article class="chapter" data-index="5" data-phone="06-checkout" data-tablet="idle" data-layout="stage-right" data-label="Checkout & GST"><span class="chapter-num">06</span><h2>Clear GST <em>before</em> confirming.</h2><p>CGST and SGST calculated server-side with UPI apps, table QR, or at-counter payment options.</p></article>
+            <article class="chapter" data-index="6" data-phone="07-tracker" data-tablet="09-kds" data-layout="stage-both" data-label="Order #1026 → KDS"><span class="chapter-num">07</span><h2>One tap. Straight <em>to the pass.</em></h2><p>Order #1026 tracks live on the guest phone while the kitchen display wakes with a chime, timer, and all-day count.</p></article>
+            <article class="chapter" data-index="7" data-phone="08-call-staff" data-tablet="09-kds" data-layout="stage-both" data-label="Call Staff"><span class="chapter-num">08</span><h2>Water, waiter, or <em>the bill.</em></h2><p>Guests request service from their seat while the kitchen stays focused on cooking.</p></article>
+            <article class="chapter" data-index="8" data-phone="08-call-staff" data-tablet="10-staff" data-layout="stage-left" data-label="Waiter Floor Feed"><span class="chapter-num">09</span><h2>The floor hears <em>every</em> call.</h2><p>Requests, ready-to-serve dishes, and active tables land on one live feed with settle and reset controls.</p></article>
+            <article class="chapter" data-index="9" data-phone="08-call-staff" data-tablet="11-owner" data-layout="stage-left" data-label="Owner Command Center"><span class="chapter-num">10</span><h2>The owner’s <em>desk.</em></h2><p>Today’s sales, order volume, open tabs, hourly peak chart, and open requests in one place.</p></article>
+            <article class="chapter" data-index="10" data-phone="08-call-staff" data-tablet="12-owner-live" data-layout="stage-left" data-label="Live Orders"><span class="chapter-num">11</span><h2>Every ticket, <em>searchable.</em></h2><p>Filter by status or payment state and print GST tax invoices in one click.</p></article>
+            <article class="chapter" data-index="11" data-phone="08-call-staff" data-tablet="13-owner-menu" data-layout="stage-left" data-label="Menu & Stock"><span class="chapter-num">12</span><h2>86 a dish in <em>one toggle.</em></h2><p>Add dishes, edit Half/Full pricing, and hide sold-out items across every guest phone instantly.</p></article>
+            <article class="chapter" data-index="12" data-phone="14-houseboat-hub" data-tablet="13-owner-menu" data-layout="stage-right" data-label="Houseboat & Hotel Mode"><span class="chapter-num">13</span><h2>Tables and rooms, <em>one system.</em></h2><p>Switch between restaurant tables and boutique hotel or houseboat rooms with concierge service and room folio billing.</p></article>
           </div>
 
-          <!-- Animated Explanation Copy Layer -->
-          <div class="copy-layer" id="copy-layer">
-            <article class="chapter is-active" data-index="0" data-phone="01-welcome-hub" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Welcome Hub">
-              <span class="chapter-num">01</span>
-              <h2>Guests scan. Nothing to install.</h2>
-              <p>One QR opens the menu, loyalty card, table Wi-Fi, Sudoku, and suggestion box right in the browser.</p>
-            </article>
-
-            <article class="chapter" data-index="1" data-phone="02-loyalty" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Loyalty Stamp Card">
-              <span class="chapter-num">02</span>
-              <h2>Phone-number stamp cards.</h2>
-              <p>One stamp is awarded automatically when a visit is settled. No app, no plastic card to lose.</p>
-            </article>
-
-            <article class="chapter" data-index="2" data-phone="03-suggestion" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Suggestion Box">
-              <span class="chapter-num">03</span>
-              <h2>Honest feedback, privately.</h2>
-              <p>Guests send anonymous notes straight to the owner dashboard before they leave the table.</p>
-            </article>
-
-            <article class="chapter" data-index="3" data-phone="04-menu" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Guest QR Menu">
-              <span class="chapter-num">04</span>
-              <h2>Veg marks, portions, prep times.</h2>
-              <p>Half and Full variants, instant search, veg-only filtering, and original dish artwork.</p>
-            </article>
-
-            <article class="chapter" data-index="4" data-phone="05-cart" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Running Cart">
-              <span class="chapter-num">05</span>
-              <h2>Live cart, always in reach.</h2>
-              <p>Every item updates the running total immediately with zero page reloads.</p>
-            </article>
-
-            <article class="chapter" data-index="5" data-phone="06-checkout" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Checkout & GST">
-              <span class="chapter-num">06</span>
-              <h2>Clear GST before confirming.</h2>
-              <p>CGST and SGST calculated server-side with UPI apps, table QR, or at-counter payment options.</p>
-            </article>
-
-            <article class="chapter" data-index="6" data-phone="07-tracker" data-tablet="09-kds" data-layout="stage-both" data-tone="slate" data-label="Order #1026 → KDS">
-              <span class="chapter-num">07</span>
-              <h2>One tap. Straight to the pass.</h2>
-              <p>Order #1026 tracks live on the guest phone while the kitchen display wakes with a chime, timer, and all-day count.</p>
-            </article>
-
-            <article class="chapter" data-index="7" data-phone="08-call-staff" data-tablet="09-kds" data-layout="stage-both" data-tone="slate" data-label="Call Staff">
-              <span class="chapter-num">08</span>
-              <h2>Water, waiter, or the bill.</h2>
-              <p>Guests request service from their seat while the kitchen stays focused on cooking.</p>
-            </article>
-
-            <article class="chapter" data-index="8" data-phone="08-call-staff" data-tablet="10-staff" data-layout="stage-left" data-tone="paper" data-label="Waiter Floor Feed">
-              <span class="chapter-num">09</span>
-              <h2>The floor hears every call.</h2>
-              <p>Requests, ready-to-serve dishes, and active tables land on one live feed with settle and reset controls.</p>
-            </article>
-
-            <article class="chapter" data-index="9" data-phone="08-call-staff" data-tablet="11-owner" data-layout="stage-left" data-tone="indigo" data-label="Owner Command Center">
-              <span class="chapter-num">10</span>
-              <h2>The owner’s desk.</h2>
-              <p>Today’s sales, order volume, open tabs, hourly peak chart, and open requests in one place.</p>
-            </article>
-
-            <article class="chapter" data-index="10" data-phone="08-call-staff" data-tablet="12-owner-live" data-layout="stage-left" data-tone="indigo" data-label="Live Orders">
-              <span class="chapter-num">11</span>
-              <h2>Every ticket and bill, searchable.</h2>
-              <p>Filter by status or payment state and print GST tax invoices in one click.</p>
-            </article>
-
-            <article class="chapter" data-index="11" data-phone="08-call-staff" data-tablet="13-owner-menu" data-layout="stage-left" data-tone="indigo" data-label="Menu & Stock">
-              <span class="chapter-num">12</span>
-              <h2>86 a dish in one toggle.</h2>
-              <p>Add dishes, edit Half/Full pricing, and hide sold-out items across every guest phone instantly.</p>
-            </article>
-
-            <article class="chapter" data-index="12" data-phone="14-houseboat-hub" data-tablet="13-owner-menu" data-layout="stage-right" data-tone="cream" data-label="Houseboat & Hotel Mode">
-              <span class="chapter-num">13</span>
-              <h2>Tables and rooms, one system.</h2>
-              <p>Switch between restaurant tables and boutique hotel or houseboat rooms with concierge service and room folio billing.</p>
-            </article>
+          <div class="stage-3d" id="stage-3d" data-layout="stage-right">
+            <div class="device device-phone">
+              <div class="device-body phone-body">
+                <div class="screen">
+                  <img data-phone="01-welcome-hub" src="assets/screens/01-welcome-hub.webp" alt="Welcome Hub" class="is-active" decoding="async" />
+                  <img data-phone="02-loyalty" src="assets/screens/02-loyalty.webp" alt="Loyalty Stamp Card" loading="lazy" decoding="async" />
+                  <img data-phone="03-suggestion" src="assets/screens/03-suggestion.webp" alt="Suggestion Box" loading="lazy" decoding="async" />
+                  <img data-phone="04-menu" src="assets/screens/04-menu.webp" alt="Guest QR Menu" loading="lazy" decoding="async" />
+                  <img data-phone="05-cart" src="assets/screens/05-cart.webp" alt="Running Cart" loading="lazy" decoding="async" />
+                  <img data-phone="06-checkout" src="assets/screens/06-checkout.webp" alt="Checkout with GST" loading="lazy" decoding="async" />
+                  <img data-phone="07-tracker" src="assets/screens/07-tracker.webp" alt="Live order tracker" loading="lazy" decoding="async" />
+                  <img data-phone="08-call-staff" src="assets/screens/08-call-staff.webp" alt="Call staff drawer" loading="lazy" decoding="async" />
+                  <img data-phone="14-houseboat-hub" src="assets/screens/14-houseboat-hub.webp" alt="Houseboat Welcome Hub" loading="lazy" decoding="async" />
+                </div>
+              </div>
+            </div>
+            <div class="device device-tablet">
+              <div class="device-body tablet-body">
+                <div class="screen">
+                  <div class="tablet-idle is-active" data-tablet="idle">RMM · PASS STANDBY</div>
+                  <img data-tablet="09-kds" src="assets/screens/09-kds.webp" alt="Kitchen Display System" loading="lazy" decoding="async" />
+                  <img data-tablet="10-staff" src="assets/screens/10-staff.webp" alt="Waiter Floor Feed" loading="lazy" decoding="async" />
+                  <img data-tablet="11-owner" src="assets/screens/11-owner.webp" alt="Owner Command Center" loading="lazy" decoding="async" />
+                  <img data-tablet="12-owner-live" src="assets/screens/12-owner-live.webp" alt="Owner Live Orders" loading="lazy" decoding="async" />
+                  <img data-tablet="13-owner-menu" src="assets/screens/13-owner-menu.webp" alt="Owner Menu Editor" loading="lazy" decoding="async" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Bottom rail -->
         <div class="stage-meta">
-          <span class="stage-counter" id="stage-counter">01 / 13</span>
-          <span class="stage-label" id="stage-label">Welcome Hub</span>
+          <div class="stage-meta-left">
+            <span class="stage-counter" id="stage-counter">01 / 13</span>
+            <span class="stage-label" id="stage-label">Welcome Hub</span>
+          </div>
           <div class="stage-dots" id="stage-dots" role="tablist" aria-label="Jump to screen"></div>
         </div>
       </div>
     </section>
 
-    <!-- Brass infrastructure strip -->
-    <section class="infra" id="built" aria-labelledby="infra-heading">
-      <div class="container">
-        <h2 id="infra-heading">Built to run a real business</h2>
-        <div class="infra-grid">
-          <div class="infra-item">Your own domain, your own brand</div>
-          <div class="infra-item">Supabase Postgres with row-level security</div>
-          <div class="infra-item">Atomic order numbering</div>
-          <div class="infra-item">Audit logs and persistent rate limiting</div>
-          <div class="infra-item">Direct UPI app &amp; QR payments</div>
-          <div class="infra-item">WhatsApp Cloud API</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Zafran request a demo band -->
-    <section class="cta-band" id="request-demo" aria-labelledby="cta-heading">
-      <div class="container cta-grid">
-        <div>
-          <h2 id="cta-heading">See it at your own table.</h2>
+    <!-- SAAS PILLARS (Calm spacious transition after walkthrough) -->
+    <div class="band">
+      <section class="section" id="pillars">
+        <div class="section-header reveal">
+          <p class="kicker"><span class="version-pill">Platform</span> Designed for service floors</p>
+          <h2>Everything your venue runs, <em>in one calm workspace.</em></h2>
+          <p class="lede">Replace scattered paper KOTs, mismatched WhatsApp messages, and manual billing with one browser-native operating layer.</p>
         </div>
 
-        <div class="form-card">
-          <form id="demo-form" novalidate>
-            <label for="f-name">Your name</label>
-            <input id="f-name" name="name" type="text" autocomplete="name" required>
+        <div class="pillars-grid">
+          <article class="spotlight pillar-card reveal">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+            </span>
+            <h3>Zero-app guest ordering</h3>
+            <p>Table and room QR codes open fast menus, Half/Full variants, GST breakdowns, loyalty stamps, and UPI checkout directly in Safari or Chrome.</p>
+          </article>
 
-            <label for="f-business">Business name</label>
-            <input id="f-business" name="business" type="text" autocomplete="organization" required>
+          <article class="spotlight pillar-card reveal d1">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="15" r="3"/></svg>
+            </span>
+            <h3>Real-time kitchen &amp; floor sync</h3>
+            <p>Every order and guest call streams over Server-Sent Events to KDS lanes and waiter feeds with timers, item checkoffs, and table transfers.</p>
+          </article>
 
-            <label for="f-type">Type</label>
-            <select id="f-type" name="type">
-              <option value="Café">Café</option>
-              <option value="Restaurant">Restaurant</option>
-              <option value="Boutique Hotel">Boutique Hotel</option>
-              <option value="Houseboat">Houseboat</option>
-            </select>
+          <article class="spotlight pillar-card reveal d2">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <h3>Multi-venue isolation</h3>
+            <p>Separate menus, staff PINs, audit logs, and Postgres Row-Level Security keep every café, hotel, and houseboat cleanly partitioned.</p>
+          </article>
+        </div>
+      </section>
+    </div>
 
-            <label for="f-phone">Phone or WhatsApp</label>
-            <input id="f-phone" name="phone" type="tel" autocomplete="tel" required>
+    <!-- LIVE QR-TO-KITCHEN SIMULATOR -->
+    <div class="band">
+      <section class="section" id="simulator">
+        <div class="section-header reveal">
+          <p class="kicker"><span class="version-pill">Live Check</span> Interactive flow simulator</p>
+          <h2>Fire a ticket. Follow the <em>pulse.</em></h2>
+          <p class="lede">Pick a table or room, add dishes, and send straight into the KDS lane. Every dispatch triggers a live pulse and updates the dashboard counters.</p>
+        </div>
 
-            <label class="consent-row" for="f-consent">
-              <input id="f-consent" name="consent" type="checkbox" required>
-              <span>I agree to the <a class="consent-link" href="privacy.html">Privacy Policy</a> and consent to RMM using these details to contact me about a demo.</span>
-            </label>
+        <div class="spotlight sim-dashboard reveal d1">
+          <div class="sim-topbar">
+            <div class="sim-kpis">
+              <div class="kpi-chip">Active <strong id="kpi-active">0</strong></div>
+              <div class="kpi-chip">Served <strong id="kpi-served">0</strong></div>
+              <div class="kpi-chip">Demo Sales <strong id="kpi-sales">₹0</strong></div>
+            </div>
+            <div style="display:inline-flex;gap:8px;align-items:center;">
+              <button class="ghost-sm" id="sound-toggle" type="button">Chime: Off</button>
+              <span class="live-badge"><i></i>SSE SIMULATED</span>
+            </div>
+          </div>
 
-            <p class="form-error" id="form-error" role="alert" hidden></p>
-            <button type="submit" class="btn btn-indigo btn-full">Request a demo</button>
-          </form>
+          <div class="sim-body">
+            <div class="sim-col">
+              <span class="sim-label">01 · Table / Room QR</span>
+              <div class="table-row" id="table-row">
+                <button class="chip active" data-table="T-04" type="button">T-04</button>
+                <button class="chip" data-table="T-08" type="button">T-08</button>
+                <button class="chip" data-table="R-102" type="button">R-102</button>
+                <button class="chip" data-table="HB-02" type="button">HB-02</button>
+              </div>
+              <span class="sim-label">02 · Tap Dishes</span>
+              <div class="menu-grid" id="menu-grid">
+                <button class="dish-btn" data-name="Kashmiri Kahwa" data-price="240" type="button"><b>Kashmiri Kahwa</b><small>₹240</small></button>
+                <button class="dish-btn" data-name="Rogan Josh Bowl" data-price="580" type="button"><b>Rogan Josh Bowl</b><small>₹580</small></button>
+                <button class="dish-btn" data-name="Truffle Garlic Naan" data-price="220" type="button"><b>Truffle Garlic Naan</b><small>₹220</small></button>
+                <button class="dish-btn" data-name="Saffron Phirni" data-price="290" type="button"><b>Saffron Phirni</b><small>₹290</small></button>
+                <button class="dish-btn" data-name="Yakhni Pulao" data-price="460" type="button"><b>Yakhni Pulao</b><small>₹460</small></button>
+                <button class="dish-btn" data-name="Wazwan Tasting Tray" data-price="1250" type="button"><b>Wazwan Tasting Tray</b><small>₹1,250</small></button>
+              </div>
+              <div class="cart-box">
+                <div class="cart-items" id="cart-items">Empty cart — tap any dish above.</div>
+                <div class="cart-foot">
+                  <div class="cart-total" id="cart-total">₹0</div>
+                  <div style="display:inline-flex;gap:8px;flex-wrap:wrap;">
+                    <button class="ghost-sm" id="call-staff-btn" type="button">Call Staff</button>
+                    <button class="ghost-sm" id="clear-cart" type="button">Clear</button>
+                    <button class="send-btn" id="send-order" type="button" disabled>Send to Kitchen →</button>
+                  </div>
+                </div>
+              </div>
+              <div class="staff-toast" id="staff-toast"></div>
+            </div>
 
-          <div class="form-done" id="form-done" hidden>
-            <p class="done-title">Request saved.</p>
-            <p class="done-summary" id="done-summary"></p>
-            <div class="done-actions">
-              <button type="button" class="btn btn-indigo" id="copy-request">Copy details</button>
-              <button type="button" class="btn btn-line" id="reset-form">New request</button>
+            <div class="sim-col">
+              <div class="kds-header">
+                <span class="sim-label" style="margin-bottom:0">03 · Kitchen Display (KDS)</span>
+                <span class="kpi-chip">Queue <strong id="kds-count">0 active</strong></span>
+              </div>
+              <div class="kds-board" id="kds-board">
+                <div class="kds-empty">No tickets yet. Build an order on the left and press <strong>Send to Kitchen →</strong>.</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
+
+    <!-- INFRASTRUCTURE -->
+    <div class="band">
+      <section class="section" id="built">
+        <div class="section-header reveal">
+          <p class="kicker"><span class="version-pill">Architecture</span> Production foundations</p>
+          <h2>Built to run a <em>real</em> business.</h2>
+          <p class="lede">No black-box magic — transparent, modern web infrastructure designed for reliability on busy shifts.</p>
+        </div>
+        <div class="infra-grid reveal d1">
+          <div class="spotlight infra-item"><small>Branding</small>Your own domain, your own brand</div>
+          <div class="spotlight infra-item"><small>Database</small>Supabase Postgres with RLS</div>
+          <div class="spotlight infra-item"><small>Integrity</small>Atomic order numbering</div>
+          <div class="spotlight infra-item"><small>Security</small>Audit logs &amp; rate limiting</div>
+          <div class="spotlight infra-item"><small>Payments</small>Direct UPI app &amp; QR payments</div>
+          <div class="spotlight infra-item"><small>Messaging</small>WhatsApp Cloud API</div>
+          <div class="spotlight infra-item"><small>Frontend</small>Next.js 16.5 · React 19</div>
+          <div class="spotlight infra-item"><small>Real-Time</small>Server-Sent Events (SSE)</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- REQUEST A DEMO -->
+    <div class="band">
+      <section class="section" id="request-demo">
+        <div class="cta-grid reveal">
+          <div>
+            <p class="kicker"><span class="version-pill">Demo</span> Srinagar &amp; beyond</p>
+            <h2>See it at your <em>own</em> table.</h2>
+            <p class="lede">Tell us about your café, restaurant, boutique hotel, or houseboat — we’ll set up a walkthrough tailored to your floor.</p>
+          </div>
+          <div class="spotlight form-card reveal d1">
+            <form id="demo-form" novalidate>
+              <label for="f-name">Your name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required />
+              <label for="f-business">Business name</label>
+              <input id="f-business" name="business" type="text" autocomplete="organization" required />
+              <label for="f-type">Type</label>
+              <select id="f-type" name="type">
+                <option value="Café">Café</option>
+                <option value="Restaurant">Restaurant</option>
+                <option value="Boutique Hotel">Boutique Hotel</option>
+                <option value="Houseboat">Houseboat</option>
+              </select>
+              <label for="f-phone">Phone or WhatsApp</label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="tel" required />
+              <label class="consent-row" for="f-consent">
+                <input id="f-consent" name="consent" type="checkbox" required />
+                <span>I agree to the <a class="consent-link" href="privacy.html">Privacy Policy</a> and consent to RMM using these details to contact me about a demo.</span>
+              </label>
+              <p class="form-error" id="form-error" role="alert" hidden></p>
+              <button type="submit" class="btn btn-primary btn-lg btn-full specular">Request a demo</button>
+            </form>
+            <div id="form-done" hidden>
+              <p class="done-title">Request saved.</p>
+              <p class="done-summary" id="done-summary"></p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="send-btn" id="copy-request">Copy details</button>
+                <button type="button" class="ghost-sm" id="reset-form">New request</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <!-- @footer -->
+  <footer class="footer-wrap">
+    <div class="footer">
+      <div class="footer-brand">
+        <strong>[Legal Business Name]</strong>
+        <span>QR ordering &amp; service operations for cafés, restaurants, boutique hotels, and houseboats.</span>
+        <span>[Full Registered Address], Srinagar, Jammu &amp; Kashmir</span>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#walkthrough">Walkthrough</a>
+        <a href="#pillars">Features</a>
+        <a href="#simulator">Live Simulator</a>
+        <a href="#built">Platform Stack</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="about.html">About</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+        <a href="refund.html">Refunds &amp; Cancellations</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>RMM Management System · Srinagar, Jammu &amp; Kashmir</span>
+      <span>Grievance Officer: [Grievance Officer Name] · [grievance@yourdomain.com]</span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const desktopMQ = window.matchMedia("(min-width: 960px)");
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      /* Theme toggle */
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem("rmm-theme", isDark ? "dark" : "light"); } catch {}
+      });
+
+      /* Specular CTA rim & spotlight cards */
+      document.querySelectorAll(".specular").forEach((btn) => {
+        btn.addEventListener("pointermove", (e) => {
+          const r = btn.getBoundingClientRect();
+          btn.style.setProperty("--sx", `${e.clientX - r.left}px`);
+          btn.style.setProperty("--sy", `${e.clientY - r.top}px`);
+        });
+      });
+      document.querySelectorAll(".spotlight").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          card.style.setProperty("--my", `${e.clientY - r.top}px`);
+        });
+      });
+
+      /* ===================================================================
+         REACTBITS-STYLE WEBGL BAYER 8×8 DITHERED FBM WAVE SHADER
+         =================================================================== */
+      const dCanvas = document.getElementById("dither-canvas");
+      const pCanvas = document.getElementById("pulse-canvas");
+      const pCtx = pCanvas.getContext("2d");
+
+      let W = 0, H = 0, DPR = 1;
+      const resizeAll = () => {
+        DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+        W = window.innerWidth; H = window.innerHeight;
+        dCanvas.width = Math.round(W * DPR); dCanvas.height = Math.round(H * DPR);
+        pCanvas.width = Math.round(W * Math.min(window.devicePixelRatio || 1, 2));
+        pCanvas.height = Math.round(H * Math.min(window.devicePixelRatio || 1, 2));
+        pCtx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
+      };
+      resizeAll();
+      window.addEventListener("resize", resizeAll);
+
+      let mouseX = 0.5, mouseY = 0.5, mSmoothX = 0.5, mSmoothY = 0.5;
+      window.addEventListener("pointermove", (e) => {
+        mouseX = e.clientX / Math.max(1, W);
+        mouseY = 1 - e.clientY / Math.max(1, H);
+      }, { passive: true });
+
+      const gl = dCanvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+      let prog = null, uniforms = null;
+
+      if (gl) {
+        const vsSrc = `
+          attribute vec2 a_pos;
+          void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+        `;
+        const fsSrc = `
+          precision mediump float;
+          uniform vec2 u_res;
+          uniform float u_time;
+          uniform vec2 u_mouse;
+          uniform float u_dark;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+          }
+
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), f.x),
+              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }
+
+          float fbm(vec2 p) {
+            float v = 0.0;
+            float a = 0.5;
+            for (int i = 0; i < 4; i++) {
+              v += a * noise(p);
+              p = p * 2.02 + vec2(1.7, 9.2);
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          // Classic 4×4 Bayer ordered dithering threshold (ReactBits style)
+          float bayer4(vec2 p) {
+            vec2 m = mod(floor(p), 4.0);
+            float i = m.y * 4.0 + m.x;
+            float t = 0.0;
+            if (i < 0.5) t = 0.0;
+            else if (i < 1.5) t = 8.0;
+            else if (i < 2.5) t = 2.0;
+            else if (i < 3.5) t = 10.0;
+            else if (i < 4.5) t = 12.0;
+            else if (i < 5.5) t = 4.0;
+            else if (i < 6.5) t = 14.0;
+            else if (i < 7.5) t = 6.0;
+            else if (i < 8.5) t = 3.0;
+            else if (i < 9.5) t = 11.0;
+            else if (i < 10.5) t = 1.0;
+            else if (i < 11.5) t = 9.0;
+            else if (i < 12.5) t = 15.0;
+            else if (i < 13.5) t = 7.0;
+            else if (i < 14.5) t = 13.0;
+            else t = 5.0;
+            return (t + 0.5) / 16.0;
+          }
+
+          void main() {
+            float pxSize = 3.0;
+            vec2 pixCoord = floor(gl_FragCoord.xy / pxSize);
+            vec2 uv = (pixCoord * pxSize) / u_res;
+            float aspect = u_res.x / max(u_res.y, 1.0);
+            vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
+
+            // Animated flowing FBM wave field
+            float t = u_time * 0.22;
+            vec2 q = vec2(fbm(p * 1.9 + vec2(t, 0.0)), fbm(p * 1.9 + vec2(0.0, t * 0.85)));
+            float wave = fbm(p * 2.1 + q * 1.6 - vec2(0.0, t * 0.5));
+
+            // Interactive mouse radius ripple (ReactBits mouseRadius)
+            vec2 mp = vec2((u_mouse.x - 0.5) * aspect, u_mouse.y - 0.5);
+            float dist = length(p - mp);
+            float radius = 0.34;
+            float effect = 1.0 - smoothstep(0.0, radius, dist);
+            wave -= effect * 0.26 * (0.65 + 0.35 * sin(dist * 28.0 - u_time * 3.0));
+
+            // Ordered Bayer quantization (colorNum = 4 levels)
+            float levels = 4.0;
+            float threshold = bayer4(pixCoord) - 0.5;
+            float d = clamp(wave + threshold * 0.28, 0.0, 1.0);
+            float qVal = floor(d * levels + 0.5) / levels;
+
+            vec3 darkBg = vec3(0.059, 0.059, 0.055);
+            vec3 darkWave = vec3(0.62, 0.44, 0.14);
+            vec3 lightBg = vec3(0.969, 0.965, 0.949);
+            vec3 lightWave = vec3(0.76, 0.62, 0.34);
+
+            vec3 colDark = mix(darkBg, darkWave, qVal * 0.46);
+            vec3 colLight = mix(lightBg, lightWave, qVal * 0.34);
+            vec3 col = mix(colLight, colDark, u_dark);
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `;
+
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
+          return sh;
+        };
+        const vs = compile(gl.VERTEX_SHADER, vsSrc);
+        const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+        if (vs && fs) {
+          prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            gl.useProgram(prog);
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+            const loc = gl.getAttribLocation(prog, "a_pos");
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+            uniforms = {
+              res: gl.getUniformLocation(prog, "u_res"),
+              time: gl.getUniformLocation(prog, "u_time"),
+              mouse: gl.getUniformLocation(prog, "u_mouse"),
+              dark: gl.getUniformLocation(prog, "u_dark"),
+            };
+          } else {
+            prog = null;
+          }
+        }
+      }
+
+      /* Flying pulse effect for Simulator */
+      const pulses = [];
+      function firePulse(fromEl, toEl) {
+        if (reduceMotion || !fromEl || !toEl) return;
+        const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+        for (let k = 0; k < 5; k++) {
+          pulses.push({ x0: a.left + a.width * 0.5, y0: a.top + a.height * 0.5, x1: b.left + Math.min(b.width * 0.35, 160), y1: b.top + 60 + k * 8, cx: (a.left + b.left) * 0.5, cy: Math.min(a.top, b.top) - 90 - k * 20, t: -k * 0.07, speed: 1.55 + k * 0.08 });
+        }
+      }
+
+      const progressEl = document.getElementById("scroll-progress");
+      const headerEl = document.getElementById("site-header");
+      const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const onScroll = () => {
+        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progressEl.style.width = `${clamp(window.scrollY / maxS) * 100}%`;
+        headerEl.classList.toggle("scrolled", window.scrollY > 28);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+      let lastTs = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000); lastTs = now;
+        mSmoothX = lerp(mSmoothX, mouseX, 1 - Math.exp(-dt / 0.14));
+        mSmoothY = lerp(mSmoothY, mouseY, 1 - Math.exp(-dt / 0.14));
+        const isDark = document.documentElement.classList.contains("dark");
+
+        if (gl && prog && uniforms) {
+          gl.viewport(0, 0, dCanvas.width, dCanvas.height);
+          gl.uniform2f(uniforms.res, dCanvas.width, dCanvas.height);
+          gl.uniform1f(uniforms.time, reduceMotion ? 0 : now * 0.001);
+          gl.uniform2f(uniforms.mouse, mSmoothX, mSmoothY);
+          gl.uniform1f(uniforms.dark, isDark ? 1.0 : 0.0);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+
+        pCtx.clearRect(0, 0, W, H);
+        if (pulses.length) {
+          pCtx.globalCompositeOperation = isDark ? "lighter" : "source-over";
+          for (let i = pulses.length - 1; i >= 0; i--) {
+            const p = pulses[i]; p.t += dt * p.speed;
+            if (p.t > 1) { pulses.splice(i, 1); continue; }
+            if (p.t < 0) continue;
+            const inv = 1 - p.t;
+            const x = inv*inv*p.x0 + 2*inv*p.t*p.cx + p.t*p.t*p.x1;
+            const y = inv*inv*p.y0 + 2*inv*p.t*p.cy + p.t*p.t*p.y1;
+            const g = pCtx.createRadialGradient(x, y, 0, x, y, 22);
+            g.addColorStop(0, isDark ? "rgba(247,230,196,0.95)" : "rgba(234,179,8,0.95)");
+            g.addColorStop(1, "rgba(234,179,8,0)");
+            pCtx.fillStyle = g; pCtx.beginPath(); pCtx.arc(x, y, 22, 0, Math.PI * 2); pCtx.fill();
+          }
+          pCtx.globalCompositeOperation = "source-over";
+        }
+
+        if (!reduceMotion) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      /* Calm staggered reveals */
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in-view"); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+      /* 13-Chapter Pinned 3D Walkthrough (balanced step height!) */
+      const walkthrough = document.getElementById("walkthrough");
+      const pin = document.getElementById("walkthrough-pin");
+      const stage = document.getElementById("stage-3d");
+      const counterEl = document.getElementById("stage-counter");
+      const labelEl = document.getElementById("stage-label");
+      const wtFill = document.getElementById("wt-progress-fill");
+      const dotsWrap = document.getElementById("stage-dots");
+      const chapters = [...document.querySelectorAll(".chapter")];
+      const anchors = [...document.querySelectorAll("[data-anchor-index]")];
+      const phoneMedia = [...document.querySelectorAll("[data-phone]")];
+      const tabletMedia = [...document.querySelectorAll("[data-tablet]")];
+      const total = chapters.length;
+      let activeIdx = -1, wtTicking = false;
+
+      const dots = chapters.map((ch, idx) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "wt-dot"; b.setAttribute("role", "tab");
+        b.setAttribute("aria-label", `${String(idx + 1).padStart(2, "0")} ${ch.dataset.label || ""}`);
+        b.addEventListener("click", () => scrollToChapter(idx));
+        dotsWrap.appendChild(b); return b;
+      });
+      function scrollToChapter(idx) {
+        const rect = walkthrough.getBoundingClientRect();
+        const startY = window.scrollY + rect.top - 68;
+        const scrollable = Math.max(1, walkthrough.offsetHeight - pin.offsetHeight);
+        window.scrollTo({ top: startY + (idx / (total - 1)) * scrollable, behavior: reduceMotion ? "auto" : "smooth" });
+      }
+      function syncWt() {
+        const stepPx = desktopMQ.matches ? Math.max(360, Math.round(window.innerHeight * 0.48)) : Math.max(280, Math.round(window.innerHeight * 0.4));
+        const h = pin.offsetHeight + stepPx * (total - 1);
+        walkthrough.style.height = `${h}px`;
+        const scrollable = Math.max(1, h - pin.offsetHeight);
+        anchors.forEach((a) => { a.style.top = `${Math.round((Number(a.dataset.anchorIndex) / (total - 1)) * scrollable)}px`; });
+      }
+      function activate(idx) {
+        if (idx === activeIdx || idx < 0 || idx >= total) return;
+        activeIdx = idx; const ch = chapters[idx];
+        stage.dataset.layout = ch.dataset.layout || "stage-right";
+        phoneMedia.forEach((el) => el.classList.toggle("is-active", el.dataset.phone === ch.dataset.phone));
+        tabletMedia.forEach((el) => el.classList.toggle("is-active", el.dataset.tablet === ch.dataset.tablet));
+        chapters.forEach((c, i) => c.classList.toggle("is-active", i === idx));
+        dots.forEach((d, i) => { d.classList.toggle("is-active", i === idx); d.setAttribute("aria-selected", i === idx ? "true" : "false"); });
+        counterEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+        labelEl.textContent = ch.dataset.label || "";
+      }
+      function updateWt() {
+        wtTicking = false;
+        const rect = walkthrough.getBoundingClientRect();
+        const scrollable = Math.max(1, walkthrough.offsetHeight - pin.offsetHeight);
+        const raw = clamp((68 - rect.top) / scrollable);
+        const f = raw * (total - 1), n = Math.round(f);
+        activate(n);
+        wtFill.style.transform = `scaleX(${((1 / total) + raw * (1 - 1 / total)).toFixed(4)})`;
+        if (!reduceMotion) {
+          stage.style.setProperty("--drift-y", `${(-(f - n) * 14).toFixed(2)}px`);
+          stage.style.setProperty("--sheen-x", `${(Math.sin(f * Math.PI * 0.5) * 26).toFixed(2)}%`);
+        }
+        chapters.forEach((c, i) => {
+          c.style.opacity = i === n ? "1" : "0";
+          c.style.transform = i === n ? "translate3d(0,0,0)" : `translate3d(0,${i > n ? 14 : -14}px,0)`;
+        });
+      }
+      window.addEventListener("scroll", () => { if (!wtTicking) { wtTicking = true; requestAnimationFrame(updateWt); } }, { passive: true });
+      window.addEventListener("resize", () => { syncWt(); updateWt(); }, { passive: true });
+      desktopMQ.addEventListener("change", () => { syncWt(); updateWt(); });
+      if (!reduceMotion && finePointer) {
+        pin.addEventListener("pointermove", (e) => {
+          if (!desktopMQ.matches) return;
+          const r = pin.getBoundingClientRect();
+          stage.style.setProperty("--tilt-y", `${(((e.clientX - r.left)/r.width - 0.5) * 7).toFixed(2)}deg`);
+          stage.style.setProperty("--tilt-x", `${((0.5 - (e.clientY - r.top)/r.height) * 5).toFixed(2)}deg`);
+        });
+        pin.addEventListener("pointerleave", () => { stage.style.setProperty("--tilt-y", "0deg"); stage.style.setProperty("--tilt-x", "0deg"); });
+      }
+      syncWt(); activate(0); updateWt();
+
+      /* Live QR-to-Kitchen Simulator */
+      const STAGES = ["received", "preparing", "ready", "served"];
+      const LABELS = { received: "Received", preparing: "Preparing", ready: "Ready", served: "Served" };
+      const fmt = (n) => "₹" + n.toLocaleString("en-IN");
+      let table = "T-04", cart = [], orders = [], nextNum = 1027, sales = 0, soundOn = false, audioCtx = null;
+      const playChime = (freq = 660) => {
+        if (!soundOn) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(freq * 1.25, audioCtx.currentTime + 0.09);
+          g.gain.setValueAtTime(0.06, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
+          o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.3);
+        } catch {}
+      };
+      const cartEl = document.getElementById("cart-items"), totalEl = document.getElementById("cart-total");
+      const sendBtn = document.getElementById("send-order"), kdsEl = document.getElementById("kds-board");
+      const toastEl = document.getElementById("staff-toast"), soundBtn = document.getElementById("sound-toggle");
+      soundBtn.addEventListener("click", () => { soundOn = !soundOn; soundBtn.textContent = soundOn ? "Chime: On" : "Chime: Off"; if (soundOn) playChime(587); });
+      document.querySelectorAll("#table-row .chip").forEach((c) => c.addEventListener("click", () => {
+        document.querySelectorAll("#table-row .chip").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active"); table = c.dataset.table;
+      }));
+      function renderCart() {
+        if (!cart.length) { cartEl.textContent = "Empty cart — tap any dish above."; totalEl.textContent = "₹0"; sendBtn.disabled = true; return; }
+        const sum = cart.reduce((a, b) => a + b.price * b.qty, 0);
+        cartEl.innerHTML = cart.map((it, i) => `<div class="cart-row"><span>${it.name} <em style="color:var(--gold);font-style:normal;">×${it.qty}</em></span><span style="display:inline-flex;align-items:center;gap:8px;"><span style="font-family:var(--mono);font-size:0.82rem;color:var(--muted);">${fmt(it.price * it.qty)}</span><button data-dec="${i}">−</button></span></div>`).join("");
+        totalEl.textContent = fmt(sum); sendBtn.disabled = false;
+        cartEl.querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => {
+          const i = Number(b.dataset.dec); if (cart[i].qty > 1) cart[i].qty--; else cart.splice(i, 1); renderCart();
+        }));
+      }
+      document.querySelectorAll("#menu-grid .dish-btn").forEach((b) => b.addEventListener("click", () => {
+        const name = b.dataset.name, price = Number(b.dataset.price), found = cart.find((x) => x.name === name);
+        if (found) found.qty++; else cart.push({ name, price, qty: 1 }); renderCart();
+      }));
+      document.getElementById("clear-cart").addEventListener("click", () => { cart = []; renderCart(); });
+      let toastTimer;
+      document.getElementById("call-staff-btn").addEventListener("click", () => {
+        toastEl.textContent = `Floor feed alert sent for ${table} · waiter notified`;
+        toastEl.classList.add("show"); playChime(523);
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      });
+      function renderKds() {
+        const act = orders.filter((o) => o.status !== "served").length;
+        const srv = orders.filter((o) => o.status === "served").length;
+        document.getElementById("kds-count").textContent = `${act} active`;
+        document.getElementById("kpi-active").textContent = String(act);
+        document.getElementById("kpi-served").textContent = String(srv);
+        document.getElementById("kpi-sales").textContent = fmt(sales);
+        document.getElementById("hero-queue-count").textContent = String(Math.max(3, act));
+        if (!orders.length) { kdsEl.innerHTML = `<div class="kds-empty">No tickets yet. Build an order on the left and press <strong>Send to Kitchen →</strong>.</div>`; return; }
+        kdsEl.innerHTML = orders.map((o) => {
+          const next = STAGES[STAGES.indexOf(o.status) + 1];
+          const cls = o.status === "ready" ? "tag-gold" : o.status === "preparing" ? "tag-warn" : o.status === "served" ? "tag-ok" : "";
+          return `<div class="ticket status-${o.status}"><div class="ticket-top"><div class="ticket-meta"><strong style="font-weight:600;">#${o.num}</strong><span class="ticket-table">${o.table}</span><span style="color:var(--faint);">${o.time}</span></div><span class="status-tag ${cls}">${LABELS[o.status]}</span></div><div class="ticket-items">${o.items.map((x) => `${x.qty}× ${x.name}`).join(" · ")}</div><div class="ticket-foot"><span class="ticket-price">${fmt(o.total)}</span>${next ? `<button class="ghost-sm" data-adv="${o.num}">Mark ${LABELS[next]} →</button>` : `<span style="font-family:var(--mono);font-size:11px;color:var(--faint);">Completed</span>`}</div></div>`;
+        }).join("");
+        kdsEl.querySelectorAll("[data-adv]").forEach((b) => b.addEventListener("click", () => {
+          const o = orders.find((x) => x.num === Number(b.dataset.adv));
+          if (!o) return;
+          const n = STAGES[STAGES.indexOf(o.status) + 1];
+          if (n) { o.status = n; playChime(n === "ready" ? 784 : 620); renderKds(); }
+        }));
+      }
+      sendBtn.addEventListener("click", () => {
+        if (!cart.length) return;
+        const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+        orders.unshift({ num: nextNum++, table, items: cart.map((x) => ({ ...x })), total, status: "received", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        sales += total; cart = []; renderCart(); renderKds(); firePulse(sendBtn, kdsEl); playChime(720);
+      });
+
+      /* Request-a-Demo Form */
+      const form = document.getElementById("demo-form"), doneBox = document.getElementById("form-done");
+      const doneSummary = document.getElementById("done-summary"), errEl = document.getElementById("form-error");
+      const copyBtn = document.getElementById("copy-request"), resetBtn = document.getElementById("reset-form");
+      let lastSummary = "";
+      form?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const d = new FormData(form);
+        const name = String(d.get("name") || "").trim(), business = String(d.get("business") || "").trim();
+        const type = String(d.get("type") || "Café"), phone = String(d.get("phone") || "").trim();
+        if (!name || !business || !phone) { errEl.textContent = "Please enter your name, business name, and phone or WhatsApp number."; errEl.hidden = false; return; }
+        if (d.get("consent") !== "on") { errEl.textContent = "Please tick the consent box to submit your demo request."; errEl.hidden = false; return; }
+        errEl.hidden = true;
+        lastSummary = `Name: ${name}\nBusiness: ${business}\nType: ${type}\nPhone/WhatsApp: ${phone}`;
+        doneSummary.textContent = lastSummary; form.hidden = true; doneBox.hidden = false;
+      });
+      copyBtn?.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(lastSummary); copyBtn.textContent = "Copied"; setTimeout(() => { copyBtn.textContent = "Copy details"; }, 1800); } catch { copyBtn.textContent = "Copy failed"; }
+      });
+      resetBtn?.addEventListener("click", () => { form?.reset(); doneBox.hidden = true; form.hidden = false; });
+    })();
+  </script>
 </body>
 </html>

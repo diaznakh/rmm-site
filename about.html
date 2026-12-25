@@ -1,31 +1,56 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About — RMM Management System</title>
   <meta name="description" content="About RMM Management System, built in Srinagar for cafés, restaurants, boutique hotels, and houseboats.">
-  <meta name="theme-color" content="#111C4E">
+  <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400;75..125,500;75..125,600;75..125,700&family=Courier+Prime:wght@400;700&family=Rozha+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/pages.css">
+  <script>(function(){try{if(localStorage.getItem("rmm-theme")==="light")document.documentElement.classList.remove("dark");}catch(e){}})();</script>
+  <script src="js/pages.js" defer></script>
 </head>
 <body>
-  <!-- @header-sub -->
+  <div class="dither-bg" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="RMM home">
+        <svg viewBox="0 0 28 22" fill="none" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="28" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f7e6c4"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#a56e36"/></linearGradient></defs><path d="M5 20L10.5 2h3.6L8.6 20H5Z" fill="url(#g)"/><path d="M12.2 20L17.7 2h3.6L15.8 20h-3.6Z" fill="url(#g)" opacity=".86"/><path d="M19.4 20L24.9 2H28L22.5 20h-3.1Z" fill="url(#g)" opacity=".62"/></svg>
+        <span>RMM<em>OS</em></span>
+      </a>
+      <ul class="nav-desktop" aria-label="Pages">
+        <li><a href="index.html#walkthrough">Walkthrough</a></li>
+        <li><a href="index.html#simulator">Simulator</a></li>
+        <li><a href="about.html" class="active">About</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light and dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3Z" stroke-linejoin="round"/></svg>
+        </button>
+        <a class="btn btn-primary" href="index.html#request-demo">Request a demo</a>
+      </div>
+    </div>
+  </header>
 
-  <main class="legal-main">
-    <div class="container legal-container">
-      <p class="legal-eyebrow">Srinagar, Kashmir</p>
-      <h1>About RMM</h1>
+  <main class="page-main">
+    <p class="page-kicker">Srinagar, Kashmir</p>
+    <h1 class="page-title">About <em>RMM</em></h1>
 
-      <section class="legal-section">
+    <div class="doc-stack">
+      <section class="doc-card">
         <p><strong>[Legal Business Name]</strong> builds RMM Management System — QR ordering and service operations software for cafés, restaurants, boutique hotels, and houseboats.</p>
         <p>One system links the guest’s browser menu directly to the kitchen display, the waiter floor feed, and the owner’s desk. Guests install nothing; staff work from live tickets instead of paper slips.</p>
       </section>
 
-      <section class="legal-section">
+      <section class="doc-card">
         <h2>What RMM includes</h2>
         <ul>
           <li>QR welcome hub with menu, table Wi-Fi, loyalty stamp card, Sudoku, and private suggestion box.</li>
@@ -36,17 +61,32 @@
         </ul>
       </section>
 
-      <section class="legal-section">
+      <section class="doc-card">
         <h2>Business details</h2>
         <p>
           Entity: <strong>[Legal Business Name]</strong><br>
           Address: [Full Registered Business Address], Srinagar, Jammu &amp; Kashmir, India<br>
-          Email: <a class="legal-link" href="mailto:[support@yourdomain.com]">[support@yourdomain.com]</a>
+          Email: <a class="doc-link" href="mailto:[support@yourdomain.com]">[support@yourdomain.com]</a>
         </p>
       </section>
     </div>
   </main>
 
-  <!-- @footer -->
+  <footer class="footer-wrap">
+    <div class="footer">
+      <div class="footer-brand">
+        <strong>[Legal Business Name]</strong>
+        <span>QR ordering &amp; service operations for cafés, restaurants, boutique hotels, and houseboats.</span>
+        <span>[Full Registered Address], Srinagar, Jammu &amp; Kashmir</span>
+      </div>
+      <div class="footer-col"><h4>Product</h4><a href="index.html#walkthrough">Walkthrough</a><a href="index.html#pillars">Features</a><a href="index.html#simulator">Live Simulator</a><a href="index.html#built">Platform Stack</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="about.html">About</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a></div>
+      <div class="footer-col"><h4>Legal</h4><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="refund.html">Refunds &amp; Cancellations</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>RMM Management System · Srinagar, Jammu &amp; Kashmir</span>
+      <span>Grievance Officer: [Grievance Officer Name] · [grievance@yourdomain.com] · [Grievance Phone]</span>
+    </div>
+  </footer>
 </body>
 </html>
