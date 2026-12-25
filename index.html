@@ -11,11 +11,12 @@
   <meta property="og:title" content="RMM Management System — Every table. Every room. One ticket." />
   <meta property="og:description" content="QR ordering, KDS kitchen display, waiter floor feed, and owner dashboard for cafés, restaurants, boutique hotels, and houseboats in Srinagar." />
   <meta property="og:url" content="https://[YOUR_DOMAIN]/" />
-  <meta property="og:image" content="assets/screens/01-welcome-hub.webp" />
+  <!-- Replace with a 1200x630 landscape image before launch -->
+  <meta property="og:image" content="https://[YOUR_DOMAIN]/assets/screens/01-welcome-hub.webp" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="RMM Management System" />
   <meta name="twitter:description" content="Every table. Every room. One ticket." />
-  <meta name="twitter:image" content="assets/screens/01-welcome-hub.webp" />
+  <meta name="twitter:image" content="https://[YOUR_DOMAIN]/assets/screens/01-welcome-hub.webp" />
   <link rel="canonical" href="https://[YOUR_DOMAIN]/" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -432,7 +433,13 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); flex-shrink: 0;
     }
-    .stage-meta-left { display: inline-flex; align-items: center; gap: 14px; }
+    .stage-meta-left { display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .wt-skip {
+      font-family: var(--mono); font-size: 11px; color: var(--faint);
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .wt-skip:hover { color: var(--gold); border-color: var(--border-strong); }
     .stage-counter { font-family: var(--mono); font-size: 12px; color: var(--gold); letter-spacing: 0.1em; }
     .stage-label { font-size: 13px; color: var(--muted); }
     .stage-dots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -469,6 +476,19 @@
       letter-spacing: -0.01em;
     }
     .pillar-card p { font-size: 0.92rem; color: var(--muted); line-height: 1.62; }
+    .pillar-replaces {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+      font-family: var(--mono); font-size: 11px; color: var(--faint);
+    }
+    .pillar-replaces strong { color: var(--gold); font-weight: 500; }
+    .cta-wa-alt {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 22px;
+      font-size: 13px; font-weight: 500; color: var(--gold);
+      padding: 9px 15px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--gold-soft); transition: transform 0.2s var(--ease);
+    }
+    .cta-wa-alt:hover { transform: translateY(-1px); }
+    .form-hint { margin-top: 10px; font-size: 11px; color: var(--faint); text-align: center; }
 
     /* =====================================================================
        LIVE QR-TO-KITCHEN SIMULATOR
@@ -528,7 +548,8 @@
     .kds-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .kds-board { display: flex; flex-direction: column; gap: 11px; min-height: 290px; }
     .kds-empty { border: 1px dashed var(--border); border-radius: 13px; padding: 54px 18px; text-align: center; color: var(--faint); font-size: 0.88rem; }
-    .ticket { padding: 14px 16px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-solid); animation: ticketIn 0.38s var(--ease); }
+    .ticket { padding: 14px 16px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-solid); transition: border-color 0.25s ease, opacity 0.25s ease; }
+    .ticket.is-new { animation: ticketIn 0.38s var(--ease); }
     .ticket.status-ready { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-soft); }
     .ticket.status-served { opacity: 0.52; }
     @keyframes ticketIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -662,7 +683,7 @@
           <path d="M12.2 20L17.7 2h3.6L15.8 20h-3.6Z" fill="url(#rmmGold)" opacity="0.86" />
           <path d="M19.4 20L24.9 2H28L22.5 20h-3.1Z" fill="url(#rmmGold)" opacity="0.62" />
         </svg>
-        <span>RMM<em>OS</em></span>
+        <span>RMM</span>
       </a>
 
       <ul class="nav-desktop" aria-label="Primary">
@@ -725,9 +746,9 @@
           <a class="btn btn-secondary btn-lg" href="#walkthrough">Scroll 13 screens ↓</a>
         </div>
         <ul class="hero-meta reveal d2">
-          <li>13-step live walkthrough</li>
-          <li>Supabase Postgres + RLS</li>
-          <li>Direct UPI &amp; GST ready</li>
+          <li>Zero app install for guests</li>
+          <li>Direct UPI to your bank</li>
+          <li>Works on existing tablets</li>
         </ul>
       </div>
 
@@ -763,8 +784,8 @@
           </li>
         </ul>
         <div class="preview-foot">
-          <span>Synced across guest, KDS &amp; owner</span>
-          <a href="#simulator">Open simulator →</a>
+          <span>Click a row to inspect →</span>
+          <a href="#simulator">Open simulator</a>
         </div>
       </div>
     </section>
@@ -833,6 +854,7 @@
           <div class="stage-meta-left">
             <span class="stage-counter" id="stage-counter">01 / 13</span>
             <span class="stage-label" id="stage-label">Welcome Hub</span>
+            <a class="wt-skip" href="#simulator">Skip walkthrough ↓</a>
           </div>
           <div class="stage-dots" id="stage-dots" role="tablist" aria-label="Jump to screen"></div>
         </div>
@@ -855,6 +877,7 @@
             </span>
             <h3>Zero-app guest ordering</h3>
             <p>Table and room QR codes open fast menus, Half/Full variants, GST breakdowns, loyalty stamps, and UPI checkout directly in Safari or Chrome.</p>
+            <div class="pillar-replaces"><strong>Replaces:</strong> printed menu reprints &amp; manual re-keying</div>
           </article>
 
           <article class="spotlight pillar-card reveal d1">
@@ -863,6 +886,7 @@
             </span>
             <h3>Real-time kitchen &amp; floor sync</h3>
             <p>Every order and guest call streams over Server-Sent Events to KDS lanes and waiter feeds with timers, item checkoffs, and table transfers.</p>
+            <div class="pillar-replaces"><strong>Replaces:</strong> shouted KOT slips &amp; missed table calls</div>
           </article>
 
           <article class="spotlight pillar-card reveal d2">
@@ -871,6 +895,7 @@
             </span>
             <h3>Multi-venue isolation</h3>
             <p>Separate menus, staff PINs, audit logs, and Postgres Row-Level Security keep every café, hotel, and houseboat cleanly partitioned.</p>
+            <div class="pillar-replaces"><strong>Replaces:</strong> shared spreadsheets &amp; end-of-day guesswork</div>
           </article>
         </div>
       </section>
@@ -892,7 +917,8 @@
               <div class="kpi-chip">Served <strong id="kpi-served">0</strong></div>
               <div class="kpi-chip">Demo Sales <strong id="kpi-sales">₹0</strong></div>
             </div>
-            <div style="display:inline-flex;gap:8px;align-items:center;">
+            <div style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button class="send-btn" id="fire-sample" type="button">Fire sample order</button>
               <button class="ghost-sm" id="reset-sim" type="button">Reset</button>
               <button class="ghost-sm" id="sound-toggle" type="button">Chime: Off</button>
               <span class="live-badge"><i></i>SSE SIMULATED</span>
@@ -972,6 +998,7 @@
             <p class="kicker"><span class="version-pill">Demo</span> Srinagar &amp; beyond</p>
             <h2>See it at your <em>own</em> table.</h2>
             <p class="lede">Tell us about your café, restaurant, boutique hotel, or houseboat — we’ll set up a walkthrough tailored to your floor.</p>
+            <a class="cta-wa-alt" href="https://wa.me/[WHATSAPP_NUMBER]?text=Hi%2C%20I%27d%20like%20a%20demo%20of%20RMM%20Management%20System." target="_blank" rel="noreferrer">Or message us directly on WhatsApp →</a>
           </div>
           <div class="spotlight form-card reveal d1">
             <form id="demo-form" novalidate>
@@ -994,6 +1021,7 @@
               </label>
               <p class="form-error" id="form-error" role="alert" hidden></p>
               <button type="submit" class="btn btn-primary btn-lg btn-full specular">Request a demo</button>
+              <p class="form-hint">We reply within [X hours] · Zero spam, DPDP Act compliant</p>
             </form>
             <div id="form-done" hidden>
               <p class="done-title">Request saved.</p>
@@ -1428,7 +1456,7 @@
       const seedOrders = () => ([
         { num: 1026, table: "T-04", items: [{ name: "Kashmiri Kahwa", price: 240, qty: 1 }, { name: "Truffle Garlic Naan", price: 220, qty: 1 }], total: 460, status: "preparing", time: "Live" },
       ]);
-      let table = "T-04", cart = [], orders = seedOrders(), nextNum = 1027, sales = 460, soundOn = false, audioCtx = null;
+      let table = "T-04", cart = [], orders = seedOrders(), nextNum = 1027, sales = 460, lastNewNum = null, soundOn = false, audioCtx = null;
       const playChime = (freq = 660) => {
         if (!soundOn) return;
         try {
@@ -1464,9 +1492,21 @@
       }));
       document.getElementById("clear-cart").addEventListener("click", () => { cart = []; renderCart(); });
       document.getElementById("reset-sim")?.addEventListener("click", () => {
-        cart = []; orders = seedOrders(); nextNum = 1027; sales = 460;
+        cart = []; orders = seedOrders(); nextNum = 1027; sales = 460; lastNewNum = null;
         toastEl.classList.remove("show");
         renderCart(); renderKds();
+      });
+      document.getElementById("fire-sample")?.addEventListener("click", (e) => {
+        const samples = [
+          { table: "R-102", items: [{ name: "Yakhni Pulao", price: 460, qty: 1 }, { name: "Saffron Phirni", price: 290, qty: 1 }] },
+          { table: "HB-02", items: [{ name: "Wazwan Tasting Tray", price: 1250, qty: 1 }] },
+          { table: "T-08", items: [{ name: "Rogan Josh Bowl", price: 580, qty: 1 }, { name: "Kashmiri Kahwa", price: 240, qty: 2 }] },
+        ];
+        const pick = samples[nextNum % samples.length];
+        const total = pick.items.reduce((a, b) => a + b.price * b.qty, 0);
+        lastNewNum = nextNum;
+        orders.unshift({ num: nextNum++, table: pick.table, items: pick.items, total, status: "received", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+        sales += total; renderKds(); firePulse(e.currentTarget, kdsEl); playChime(720);
       });
       let toastTimer;
       document.getElementById("call-staff-btn").addEventListener("click", () => {
@@ -1486,8 +1526,10 @@
         kdsEl.innerHTML = orders.map((o) => {
           const next = STAGES[STAGES.indexOf(o.status) + 1];
           const cls = o.status === "ready" ? "tag-gold" : o.status === "preparing" ? "tag-warn" : o.status === "served" ? "tag-ok" : "";
-          return `<div class="ticket status-${o.status}"><div class="ticket-top"><div class="ticket-meta"><strong style="font-weight:600;">#${o.num}</strong><span class="ticket-table">${o.table}</span><span style="color:var(--faint);">${o.time}</span></div><span class="status-tag ${cls}">${LABELS[o.status]}</span></div><div class="ticket-items">${o.items.map((x) => `${x.qty}× ${x.name}`).join(" · ")}</div><div class="ticket-foot"><span class="ticket-price">${fmt(o.total)}</span>${next ? `<button class="ghost-sm" data-adv="${o.num}">Mark ${LABELS[next]} →</button>` : `<span style="font-family:var(--mono);font-size:11px;color:var(--faint);">Completed</span>`}</div></div>`;
+          const fresh = o.num === lastNewNum ? " is-new" : "";
+          return `<div class="ticket status-${o.status}${fresh}"><div class="ticket-top"><div class="ticket-meta"><strong style="font-weight:600;">#${o.num}</strong><span class="ticket-table">${o.table}</span><span style="color:var(--faint);">${o.time}</span></div><span class="status-tag ${cls}">${LABELS[o.status]}</span></div><div class="ticket-items">${o.items.map((x) => `${x.qty}× ${x.name}`).join(" · ")}</div><div class="ticket-foot"><span class="ticket-price">${fmt(o.total)}</span>${next ? `<button class="ghost-sm" data-adv="${o.num}">Mark ${LABELS[next]} →</button>` : `<span style="font-family:var(--mono);font-size:11px;color:var(--faint);">Completed</span>`}</div></div>`;
         }).join("");
+        lastNewNum = null;
         kdsEl.querySelectorAll("[data-adv]").forEach((b) => b.addEventListener("click", () => {
           const o = orders.find((x) => x.num === Number(b.dataset.adv));
           if (!o) return;
@@ -1498,6 +1540,7 @@
       sendBtn.addEventListener("click", () => {
         if (!cart.length) return;
         const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+        lastNewNum = nextNum;
         orders.unshift({ num: nextNum++, table, items: cart.map((x) => ({ ...x })), total, status: "received", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
         sales += total; cart = []; renderCart(); renderKds(); firePulse(sendBtn, kdsEl); playChime(720);
       });
@@ -1508,14 +1551,30 @@
       const doneSummary = document.getElementById("done-summary"), errEl = document.getElementById("form-error");
       const copyBtn = document.getElementById("copy-request"), resetBtn = document.getElementById("reset-form");
       let lastSummary = "";
+      const DRAFT_KEY = "rmm-demo-draft";
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
+        if (saved && form) {
+          ["name", "business", "type", "phone"].forEach((k) => { if (saved[k] && form.elements[k]) form.elements[k].value = saved[k]; });
+        }
+      } catch {}
+      form?.addEventListener("input", () => {
+        try {
+          const d = new FormData(form);
+          sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ name: d.get("name"), business: d.get("business"), type: d.get("type"), phone: d.get("phone") }));
+        } catch {}
+      });
       form?.addEventListener("submit", (e) => {
         e.preventDefault();
         const d = new FormData(form);
         const name = String(d.get("name") || "").trim(), business = String(d.get("business") || "").trim();
         const type = String(d.get("type") || "Café"), phone = String(d.get("phone") || "").trim();
+        const digits = phone.replace(/\D/g, "");
         if (!name || !business || !phone) { errEl.textContent = "Please enter your name, business name, and phone or WhatsApp number."; errEl.hidden = false; return; }
+        if (digits.length < 10) { errEl.textContent = "Please enter a valid phone or WhatsApp number (at least 10 digits)."; errEl.hidden = false; return; }
         if (d.get("consent") !== "on") { errEl.textContent = "Please tick the consent box to submit your demo request."; errEl.hidden = false; return; }
         errEl.hidden = true;
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
         lastSummary = `Name: ${name}\nBusiness: ${business}\nType: ${type}\nPhone/WhatsApp: ${phone}`;
         doneSummary.textContent = lastSummary;
         const waLink = document.getElementById("wa-send");
