@@ -7,6 +7,16 @@
   <meta name="description" content="QR ordering and service operations for cafés, restaurants, boutique hotels, and houseboats in Srinagar, Kashmir." />
   <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RMM Management System — Every table. Every room. One ticket." />
+  <meta property="og:description" content="QR ordering, KDS kitchen display, waiter floor feed, and owner dashboard for cafés, restaurants, boutique hotels, and houseboats in Srinagar." />
+  <meta property="og:url" content="https://[YOUR_DOMAIN]/" />
+  <meta property="og:image" content="assets/screens/01-welcome-hub.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RMM Management System" />
+  <meta name="twitter:description" content="Every table. Every room. One ticket." />
+  <meta name="twitter:image" content="assets/screens/01-welcome-hub.webp" />
+  <link rel="canonical" href="https://[YOUR_DOMAIN]/" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +25,8 @@
     (function () {
       try {
         var stored = localStorage.getItem("rmm-theme");
-        if (stored === "light") document.documentElement.classList.remove("dark");
+        var preferDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (stored === "light" || (!stored && !preferDark)) document.documentElement.classList.remove("dark");
         else document.documentElement.classList.add("dark");
       } catch (e) {}
     })();
@@ -160,6 +171,26 @@
     html.dark .icon-sun { display: block; }
     html.dark .icon-moon { display: none; }
 
+    /* Mobile navigation drawer */
+    .menu-toggle {
+      display: none; width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
+      place-items: center; border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    }
+    .menu-toggle:hover { border-color: var(--border-strong); }
+    .menu-toggle svg { width: 17px; height: 17px; }
+    .mobile-drawer {
+      position: fixed; inset: 68px 0 0 0; z-index: 65; padding: 22px clamp(18px, 4vw, 40px);
+      background: var(--bg-translucent); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border);
+      opacity: 0; pointer-events: none; transform: translateY(-10px);
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+    .mobile-drawer.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .mobile-drawer nav { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
+    .mobile-drawer a { padding: 13px 16px; border-radius: 12px; font-size: 16px; color: var(--ink); border: 1px solid transparent; }
+    .mobile-drawer a:hover { background: var(--gold-soft); border-color: var(--border-strong); }
+    .mobile-drawer .btn { margin-top: 10px; width: 100%; }
+
     /* =====================================================================
        BUTTONS
        ===================================================================== */
@@ -279,10 +310,12 @@
     .preview-item {
       display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center;
       padding: 14px 8px; border-bottom: 1px solid var(--border);
-      transition: background 0.2s ease; border-radius: 10px;
+      transition: background 0.2s ease, transform 0.2s var(--ease); border-radius: 10px;
+      cursor: pointer; width: 100%; border-left: none; border-right: none; border-top: none;
+      background: transparent; text-align: left; color: inherit;
     }
     .preview-item:last-child { border-bottom: none; }
-    .preview-item:hover { background: var(--gold-soft); }
+    .preview-item:hover { background: var(--gold-soft); transform: translateX(2px); }
     .preview-item strong { display: block; font-size: 13px; font-weight: 500; color: var(--ink); }
     .preview-item small { display: block; font-size: 12px; color: var(--muted); }
 
@@ -340,6 +373,7 @@
       position: absolute; left: 0; right: 0; opacity: 0; transform: translate3d(0, 16px, 0);
       transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); pointer-events: none;
     }
+    .chapter.is-before { transform: translate3d(0, -16px, 0); }
     .chapter.is-active { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
     .chapter-num {
       display: inline-flex; align-items: center; gap: 10px;
@@ -594,8 +628,12 @@
       .sim-col + .sim-col { border-left: none; border-top: 1px solid var(--border); }
       .footer { grid-template-columns: 1fr 1fr; }
     }
-    @media (max-width: 680px) {
+    @media (max-width: 820px) {
       .nav-desktop { display: none; }
+      .header-cta { display: none; }
+      .menu-toggle { display: grid; }
+    }
+    @media (max-width: 680px) {
       .menu-grid, .infra-grid, .footer { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -645,10 +683,26 @@
             <path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3Z" stroke-linejoin="round"></path>
           </svg>
         </button>
-        <a class="btn btn-primary specular" href="#request-demo">Request a demo</a>
+        <a class="btn btn-primary specular header-cta" href="#request-demo">Request a demo</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16"/></svg>
+        </button>
       </div>
     </div>
   </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <nav aria-label="Mobile">
+      <a href="#walkthrough">Walkthrough</a>
+      <a href="#pillars">Features</a>
+      <a href="#simulator">Simulator</a>
+      <a href="#built">Platform</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a class="btn btn-primary" href="#request-demo">Request a demo</a>
+    </nav>
+  </div>
 
   <main>
     <!-- HERO -->
@@ -686,20 +740,26 @@
           <span class="preview-meta">SSE · demo</span>
         </div>
         <ul class="preview-list">
-          <li class="preview-item">
-            <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i class="on"></i><i></i><i class="on"></i><i></i><i class="gold"></i><i></i><i class="on"></i><i></i><i class="on"></i></span></span>
-            <span><strong>Order #1026 · Table T-04</strong><small>Kashmiri Kahwa · Truffle Naan</small></span>
-            <span class="status-tag tag-gold">Preparing</span>
+          <li>
+            <button type="button" class="preview-item" data-jump-chapter="6">
+              <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i class="on"></i><i></i><i class="on"></i><i></i><i class="gold"></i><i></i><i class="on"></i><i></i><i class="on"></i></span></span>
+              <span><strong>Order #1026 · Table T-04</strong><small>Kashmiri Kahwa · Truffle Naan</small></span>
+              <span class="status-tag tag-gold">Preparing</span>
+            </button>
           </li>
-          <li class="preview-item">
-            <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="warn"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
-            <span><strong>Service call · Room R-102</strong><small>Guest requested water &amp; bill</small></span>
-            <span class="status-tag tag-warn">Waiting</span>
+          <li>
+            <button type="button" class="preview-item" data-jump-chapter="7">
+              <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="warn"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+              <span><strong>Service call · Room R-102</strong><small>Guest requested water &amp; bill</small></span>
+              <span class="status-tag tag-warn">Waiting</span>
+            </button>
           </li>
-          <li class="preview-item">
-            <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i></i><i class="on"></i><i></i><i class="on"></i><i class="ok"></i><i class="on"></i><i></i><i class="on"></i><i></i></span></span>
-            <span><strong>Houseboat · Suite HB-02</strong><small>Room folio synced cleanly</small></span>
-            <span class="status-tag tag-ok">Settled</span>
+          <li>
+            <button type="button" class="preview-item" data-jump-chapter="12">
+              <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i></i><i class="on"></i><i></i><i class="on"></i><i class="ok"></i><i class="on"></i><i></i><i class="on"></i><i></i></span></span>
+              <span><strong>Houseboat · Suite HB-02</strong><small>Room folio synced cleanly</small></span>
+              <span class="status-tag tag-ok">Settled</span>
+            </button>
           </li>
         </ul>
         <div class="preview-foot">
@@ -833,6 +893,7 @@
               <div class="kpi-chip">Demo Sales <strong id="kpi-sales">₹0</strong></div>
             </div>
             <div style="display:inline-flex;gap:8px;align-items:center;">
+              <button class="ghost-sm" id="reset-sim" type="button">Reset</button>
               <button class="ghost-sm" id="sound-toggle" type="button">Chime: Off</button>
               <span class="live-badge"><i></i>SSE SIMULATED</span>
             </div>
@@ -867,17 +928,15 @@
                   </div>
                 </div>
               </div>
-              <div class="staff-toast" id="staff-toast"></div>
             </div>
 
             <div class="sim-col">
               <div class="kds-header">
-                <span class="sim-label" style="margin-bottom:0">03 · Kitchen Display (KDS)</span>
-                <span class="kpi-chip">Queue <strong id="kds-count">0 active</strong></span>
+                <span class="sim-label" style="margin-bottom:0">03 · Kitchen &amp; Staff Feed</span>
+                <span class="kpi-chip">Queue <strong id="kds-count">1 active</strong></span>
               </div>
-              <div class="kds-board" id="kds-board">
-                <div class="kds-empty">No tickets yet. Build an order on the left and press <strong>Send to Kitchen →</strong>.</div>
-              </div>
+              <div class="staff-toast" id="staff-toast" role="status" aria-live="polite" style="margin-top:0;margin-bottom:12px;"></div>
+              <div class="kds-board" id="kds-board"></div>
             </div>
           </div>
         </div>
@@ -893,14 +952,14 @@
           <p class="lede">No black-box magic — transparent, modern web infrastructure designed for reliability on busy shifts.</p>
         </div>
         <div class="infra-grid reveal d1">
-          <div class="spotlight infra-item"><small>Branding</small>Your own domain, your own brand</div>
-          <div class="spotlight infra-item"><small>Database</small>Supabase Postgres with RLS</div>
-          <div class="spotlight infra-item"><small>Integrity</small>Atomic order numbering</div>
-          <div class="spotlight infra-item"><small>Security</small>Audit logs &amp; rate limiting</div>
-          <div class="spotlight infra-item"><small>Payments</small>Direct UPI app &amp; QR payments</div>
-          <div class="spotlight infra-item"><small>Messaging</small>WhatsApp Cloud API</div>
-          <div class="spotlight infra-item"><small>Frontend</small>Next.js 16.5 · React 19</div>
-          <div class="spotlight infra-item"><small>Real-Time</small>Server-Sent Events (SSE)</div>
+          <div class="spotlight infra-item"><small>Branding</small>Your own domain &amp; venue identity</div>
+          <div class="spotlight infra-item"><small>Devices</small>Runs on phones, tablets &amp; existing TVs</div>
+          <div class="spotlight infra-item"><small>Integrity</small>Atomic order numbering (zero dupes)</div>
+          <div class="spotlight infra-item"><small>Security</small>Audit logs &amp; persistent rate limiting</div>
+          <div class="spotlight infra-item"><small>Payments</small>Direct UPI app &amp; GST tax invoices</div>
+          <div class="spotlight infra-item"><small>Messaging</small>WhatsApp Cloud API notifications</div>
+          <div class="spotlight infra-item"><small>Backups</small>Automated Postgres backups [Confirm cadence]</div>
+          <div class="spotlight infra-item"><small>Support</small>Local onboarding [Support hours]</div>
         </div>
       </section>
     </div>
@@ -940,7 +999,8 @@
               <p class="done-title">Request saved.</p>
               <p class="done-summary" id="done-summary"></p>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <button type="button" class="send-btn" id="copy-request">Copy details</button>
+                <a class="send-btn" id="wa-send" href="https://wa.me/[WHATSAPP_NUMBER]" target="_blank" rel="noreferrer">Send on WhatsApp →</a>
+                <button type="button" class="ghost-sm" id="copy-request">Copy details</button>
                 <button type="button" class="ghost-sm" id="reset-form">New request</button>
               </div>
             </div>
@@ -997,6 +1057,22 @@
         try { localStorage.setItem("rmm-theme", isDark ? "dark" : "light"); } catch {}
       });
 
+      /* Mobile navigation drawer */
+      const menuBtn = document.getElementById("menu-toggle");
+      const drawer = document.getElementById("mobile-drawer");
+      if (menuBtn && drawer) {
+        const setDrawer = (open) => {
+          drawer.classList.toggle("open", open);
+          drawer.setAttribute("aria-hidden", open ? "false" : "true");
+          menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          document.body.style.overflow = open ? "hidden" : "";
+        };
+        menuBtn.addEventListener("click", () => setDrawer(!drawer.classList.contains("open")));
+        drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setDrawer(false)));
+        window.addEventListener("keydown", (e) => { if (e.key === "Escape") setDrawer(false); });
+        window.addEventListener("resize", () => { if (window.innerWidth > 820) setDrawer(false); }, { passive: true });
+      }
+
       /* Specular CTA rim & spotlight cards */
       document.querySelectorAll(".specular").forEach((btn) => {
         btn.addEventListener("pointermove", (e) => {
@@ -1020,17 +1096,24 @@
       const pCanvas = document.getElementById("pulse-canvas");
       const pCtx = pCanvas.getContext("2d");
 
-      let W = 0, H = 0, DPR = 1;
+      let W = 0, H = 0, pageHidden = false, glLost = false, rafId = 0;
       const resizeAll = () => {
-        DPR = Math.min(window.devicePixelRatio || 1, 1.5);
         W = window.innerWidth; H = window.innerHeight;
-        dCanvas.width = Math.round(W * DPR); dCanvas.height = Math.round(H * DPR);
-        pCanvas.width = Math.round(W * Math.min(window.devicePixelRatio || 1, 2));
-        pCanvas.height = Math.round(H * Math.min(window.devicePixelRatio || 1, 2));
-        pCtx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
+        // Run Bayer dither at 1x CSS resolution (already quantized by pxSize=3.0) to cut GPU work ~2.25x
+        dCanvas.width = Math.max(1, W); dCanvas.height = Math.max(1, H);
+        const pDpr = Math.min(window.devicePixelRatio || 1, 2);
+        pCanvas.width = Math.round(W * pDpr);
+        pCanvas.height = Math.round(H * pDpr);
+        pCtx.setTransform(pDpr, 0, 0, pDpr, 0, 0);
       };
       resizeAll();
       window.addEventListener("resize", resizeAll);
+      dCanvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); glLost = true; });
+      dCanvas.addEventListener("webglcontextrestored", () => { glLost = false; });
+      document.addEventListener("visibilitychange", () => {
+        pageHidden = document.hidden;
+        if (!pageHidden && !reduceMotion) { lastTs = performance.now(); rafId = requestAnimationFrame(tick); }
+      });
 
       let mouseX = 0.5, mouseY = 0.5, mSmoothX = 0.5, mSmoothY = 0.5;
       window.addEventListener("pointermove", (e) => {
@@ -1198,12 +1281,13 @@
 
       let lastTs = performance.now();
       function tick(now) {
+        if (pageHidden) return;
         const dt = Math.min(0.05, (now - lastTs) / 1000); lastTs = now;
         mSmoothX = lerp(mSmoothX, mouseX, 1 - Math.exp(-dt / 0.14));
         mSmoothY = lerp(mSmoothY, mouseY, 1 - Math.exp(-dt / 0.14));
         const isDark = document.documentElement.classList.contains("dark");
 
-        if (gl && prog && uniforms) {
+        if (gl && prog && uniforms && !glLost) {
           gl.viewport(0, 0, dCanvas.width, dCanvas.height);
           gl.uniform2f(uniforms.res, dCanvas.width, dCanvas.height);
           gl.uniform1f(uniforms.time, reduceMotion ? 0 : now * 0.001);
@@ -1230,9 +1314,9 @@
           pCtx.globalCompositeOperation = "source-over";
         }
 
-        if (!reduceMotion) requestAnimationFrame(tick);
+        if (!reduceMotion) rafId = requestAnimationFrame(tick);
       }
-      requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(tick);
 
       /* Calm staggered reveals */
       const io = new IntersectionObserver((entries) => {
@@ -1275,16 +1359,30 @@
         const scrollable = Math.max(1, h - pin.offsetHeight);
         anchors.forEach((a) => { a.style.top = `${Math.round((Number(a.dataset.anchorIndex) / (total - 1)) * scrollable)}px`; });
       }
+      function preloadAround(idx) {
+        for (let k = 1; k <= 2; k++) {
+          const ch = chapters[idx + k];
+          if (!ch) continue;
+          const pImg = phoneMedia.find((el) => el.dataset.phone === ch.dataset.phone && el.tagName === "IMG");
+          const tImg = tabletMedia.find((el) => el.dataset.tablet === ch.dataset.tablet && el.tagName === "IMG");
+          if (pImg) pImg.loading = "eager";
+          if (tImg) tImg.loading = "eager";
+        }
+      }
       function activate(idx) {
         if (idx === activeIdx || idx < 0 || idx >= total) return;
         activeIdx = idx; const ch = chapters[idx];
         stage.dataset.layout = ch.dataset.layout || "stage-right";
         phoneMedia.forEach((el) => el.classList.toggle("is-active", el.dataset.phone === ch.dataset.phone));
         tabletMedia.forEach((el) => el.classList.toggle("is-active", el.dataset.tablet === ch.dataset.tablet));
-        chapters.forEach((c, i) => c.classList.toggle("is-active", i === idx));
+        chapters.forEach((c, i) => {
+          c.classList.toggle("is-active", i === idx);
+          c.classList.toggle("is-before", i < idx);
+        });
         dots.forEach((d, i) => { d.classList.toggle("is-active", i === idx); d.setAttribute("aria-selected", i === idx ? "true" : "false"); });
         counterEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
         labelEl.textContent = ch.dataset.label || "";
+        preloadAround(idx);
       }
       function updateWt() {
         wtTicking = false;
@@ -1298,11 +1396,17 @@
           stage.style.setProperty("--drift-y", `${(-(f - n) * 14).toFixed(2)}px`);
           stage.style.setProperty("--sheen-x", `${(Math.sin(f * Math.PI * 0.5) * 26).toFixed(2)}%`);
         }
-        chapters.forEach((c, i) => {
-          c.style.opacity = i === n ? "1" : "0";
-          c.style.transform = i === n ? "translate3d(0,0,0)" : `translate3d(0,${i > n ? 14 : -14}px,0)`;
-        });
       }
+      document.querySelectorAll("[data-jump-chapter]").forEach((btn) => {
+        btn.addEventListener("click", () => scrollToChapter(Number(btn.dataset.jumpChapter)));
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+        const rect = walkthrough.getBoundingClientRect();
+        if (rect.top > 120 || rect.bottom < window.innerHeight * 0.4) return;
+        if (e.key === "ArrowRight") scrollToChapter(Math.min(total - 1, activeIdx + 1));
+        if (e.key === "ArrowLeft") scrollToChapter(Math.max(0, activeIdx - 1));
+      });
       window.addEventListener("scroll", () => { if (!wtTicking) { wtTicking = true; requestAnimationFrame(updateWt); } }, { passive: true });
       window.addEventListener("resize", () => { syncWt(); updateWt(); }, { passive: true });
       desktopMQ.addEventListener("change", () => { syncWt(); updateWt(); });
@@ -1321,7 +1425,10 @@
       const STAGES = ["received", "preparing", "ready", "served"];
       const LABELS = { received: "Received", preparing: "Preparing", ready: "Ready", served: "Served" };
       const fmt = (n) => "₹" + n.toLocaleString("en-IN");
-      let table = "T-04", cart = [], orders = [], nextNum = 1027, sales = 0, soundOn = false, audioCtx = null;
+      const seedOrders = () => ([
+        { num: 1026, table: "T-04", items: [{ name: "Kashmiri Kahwa", price: 240, qty: 1 }, { name: "Truffle Garlic Naan", price: 220, qty: 1 }], total: 460, status: "preparing", time: "Live" },
+      ]);
+      let table = "T-04", cart = [], orders = seedOrders(), nextNum = 1027, sales = 460, soundOn = false, audioCtx = null;
       const playChime = (freq = 660) => {
         if (!soundOn) return;
         try {
@@ -1352,9 +1459,15 @@
       }
       document.querySelectorAll("#menu-grid .dish-btn").forEach((b) => b.addEventListener("click", () => {
         const name = b.dataset.name, price = Number(b.dataset.price), found = cart.find((x) => x.name === name);
-        if (found) found.qty++; else cart.push({ name, price, qty: 1 }); renderCart();
+        if (found) { if (found.qty < 20) found.qty++; } else cart.push({ name, price, qty: 1 });
+        renderCart();
       }));
       document.getElementById("clear-cart").addEventListener("click", () => { cart = []; renderCart(); });
+      document.getElementById("reset-sim")?.addEventListener("click", () => {
+        cart = []; orders = seedOrders(); nextNum = 1027; sales = 460;
+        toastEl.classList.remove("show");
+        renderCart(); renderKds();
+      });
       let toastTimer;
       document.getElementById("call-staff-btn").addEventListener("click", () => {
         toastEl.textContent = `Floor feed alert sent for ${table} · waiter notified`;
@@ -1388,6 +1501,7 @@
         orders.unshift({ num: nextNum++, table, items: cart.map((x) => ({ ...x })), total, status: "received", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
         sales += total; cart = []; renderCart(); renderKds(); firePulse(sendBtn, kdsEl); playChime(720);
       });
+      renderKds();
 
       /* Request-a-Demo Form */
       const form = document.getElementById("demo-form"), doneBox = document.getElementById("form-done");
@@ -1403,7 +1517,10 @@
         if (d.get("consent") !== "on") { errEl.textContent = "Please tick the consent box to submit your demo request."; errEl.hidden = false; return; }
         errEl.hidden = true;
         lastSummary = `Name: ${name}\nBusiness: ${business}\nType: ${type}\nPhone/WhatsApp: ${phone}`;
-        doneSummary.textContent = lastSummary; form.hidden = true; doneBox.hidden = false;
+        doneSummary.textContent = lastSummary;
+        const waLink = document.getElementById("wa-send");
+        if (waLink) waLink.href = `https://wa.me/[WHATSAPP_NUMBER]?text=${encodeURIComponent("RMM Demo Request:\n" + lastSummary)}`;
+        form.hidden = true; doneBox.hidden = false;
       });
       copyBtn?.addEventListener("click", async () => {
         try { await navigator.clipboard.writeText(lastSummary); copyBtn.textContent = "Copied"; setTimeout(() => { copyBtn.textContent = "Copy details"; }, 1800); } catch { copyBtn.textContent = "Copy failed"; }
