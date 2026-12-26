@@ -493,7 +493,92 @@
     /* =====================================================================
        LIVE QR-TO-KITCHEN SIMULATOR
        ===================================================================== */
-    .sim-dashboard { border-radius: 20px; overflow: hidden; }
+    .sim-dashboard { border-radius: 12px; overflow: hidden; }
+
+    /* Invoicemon-style MacBook Hardware Frame */
+    .macbook-scene { perspective: 1700px; }
+    .macbook-wrap {
+      transform-origin: center top;
+      transition: transform 180ms ease-out;
+      will-change: transform;
+    }
+    .macbook-lid {
+      position: relative;
+      background: linear-gradient(180deg, #1b1e24 0%, #0e1014 100%);
+      border: 2px solid #303640;
+      border-radius: 20px 20px 8px 8px;
+      padding: 18px 14px 14px;
+      box-shadow: 0 38px 72px -30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .macbook-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 108px;
+      height: 16px;
+      margin-left: -54px;
+      background: #0e1014;
+      border-radius: 0 0 10px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+    }
+    .macbook-cam { width: 5px; height: 5px; border-radius: 50%; background: #2d435b; box-shadow: 0 0 4px rgba(80, 160, 255, 0.45); }
+    .macbook-base {
+      height: 14px;
+      margin-inline: -2.5%;
+      background: linear-gradient(180deg, #d7dce3 0%, #9fa7b3 58%, #777f8b 100%);
+      border-radius: 2px 2px 12px 12px;
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+    }
+    .macbook-thumb {
+      width: 112px;
+      height: 5px;
+      margin-inline: auto;
+      background: rgba(16, 18, 22, 0.34);
+      border-radius: 0 0 6px 6px;
+    }
+    .macbook-shadow {
+      height: 18px;
+      margin: 0 8%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.28), transparent 72%);
+    }
+
+    /* Subtle noise grain + modernized walkthrough glass sheen & dot grid */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .walkthrough-pin {
+      background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .device .screen { position: relative; overflow: hidden; }
+    .device .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background: linear-gradient(122deg, rgba(255,255,255,0.12) 0%, transparent 32%, transparent 68%, rgba(255,255,255,0.05) 100%);
+    }
+    .pillar-card, .infra-card {
+      transition: transform 0.26s var(--ease), border-color 0.26s var(--ease), box-shadow 0.26s var(--ease);
+    }
+    .pillar-card:hover, .infra-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 16px 34px -22px rgba(0, 0, 0, 0.45);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .macbook-wrap, .pillar-card, .infra-card { transition: none !important; }
+    }
     .sim-topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 14px; padding: 16px 24px; border-bottom: 1px solid var(--border);
@@ -910,7 +995,11 @@
           <p class="lede">Pick a table or room, add dishes, and send straight into the KDS lane. Every dispatch triggers a live pulse and updates the dashboard counters.</p>
         </div>
 
-        <div class="spotlight sim-dashboard reveal d1">
+        <div class="macbook-scene reveal d1" id="macbook-scene">
+          <div class="macbook-wrap" id="macbook-wrap">
+            <div class="macbook-lid">
+              <div class="macbook-notch" aria-hidden="true"><span class="macbook-cam"></span></div>
+              <div class="spotlight sim-dashboard">
           <div class="sim-topbar">
             <div class="sim-kpis">
               <div class="kpi-chip">Active <strong id="kpi-active">0</strong></div>
@@ -964,6 +1053,11 @@
               <div class="staff-toast" id="staff-toast" role="status" aria-live="polite" style="margin-top:0;margin-bottom:12px;"></div>
               <div class="kds-board" id="kds-board"></div>
             </div>
+          </div>
+              </div>
+            </div>
+            <div class="macbook-base" aria-hidden="true"><div class="macbook-thumb"></div></div>
+            <div class="macbook-shadow" aria-hidden="true"></div>
           </div>
         </div>
       </section>
@@ -1692,6 +1786,27 @@
         try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
         form?.reset(); doneBox.hidden = true; form.hidden = false;
       });
+    })();
+
+    // Scroll-linked MacBook un-tilt (Invoicemon-style reveal)
+    (() => {
+      const wrap = document.getElementById("macbook-wrap");
+      if (!wrap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      let tick = false;
+      const update = () => {
+        tick = false;
+        const rect = wrap.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh * 0.68)));
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const tilt = ((1 - eased) * 13).toFixed(2);
+        const scale = (0.94 + eased * 0.06).toFixed(3);
+        wrap.style.transform = `perspective(1700px) rotateX(${tilt}deg) scale(${scale})`;
+      };
+      window.addEventListener("scroll", () => {
+        if (!tick) { tick = true; requestAnimationFrame(update); }
+      }, { passive: true });
+      update();
     })();
   </script>
 </body>
