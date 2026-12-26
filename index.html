@@ -405,8 +405,8 @@
     .screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0c0b0a; }
     .screen img {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: top center;
-      opacity: 0; transform: scale(1.03);
+      object-fit: contain; object-position: center;
+      opacity: 0; transform: scale(1.02);
       transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
     }
     .screen img.is-active { opacity: 1; transform: scale(1); }
@@ -422,12 +422,86 @@
     }
     .tablet-idle.is-active { opacity: 1; }
 
-    .stage-3d[data-layout="stage-right"] .device-phone { transform: translate3d(0,0,40px) rotateY(-8deg) scale(1); opacity: 1; z-index: 3; }
-    .stage-3d[data-layout="stage-right"] .device-tablet { transform: translate3d(90px,24px,-120px) rotateY(-12deg) scale(0.75); opacity: 0.14; z-index: 1; }
-    .stage-3d[data-layout="stage-both"] .device-phone { transform: translate3d(-192px,34px,60px) rotateY(10deg) scale(0.84); opacity: 1; z-index: 4; }
-    .stage-3d[data-layout="stage-both"] .device-tablet { transform: translate3d(68px,-12px,0) rotateY(-8deg) scale(0.92); opacity: 1; z-index: 2; }
-    .stage-3d[data-layout="stage-left"] .device-phone { transform: translate3d(-238px,46px,-90px) rotateY(16deg) scale(0.68); opacity: 0.25; z-index: 1; }
-    .stage-3d[data-layout="stage-left"] .device-tablet { transform: translate3d(16px,0,40px) rotateY(-6deg) scale(1.03); opacity: 1; z-index: 3; }
+    /* Desktop cinematographic side-swap:
+       stage-right (01-06, 13): Copy LEFT, Phone RIGHT
+       stage-both  (07-08):     Copy TOP-CENTER, Phone + Tablet side by side
+       stage-left  (09-12):     Tablet LEFT, Copy RIGHT */
+    @media (min-width: 960px) {
+      .wt-viewport {
+        display: block;
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        container-type: size;
+      }
+      .copy-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: min(440px, 38cqw);
+        height: 220px;
+        z-index: 12;
+        pointer-events: none;
+        transition:
+          transform 0.78s cubic-bezier(0.22, 0.8, 0.2, 1),
+          width 0.56s cubic-bezier(0.22, 0.8, 0.2, 1),
+          height 0.56s cubic-bezier(0.22, 0.8, 0.2, 1);
+        will-change: transform;
+      }
+      .walkthrough-pin[data-layout="stage-right"] .copy-layer {
+        width: min(450px, 38cqw);
+        height: 220px;
+        transform: translate3d(0, calc(50cqh - 110px), 0);
+        text-align: left;
+      }
+      .walkthrough-pin[data-layout="stage-both"] .copy-layer {
+        width: min(780px, 82cqw);
+        height: 112px;
+        transform: translate3d(calc(50cqw - 50%), 14px, 0);
+        text-align: center;
+      }
+      .walkthrough-pin[data-layout="stage-both"] .chapter h2 { font-size: clamp(1.75rem, 2.5vw, 2.3rem); margin-bottom: 6px; }
+      .walkthrough-pin[data-layout="stage-both"] .chapter p { max-width: 52rem; margin-inline: auto; font-size: 0.96rem; line-height: 1.45; }
+      .walkthrough-pin[data-layout="stage-both"] .chapter-num { justify-content: center; margin-bottom: 6px; }
+      .walkthrough-pin[data-layout="stage-left"] .copy-layer {
+        width: min(410px, 34cqw);
+        height: 220px;
+        transform: translate3d(calc(100cqw - 100%), calc(50cqh - 110px), 0);
+        text-align: left;
+      }
+      .stage-3d {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+      }
+      .device {
+        transition: transform 0.82s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.54s ease;
+      }
+      .stage-3d[data-layout="stage-right"] .device-phone {
+        transform: translate3d(clamp(165px, 20vw, 290px), 0, 48px) rotateY(-9deg) scale(0.98);
+        opacity: 1; z-index: 4;
+      }
+      .stage-3d[data-layout="stage-right"] .device-tablet {
+        transform: translate3d(clamp(235px, 31vw, 430px), 18px, -145px) rotateY(-18deg) scale(0.66);
+        opacity: 0.14; z-index: 1;
+      }
+      .stage-3d[data-layout="stage-both"] .device-phone {
+        transform: translate3d(clamp(-300px, -23vw, -235px), 68px, 28px) rotateY(7deg) scale(0.76);
+        opacity: 1; z-index: 4;
+      }
+      .stage-3d[data-layout="stage-both"] .device-tablet {
+        transform: translate3d(clamp(82px, 10vw, 145px), 68px, 28px) rotateY(-6deg) scale(0.86);
+        opacity: 1; z-index: 3;
+      }
+      .stage-3d[data-layout="stage-left"] .device-phone {
+        transform: translate3d(clamp(-430px, -33vw, -305px), 18px, -145px) rotateY(18deg) scale(0.64);
+        opacity: 0.14; z-index: 1;
+      }
+      .stage-3d[data-layout="stage-left"] .device-tablet {
+        transform: translate3d(clamp(-255px, -18.5vw, -170px), 0, 48px) rotateY(6deg) scale(0.96);
+        opacity: 1; z-index: 4;
+      }
+    }
 
     .stage-meta {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -882,7 +956,7 @@
         <span id="owner" class="wt-anchor" data-anchor-index="9"></span>
       </div>
 
-      <div class="walkthrough-pin" id="walkthrough-pin">
+      <div class="walkthrough-pin" id="walkthrough-pin" data-layout="stage-right">
         <div class="wt-progress" aria-hidden="true">
           <div class="wt-progress-fill" id="wt-progress-fill"></div>
         </div>
@@ -1496,7 +1570,9 @@
       function activate(idx) {
         if (idx === activeIdx || idx < 0 || idx >= total) return;
         activeIdx = idx; const ch = chapters[idx];
-        stage.dataset.layout = ch.dataset.layout || "stage-right";
+        const layout = ch.dataset.layout || "stage-right";
+        pin.dataset.layout = layout;
+        stage.dataset.layout = layout;
         phoneMedia.forEach((el) => el.classList.toggle("is-active", el.dataset.phone === ch.dataset.phone));
         tabletMedia.forEach((el) => el.classList.toggle("is-active", el.dataset.tablet === ch.dataset.tablet));
         chapters.forEach((c, i) => {
