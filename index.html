@@ -11,47 +11,40 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400;75..125,500;75..125,600;75..125,700&family=Courier+Prime:wght@400;700&family=Rozha+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <script src="js/app.js" defer></script>
+  <script src="js/simulator.js" defer></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="wordmark" href="#top" aria-label="RMM home">RMM</a>
       <nav class="nav-links" aria-label="Sections">
-        <a href="#walkthrough">Walkthrough</a>
-        <a href="#kitchen">Kitchen</a>
-        <a href="#owner">Owner</a>
-        <a href="#built">Platform</a>
+        <a href="#simulator">Live Check</a>
+        <a href="#process">How it works</a>
+        <a href="#screens">Screens</a>
+        <a href="#plans">Plans</a>
       </nav>
       <a class="btn btn-zafran" href="#request-demo">Request a demo</a>
     </div>
   </header>
 
   <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <svg class="hero-lattice" aria-hidden="true">
-        <defs>
-          <pattern id="kashmiri-lattice" width="48" height="48" patternUnits="userSpaceOnUse">
-            <path d="M24 0C24 14 34 24 48 24C34 24 24 34 24 48C24 34 14 24 0 24C14 24 24 14 24 0Z" fill="none" stroke="#C9A65C" stroke-width="0.9"/>
-            <path d="M0 0C14 0 24 10 24 24C24 10 34 0 48 0M0 48C14 48 24 38 24 24C24 38 34 48 48 48" fill="none" stroke="#C9A65C" stroke-width="0.6"/>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#kashmiri-lattice)"/>
-      </svg>
-
-      <div class="container hero-grid">
+    <!-- 1. Sybiosme-style Hero with Dot Grid + Brass Halftone Sphere -->
+    <section class="hero sy-hero">
+      <div class="dot-grid-bg" aria-hidden="true"></div>
+      <div class="container sy-hero-grid">
         <div class="hero-copy">
+          <div class="hero-tag-inline">T-04 &nbsp;·&nbsp; R-102</div>
           <h1>Every table.<br>Every room.<br>One ticket.</h1>
           <p class="hero-sub">QR ordering and service operations for cafés, restaurants, hotels, and houseboats in Srinagar.</p>
           <div class="hero-actions">
-            <a class="btn btn-zafran btn-lg" href="#request-demo">Request a demo</a>
-            <a class="btn btn-outline btn-lg" href="#walkthrough">Scroll walkthrough</a>
+            <a class="btn btn-zafran btn-lg" href="#simulator">Try Live Check</a>
+            <a class="btn btn-outline btn-lg" href="#request-demo">Request a demo</a>
           </div>
         </div>
 
-        <div class="hero-tag-wrap" aria-hidden="true">
-          <div class="key-tag-cord"></div>
+        <div class="halftone-stage" aria-hidden="true">
+          <div class="halftone-sphere"></div>
+          <div class="halftone-ring"></div>
           <div class="key-tag">
             <span class="key-tag-hole"></span>
             <span class="key-tag-code">T-04</span>
@@ -62,178 +55,198 @@
       </div>
     </section>
 
-    <!-- Cinematographic continuous scroll walkthrough -->
-    <section class="walkthrough" id="walkthrough" data-tone="cream" aria-label="Product walkthrough">
-      <!-- Invisible scroll anchors for direct nav jumps -->
-      <div class="walkthrough-anchors" aria-hidden="true">
-        <span id="kitchen" class="wt-anchor" data-anchor-index="6"></span>
-        <span id="owner" class="wt-anchor" data-anchor-index="9"></span>
-      </div>
-
-      <div class="walkthrough-pin" id="walkthrough-pin" data-layout="stage-right" data-tone="cream">
-        <!-- Top continuous progress hairline -->
-        <div class="stage-progress" aria-hidden="true">
-          <div class="stage-progress-fill" id="progress-fill"></div>
-        </div>
-
-        <!-- Viewport stage -->
-        <div class="wt-viewport">
-          <!-- 3D Hardware Layer -->
-          <div class="stage-3d" id="stage-3d" data-layout="stage-right">
-            <!-- Phone Hardware -->
-            <div class="device device-phone" id="device-phone">
-              <div class="phone-btn phone-btn-left-1"></div>
-              <div class="phone-btn phone-btn-left-2"></div>
-              <div class="phone-btn phone-btn-right"></div>
-              <div class="device-body phone-body">
-                <div class="screen phone-screen" id="phone-screen">
-                  <img data-phone="01-welcome-hub" src="assets/screens/01-welcome-hub.webp" alt="Chinar Brew & Kitchen Welcome Hub on phone" class="is-active" decoding="async">
-                  <img data-phone="02-loyalty" src="assets/screens/02-loyalty.webp" alt="Loyalty Stamp Card sheet on phone" loading="lazy" decoding="async">
-                  <img data-phone="03-suggestion" src="assets/screens/03-suggestion.webp" alt="Anonymous Suggestion Box sheet on phone" loading="lazy" decoding="async">
-                  <img data-phone="04-menu" src="assets/screens/04-menu.webp" alt="Guest QR Menu on phone" loading="lazy" decoding="async">
-                  <img data-phone="05-cart" src="assets/screens/05-cart.webp" alt="Menu with cart bar showing ₹179 total" loading="lazy" decoding="async">
-                  <img data-phone="06-checkout" src="assets/screens/06-checkout.webp" alt="Checkout screen with GST breakdown" loading="lazy" decoding="async">
-                  <img data-phone="07-tracker" src="assets/screens/07-tracker.webp" alt="Live order #1026 tracker on phone" loading="lazy" decoding="async">
-                  <img data-phone="08-call-staff" src="assets/screens/08-call-staff.webp" alt="Table request drawer with Call waiter, Request bill, Water" loading="lazy" decoding="async">
-                  <img data-phone="14-houseboat-hub" src="assets/screens/14-houseboat-hub.webp" alt="Dal Crest Boutique Houseboat Welcome Hub for Room R-102" loading="lazy" decoding="async">
-                </div>
-              </div>
-              <div class="device-shadow phone-shadow"></div>
-            </div>
-
-            <!-- Tablet Hardware -->
-            <div class="device device-tablet" id="device-tablet">
-              <div class="tablet-btn tablet-btn-1"></div>
-              <div class="tablet-btn tablet-btn-2"></div>
-              <div class="device-body tablet-body">
-                <span class="tablet-cam" aria-hidden="true"></span>
-                <div class="screen tablet-screen" id="tablet-screen">
-                  <div class="tablet-idle is-active" data-tablet="idle" aria-hidden="true"></div>
-                  <img data-tablet="09-kds" src="assets/screens/09-kds.webp" alt="Kitchen Display System showing order #1026" loading="lazy" decoding="async">
-                  <img data-tablet="10-staff" src="assets/screens/10-staff.webp" alt="Floor and waiter services feed" loading="lazy" decoding="async">
-                  <img data-tablet="11-owner" src="assets/screens/11-owner.webp" alt="Owner Command Center overview" loading="lazy" decoding="async">
-                  <img data-tablet="12-owner-live" src="assets/screens/12-owner-live.webp" alt="Owner live orders table" loading="lazy" decoding="async">
-                  <img data-tablet="13-owner-menu" src="assets/screens/13-owner-menu.webp" alt="Owner menu and 86 stock editor" loading="lazy" decoding="async">
-                </div>
-              </div>
-              <div class="device-shadow tablet-shadow"></div>
-            </div>
-          </div>
-
-          <!-- Animated Explanation Copy Layer -->
-          <div class="copy-layer" id="copy-layer">
-            <article class="chapter is-active" data-index="0" data-phone="01-welcome-hub" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Welcome Hub">
-              <span class="chapter-num">01</span>
-              <h2>Guests scan. Nothing to install.</h2>
-              <p>One QR opens the menu, loyalty card, table Wi-Fi, Sudoku, and suggestion box right in the browser.</p>
-            </article>
-
-            <article class="chapter" data-index="1" data-phone="02-loyalty" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Loyalty Stamp Card">
-              <span class="chapter-num">02</span>
-              <h2>Phone-number stamp cards.</h2>
-              <p>One stamp is awarded automatically when a visit is settled. No app, no plastic card to lose.</p>
-            </article>
-
-            <article class="chapter" data-index="2" data-phone="03-suggestion" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Suggestion Box">
-              <span class="chapter-num">03</span>
-              <h2>Honest feedback, privately.</h2>
-              <p>Guests send anonymous notes straight to the owner dashboard before they leave the table.</p>
-            </article>
-
-            <article class="chapter" data-index="3" data-phone="04-menu" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Guest QR Menu">
-              <span class="chapter-num">04</span>
-              <h2>Veg marks, portions, prep times.</h2>
-              <p>Half and Full variants, instant search, veg-only filtering, and original dish artwork.</p>
-            </article>
-
-            <article class="chapter" data-index="4" data-phone="05-cart" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Running Cart">
-              <span class="chapter-num">05</span>
-              <h2>Live cart, always in reach.</h2>
-              <p>Every item updates the running total immediately with zero page reloads.</p>
-            </article>
-
-            <article class="chapter" data-index="5" data-phone="06-checkout" data-tablet="idle" data-layout="stage-right" data-tone="cream" data-label="Checkout & GST">
-              <span class="chapter-num">06</span>
-              <h2>Clear GST before confirming.</h2>
-              <p>CGST and SGST calculated server-side with UPI apps, table QR, or at-counter payment options.</p>
-            </article>
-
-            <article class="chapter" data-index="6" data-phone="07-tracker" data-tablet="09-kds" data-layout="stage-both" data-tone="slate" data-label="Order #1026 → KDS">
-              <span class="chapter-num">07</span>
-              <h2>One tap. Straight to the pass.</h2>
-              <p>Order #1026 tracks live on the guest phone while the kitchen display wakes with a chime, timer, and all-day count.</p>
-            </article>
-
-            <article class="chapter" data-index="7" data-phone="08-call-staff" data-tablet="09-kds" data-layout="stage-both" data-tone="slate" data-label="Call Staff">
-              <span class="chapter-num">08</span>
-              <h2>Water, waiter, or the bill.</h2>
-              <p>Guests request service from their seat while the kitchen stays focused on cooking.</p>
-            </article>
-
-            <article class="chapter" data-index="8" data-phone="08-call-staff" data-tablet="10-staff" data-layout="stage-left" data-tone="paper" data-label="Waiter Floor Feed">
-              <span class="chapter-num">09</span>
-              <h2>The floor hears every call.</h2>
-              <p>Requests, ready-to-serve dishes, and active tables land on one live feed with settle and reset controls.</p>
-            </article>
-
-            <article class="chapter" data-index="9" data-phone="08-call-staff" data-tablet="11-owner" data-layout="stage-left" data-tone="indigo" data-label="Owner Command Center">
-              <span class="chapter-num">10</span>
-              <h2>The owner’s desk.</h2>
-              <p>Today’s sales, order volume, open tabs, hourly peak chart, and open requests in one place.</p>
-            </article>
-
-            <article class="chapter" data-index="10" data-phone="08-call-staff" data-tablet="12-owner-live" data-layout="stage-left" data-tone="indigo" data-label="Live Orders">
-              <span class="chapter-num">11</span>
-              <h2>Every ticket and bill, searchable.</h2>
-              <p>Filter by status or payment state and print GST tax invoices in one click.</p>
-            </article>
-
-            <article class="chapter" data-index="11" data-phone="08-call-staff" data-tablet="13-owner-menu" data-layout="stage-left" data-tone="indigo" data-label="Menu & Stock">
-              <span class="chapter-num">12</span>
-              <h2>86 a dish in one toggle.</h2>
-              <p>Add dishes, edit Half/Full pricing, and hide sold-out items across every guest phone instantly.</p>
-            </article>
-
-            <article class="chapter" data-index="12" data-phone="14-houseboat-hub" data-tablet="13-owner-menu" data-layout="stage-right" data-tone="cream" data-label="Houseboat & Hotel Mode">
-              <span class="chapter-num">13</span>
-              <h2>Tables and rooms, one system.</h2>
-              <p>Switch between restaurant tables and boutique hotel or houseboat rooms with concierge service and room folio billing.</p>
-            </article>
-          </div>
-        </div>
-
-        <!-- Bottom rail -->
-        <div class="stage-meta">
-          <span class="stage-counter" id="stage-counter">01 / 13</span>
-          <span class="stage-label" id="stage-label">Welcome Hub</span>
-          <div class="stage-dots" id="stage-dots" role="tablist" aria-label="Jump to screen"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Brass infrastructure strip -->
-    <section class="infra" id="built" aria-labelledby="infra-heading">
+    <!-- 2. Invoicemon-style MacBook Live Check Interactive Flow Simulator -->
+    <section class="sim-band" id="simulator" aria-labelledby="sim-heading">
       <div class="container">
-        <h2 id="infra-heading">Built to run a real business</h2>
-        <div class="infra-grid">
-          <div class="infra-item">Your own domain, your own brand</div>
-          <div class="infra-item">Supabase Postgres with row-level security</div>
-          <div class="infra-item">Atomic order numbering</div>
-          <div class="infra-item">Audit logs and persistent rate limiting</div>
-          <div class="infra-item">Direct UPI app &amp; QR payments</div>
-          <div class="infra-item">WhatsApp Cloud API</div>
+        <div class="sim-head">
+          <div>
+            <p class="eyebrow">Live Check · Interactive Flow</p>
+            <h2 id="sim-heading">Run one order across every screen.</h2>
+          </div>
+          <button type="button" class="btn btn-line-dark" id="sim-reset">Reset flow</button>
+        </div>
+
+        <div class="macbook-scene" id="macbook-scene">
+          <div class="macbook-wrap" id="macbook-wrap">
+            <div class="macbook-lid">
+              <div class="macbook-notch" aria-hidden="true">
+                <span class="macbook-cam"></span>
+              </div>
+
+              <div class="macbook-screen">
+                <!-- MacBook Chrome Bar -->
+                <div class="mb-topbar">
+                  <div class="mb-lights" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="mb-tabs" role="tablist" aria-label="Simulator role views">
+                    <button type="button" class="mb-tab is-active" data-sim-tab="guest" role="tab" aria-selected="true">
+                      Guest
+                      <span class="mb-dot" id="dot-guest" hidden></span>
+                    </button>
+                    <button type="button" class="mb-tab" data-sim-tab="kds" role="tab" aria-selected="false">
+                      KDS
+                      <span class="mb-dot" id="dot-kds" hidden></span>
+                    </button>
+                    <button type="button" class="mb-tab" data-sim-tab="staff" role="tab" aria-selected="false">
+                      Staff
+                      <span class="mb-dot" id="dot-staff" hidden></span>
+                    </button>
+                    <button type="button" class="mb-tab" data-sim-tab="owner" role="tab" aria-selected="false">
+                      Owner
+                      <span class="mb-dot" id="dot-owner" hidden></span>
+                    </button>
+                  </div>
+                  <span class="mb-live"><i aria-hidden="true"></i> Live</span>
+                </div>
+
+                <!-- Dynamic App Viewport -->
+                <div class="mb-body" id="sim-body" aria-live="polite"></div>
+
+                <!-- Flow Step Rail -->
+                <div class="mb-rail" id="sim-rail" aria-label="Flow progress">
+                  <span data-step="order">1. Guest order</span>
+                  <span data-step="kds">2. KDS prep</span>
+                  <span data-step="staff">3. Verify &amp; serve</span>
+                  <span data-step="owner">4. Settle &amp; report</span>
+                </div>
+              </div>
+            </div>
+            <div class="macbook-base" aria-hidden="true">
+              <div class="macbook-thumb"></div>
+            </div>
+            <div class="macbook-shadow" aria-hidden="true"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Zafran request a demo band -->
+    <!-- 3. Sybiosme-style Perspective Timeline ("How It Works") -->
+    <section class="process-band" id="process" aria-labelledby="process-heading">
+      <div class="container">
+        <p class="eyebrow eyebrow-light">How it works</p>
+        <h2 id="process-heading">From printed QR to closed bill.</h2>
+
+        <div class="perspective-road">
+          <div class="road-grid" aria-hidden="true"></div>
+          <ol class="process-steps">
+            <li class="process-step reveal">
+              <span class="step-idx">01</span>
+              <h3>Menu &amp; QR setup</h3>
+              <p>Upload dishes, Half/Full pricing, GST rates, and table or room codes.</p>
+            </li>
+            <li class="process-step reveal">
+              <span class="step-idx">02</span>
+              <h3>KDS &amp; floor ready</h3>
+              <p>Open Kitchen Display and the 2-section Staff Feed on any browser tablet.</p>
+            </li>
+            <li class="process-step reveal">
+              <span class="step-idx">03</span>
+              <h3>One live ticket</h3>
+              <p>Guests scan, pay via UPI apps or QR, and track every step with zero app installs.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Sybiosme-style Velocity-Reactive 3D Screen Reel (14 real screenshots) -->
+    <section class="reel-band" id="screens" aria-labelledby="reel-heading">
+      <div class="container reel-head">
+        <div>
+          <p class="eyebrow">Real Interface</p>
+          <h2 id="reel-heading">Every screen from table to owner’s desk.</h2>
+        </div>
+        <div class="reel-controls">
+          <button type="button" class="reel-btn" id="reel-prev" aria-label="Scroll screens left">←</button>
+          <button type="button" class="reel-btn" id="reel-next" aria-label="Scroll screens right">→</button>
+        </div>
+      </div>
+
+      <div class="reel-viewport" id="reel-viewport" tabindex="0" aria-label="Product screenshots reel">
+        <div class="reel-track" id="reel-track">
+          <figure class="reel-item reel-phone"><img src="assets/screens/01-welcome-hub.webp" alt="Welcome Hub" loading="lazy"><figcaption>01 · Welcome Hub</figcaption></figure>
+          <figure class="reel-item reel-phone"><img src="assets/screens/02-loyalty.webp" alt="Loyalty Stamp Card" loading="lazy"><figcaption>02 · Loyalty Card</figcaption></figure>
+          <figure class="reel-item reel-phone"><img src="assets/screens/03-suggestion.webp" alt="Suggestion Box" loading="lazy"><figcaption>03 · Suggestion Box</figcaption></figure>
+          <figure class="reel-item reel-phone"><img src="assets/screens/04-menu.webp" alt="Guest QR Menu" loading="lazy"><figcaption>04 · QR Menu</figcaption></figure>
+          <figure class="reel-item reel-phone"><img src="assets/screens/05-cart.webp" alt="Running Cart" loading="lazy"><figcaption>05 · Live Cart</figcaption></figure>
+          <figure class="reel-item reel-phone"><img src="assets/screens/06-checkout.webp" alt="Checkout & GST" loading="lazy"><figcaption>06 · Checkout</figcaption></figure>
+          <figure class="reel-item reel-phone"><img src="assets/screens/07-tracker.webp" alt="Order #1026 Tracker" loading="lazy"><figcaption>07 · Live Tracker</figcaption></figure>
+          <figure class="reel-item reel-phone"><img src="assets/screens/08-call-staff.webp" alt="Call Staff Drawer" loading="lazy"><figcaption>08 · Call Staff</figcaption></figure>
+          <figure class="reel-item reel-tablet"><img src="assets/screens/09-kds.webp" alt="Kitchen Display System" loading="lazy"><figcaption>09 · KDS Pass</figcaption></figure>
+          <figure class="reel-item reel-tablet"><img src="assets/screens/10-staff.webp" alt="Waiter Floor Feed" loading="lazy"><figcaption>10 · Floor Feed</figcaption></figure>
+          <figure class="reel-item reel-tablet"><img src="assets/screens/11-owner.webp" alt="Owner Overview" loading="lazy"><figcaption>11 · Owner Desk</figcaption></figure>
+          <figure class="reel-item reel-tablet"><img src="assets/screens/12-owner-live.webp" alt="Owner Live Orders" loading="lazy"><figcaption>12 · Live Orders</figcaption></figure>
+          <figure class="reel-item reel-tablet"><img src="assets/screens/13-owner-menu.webp" alt="Menu & 86 Stock Editor" loading="lazy"><figcaption>13 · Menu &amp; Stock</figcaption></figure>
+          <figure class="reel-item reel-phone"><img src="assets/screens/14-houseboat-hub.webp" alt="Houseboat Room Mode R-102" loading="lazy"><figcaption>14 · Houseboat Mode</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Sybiosme-style Dark Modular Capabilities Grid -->
+    <section class="infra-dark" id="built" aria-labelledby="infra-heading">
+      <div class="dot-grid-bg" aria-hidden="true"></div>
+      <div class="container infra-inner">
+        <p class="eyebrow eyebrow-zafran">Platform</p>
+        <h2 id="infra-heading">Built to run a real business</h2>
+        <div class="mod-grid">
+          <article class="mod-card reveal"><span class="mod-num">01</span><h3>Direct UPI apps &amp; QR</h3><p>Google Pay, PhonePe, Paytm, and table QR with staff verification alerts.</p></article>
+          <article class="mod-card reveal"><span class="mod-num">02</span><h3>Server-side GST</h3><p>CGST/SGST totals computed on the server with tax invoice printing.</p></article>
+          <article class="mod-card reveal"><span class="mod-num">03</span><h3>Supabase Postgres + RLS</h3><p>Row-level security and atomic per-venue order numbering.</p></article>
+          <article class="mod-card reveal"><span class="mod-num">04</span><h3>Audit logs &amp; rate limits</h3><p>Persistent rate limiting, named staff PINs, and void reason logs.</p></article>
+          <article class="mod-card reveal"><span class="mod-num">05</span><h3>Offline safety banner</h3><p>Spotty Wi-Fi warnings across guest, KDS, staff, and owner views.</p></article>
+          <article class="mod-card reveal"><span class="mod-num">06</span><h3>Tables &amp; rooms</h3><p>Switch seamlessly between restaurant tables and hotel/houseboat rooms.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Plans Preview -->
+    <section class="plans-band" id="plans" aria-labelledby="plans-heading">
+      <div class="container">
+        <div class="plans-head">
+          <div>
+            <p class="eyebrow">Plans</p>
+            <h2 id="plans-heading">Transparent monthly pricing.</h2>
+          </div>
+          <a class="legal-link" href="pricing.html">Full pricing details →</a>
+        </div>
+        <div class="pricing-grid">
+          <section class="pricing-card reveal">
+            <h2>Café &amp; Restaurant</h2>
+            <p class="pricing-figure">[₹ Price / month]</p>
+            <ul>
+              <li>QR Welcome Hub &amp; menu</li>
+              <li>Kitchen Display (Kitchen / Bar routing)</li>
+              <li>2-section Staff Feed &amp; table move</li>
+              <li>Owner Z-Report, CSV export &amp; GST billing</li>
+              <li>Loyalty stamp card</li>
+            </ul>
+            <a class="btn btn-indigo btn-full" href="#request-demo">Request a quote</a>
+          </section>
+
+          <section class="pricing-card pricing-card-dark reveal">
+            <h2>Hotel &amp; Houseboat</h2>
+            <p class="pricing-figure">[₹ Price / month]</p>
+            <ul>
+              <li>Everything in Café &amp; Restaurant</li>
+              <li>Room mode &amp; concierge requests</li>
+              <li>Combined room folio billing</li>
+              <li>Custom domain &amp; QR setup</li>
+            </ul>
+            <a class="btn btn-zafran btn-full" href="#request-demo">Request a quote</a>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Zafran Request a Demo Band -->
     <section class="cta-band" id="request-demo" aria-labelledby="cta-heading">
       <div class="container cta-grid">
         <div>
           <h2 id="cta-heading">See it at your own table.</h2>
         </div>
 
-        <div class="form-card">
+        <div class="form-card reveal">
           <form id="demo-form" novalidate>
             <label for="f-name">Your name</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required>
