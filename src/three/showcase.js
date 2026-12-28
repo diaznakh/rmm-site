@@ -54,7 +54,7 @@ export function createShowcase(canvas, options = {}) {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 0.82;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -93,19 +93,20 @@ export function createShowcase(canvas, options = {}) {
   let disposed = false;
   let raf = 0;
 
-  const goldKey = new THREE.DirectionalLight(0xffd7a0, 0.95);
+  const goldKey = new THREE.DirectionalLight("#ffd79a", 1.4);
   goldKey.position.set(3.2, 5.5, 2.4);
   goldKey.castShadow = true;
   goldKey.shadow.mapSize.set(1024, 1024);
   goldKey.shadow.bias = -0.0002;
   scene.add(goldKey);
 
-  const goldFill = new THREE.PointLight(0xffc978, 8, 16, 2);
-  goldFill.position.set(-1.2, 2.2, 2.8);
-  scene.add(goldFill);
+  const coolRim = new THREE.DirectionalLight("#6b7fd7", 0.8);
+  coolRim.position.set(-4.2, 3.4, -2.6);
+  scene.add(coolRim);
 
-  const hemi = new THREE.HemisphereLight(0xb8c4ff, 0x1a1420, 0.28);
-  scene.add(hemi);
+  const heroGlow = new THREE.PointLight("#ffbe6b", 2.2, 12, 2);
+  heroGlow.position.set(0, 1.55, 0.35);
+  scene.add(heroGlow);
 
   function resize() {
     const w = Math.max(1, canvas.clientWidth || window.innerWidth);
@@ -127,46 +128,52 @@ export function createShowcase(canvas, options = {}) {
         if (!mat) continue;
         const name = mat.name || "";
         if (name === "BrushedGold" || /brushed.?gold/i.test(name)) {
-          mat.color?.set("#f5c16c");
-          mat.metalness = 1.0;
-          mat.roughness = 0.18;
-          mat.envMapIntensity = 1.65;
+          mat.color?.set("#e8b254");
+          mat.metalness = 0.95;
+          mat.roughness = 0.2;
+          mat.envMapIntensity = 1.25;
           mat.needsUpdate = true;
         } else if (name === "SmokedGlassEgg" || /smoked.?glass/i.test(name)) {
-          // EffectComposer breaks MeshPhysical transmission sampling — use
-          // smoked refractive look via opacity + strong IBL instead.
-          if ("transmission" in mat) mat.transmission = 0;
-          mat.map = null;
-          mat.color?.set("#0c0b0a");
-          mat.roughness = 0.045;
-          mat.metalness = 0.12;
-          mat.envMapIntensity = 2.1;
+          mat.color?.set("#1a1f30");
+          if ("transmission" in mat) mat.transmission = 0.88;
+          if ("ior" in mat) mat.ior = 1.45;
+          if ("thickness" in mat && !mat.thickness) mat.thickness = 0.6;
+          mat.roughness = 0.06;
+          mat.metalness = 0;
+          mat.envMapIntensity = 0.9;
           mat.transparent = true;
-          mat.opacity = 0.16;
-          mat.depthWrite = false;
-          mat.side = THREE.DoubleSide;
           mat.needsUpdate = true;
         } else if (name === "DalLakeWater" || /dal.?lake/i.test(name)) {
-          mat.envMapIntensity = 1.5;
-          mat.roughness = 0.06;
-          mat.metalness = 0.2;
+          mat.color?.set("#090b14");
+          mat.roughness = 0.08;
+          mat.metalness = 0.25;
+          mat.envMapIntensity = 0.75;
           mat.needsUpdate = true;
           waterMat = mat;
-        } else if (name === "QRGlowingGold" || /qr.?glow/i.test(name)) {
-          if (mat.emissive) mat.emissive.set("#f0c56a");
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0.8, 1.1);
+        } else if (
+          name === "Zabarwan_Far_Mat" ||
+          name === "Zabarwan_Mid_Mat" ||
+          name === "Zabarwan_Near_Mat" ||
+          /zabarwan/i.test(name)
+        ) {
+          mat.color?.set("#0b0d17");
+          mat.roughness = 0.96;
+          mat.metalness = 0.0;
+          mat.envMapIntensity = 0.18;
+          if (mat.emissive) mat.emissive.set("#000000");
+          mat.emissiveIntensity = 0;
           mat.needsUpdate = true;
-        } else if (name === "AmberCoreGlow" || /amber/i.test(name)) {
-          if (mat.emissive) mat.emissive.set("#ffb24a");
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0.9, 1.2);
+        } else if (
+          name === "QRGlowingGold" ||
+          name === "AmberCoreGlow" ||
+          name === "DistantLantern" ||
+          name === "GoldenEmberMote" ||
+          /qr.?glow|amber|lantern|mote|ember/i.test(name)
+        ) {
+          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.0, 1.6);
           mat.needsUpdate = true;
-        } else if (name === "DistantLantern" || /lantern/i.test(name)) {
-          if (mat.emissive) mat.emissive.set("#ffcc7a");
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.2, 1.6);
-          mat.needsUpdate = true;
-        } else if (name === "GoldenEmberMote" || /mote|ember/i.test(name)) {
-          if (mat.emissive) mat.emissive.set("#ffd28a");
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.2, 1.8);
+        } else if ("emissiveIntensity" in mat) {
+          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0, 1.6);
           mat.needsUpdate = true;
         }
       }
@@ -192,14 +199,6 @@ export function createShowcase(canvas, options = {}) {
             : smoothstep(0.64, 0.72, p) * (1 - smoothstep(0.72, 0.78, p));
       root.rotation.y = transition * Math.PI * 0.42 * (i % 2 === 0 ? 1 : -1);
       root.visible = w > 0.012;
-      // Parent scale does not attenuate three.js lights — gate them explicitly
-      root.traverse((obj) => {
-        if (!obj.isLight) return;
-        if (obj.userData.baseIntensity == null) {
-          obj.userData.baseIntensity = obj.intensity;
-        }
-        obj.intensity = obj.userData.baseIntensity * w;
-      });
     });
   }
 
@@ -299,31 +298,17 @@ export function createShowcase(canvas, options = {}) {
       const env = pmrem.fromEquirectangular(hdr);
       scene.environment = env.texture;
       scene.background = env.texture;
-      scene.environmentIntensity = 1.05;
-      scene.backgroundIntensity = 0.62;
+      scene.environmentIntensity = 0.65;
+      scene.backgroundIntensity = 0.75;
       hdr.dispose();
       pmrem.dispose();
 
       const root = gltf.scene;
       scene.add(root);
+      root.traverse((obj) => {
+        if (obj.isLight) obj.intensity = 0;
+      });
       polishMaterials(root);
-
-      // Soften Blender-baked helper lights so IBL + bloom stay readable
-      for (const name of [
-        "Top_SoftHalo",
-        "Twilight_SoftSun",
-        "Volumetric_GodRay_Spot",
-        "Rim_CoolLeft",
-        "Rim_WarmRight",
-      ]) {
-        const light = root.getObjectByName(name);
-        if (light?.isLight) {
-          light.intensity *= 0.28;
-          if ("distance" in light && light.distance > 0) {
-            light.distance *= 0.85;
-          }
-        }
-      }
 
       orbitRig = root.getObjectByName("Camera_Orbit_Rig") || null;
       mainCamera =
@@ -380,12 +365,11 @@ export function createShowcase(canvas, options = {}) {
       composer = new EffectComposer(renderer);
       composer.setSize(w, h);
       composer.addPass(new RenderPass(scene, renderCam));
-      // Soft bloom — high threshold so glass/shells stay readable
       bloomPass = new UnrealBloomPass(
         new THREE.Vector2(w, h),
-        0.12,
-        0.4,
-        0.96
+        0.22,
+        0.35,
+        1.15
       );
       composer.addPass(bloomPass);
       composer.addPass(new OutputPass());
