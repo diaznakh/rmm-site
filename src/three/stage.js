@@ -132,21 +132,25 @@ export function createStage(canvas, options = {}) {
   }
 
   // Preload hero + early walkthrough screens (phone + tablet)
-  ensureTextures(CHAPTERS[0]);
-  loadTexture("01-welcome-hub").then((tex) => {
-    if (tex && !disposed) {
-      phone.userData.setTexture(tex);
-      currentPhoneKey = "01-welcome-hub";
-    }
-  });
-  loadTexture("09-kds").then((tex) => {
-    if (tex && !disposed) {
-      tablet.userData.setTexture(tex);
-      currentTabletKey = "09-kds";
-    }
-  });
-  loadTexture("14-houseboat-hub");
-  loadTexture("11-owner");
+  void ensureTextures(CHAPTERS[0]).catch(() => {});
+  void loadTexture("01-welcome-hub")
+    .then((tex) => {
+      if (tex && !disposed) {
+        phone.userData.setTexture(tex);
+        currentPhoneKey = "01-welcome-hub";
+      }
+    })
+    .catch(() => {});
+  void loadTexture("09-kds")
+    .then((tex) => {
+      if (tex && !disposed) {
+        tablet.userData.setTexture(tex);
+        currentTabletKey = "09-kds";
+      }
+    })
+    .catch(() => {});
+  void loadTexture("14-houseboat-hub").catch(() => {});
+  void loadTexture("11-owner").catch(() => {});
 
   function resize() {
     const parent = canvas.parentElement || canvas;
@@ -191,9 +195,9 @@ export function createStage(canvas, options = {}) {
     if (idx !== chapterIndex) {
       chapterIndex = idx;
       const ch = CHAPTERS[idx];
-      ensureTextures(ch);
+      void ensureTextures(ch).catch(() => {});
       // Prefetch neighbors
-      if (CHAPTERS[idx + 1]) ensureTextures(CHAPTERS[idx + 1]);
+      if (CHAPTERS[idx + 1]) void ensureTextures(CHAPTERS[idx + 1]).catch(() => {});
       onChapter(idx, ch);
     }
   }

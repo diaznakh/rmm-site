@@ -27,7 +27,7 @@ async function initLenis() {
   }
   requestAnimationFrame(raf);
 }
-initLenis();
+void initLenis().catch(() => {});
 
 const canvas = document.getElementById("webgl-stage");
 const experience = document.getElementById("experience");
@@ -177,30 +177,34 @@ function updateScrollDriver() {
 }
 
 if (useWebGL) {
-  import("./three/stage.js").then(({ createStage }) => {
-    stage = createStage(canvas, {
-      reduceMotion,
-      isMobile,
-      onChapter(idx) {
-        // Prefetch is handled in stage; HUD is scroll-driven in updateScrollDriver.
-        if (idx >= 0 && CHAPTERS[idx + 1]) {
-          /* neighbor prefetch lives inside stage */
-        }
-      },
-    });
-    if (finePointer) {
-      window.addEventListener(
-        "pointermove",
-        (e) => {
-          const nx = (e.clientX / window.innerWidth) * 2 - 1;
-          const ny = -((e.clientY / window.innerHeight) * 2 - 1);
-          stage?.setMouse(nx, ny);
+  void import("./three/stage.js")
+    .then(({ createStage }) => {
+      stage = createStage(canvas, {
+        reduceMotion,
+        isMobile,
+        onChapter() {
+          /* HUD is scroll-driven in updateScrollDriver */
         },
-        { passive: true }
-      );
-    }
-    updateScrollDriver();
-  });
+      });
+      if (finePointer) {
+        window.addEventListener(
+          "pointermove",
+          (e) => {
+            const nx = (e.clientX / window.innerWidth) * 2 - 1;
+            const ny = -((e.clientY / window.innerHeight) * 2 - 1);
+            stage?.setMouse(nx, ny);
+          },
+          { passive: true }
+        );
+      }
+      updateScrollDriver();
+    })
+    .catch(() => {
+      document.documentElement.classList.remove("has-webgl");
+      document.documentElement.classList.add("no-webgl");
+      setChapterUI(0, CHAPTERS[0]);
+      activeIdx = 0;
+    });
 } else {
   // Show CSS device fallback with first chapter
   setChapterUI(0, CHAPTERS[0]);
