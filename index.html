@@ -1,830 +1,28 @@
 ﻿<!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RMM Management System — Every table. Every room. One ticket.</title>
   <meta name="description" content="QR ordering and service operations for cafés, restaurants, boutique hotels, and houseboats in Srinagar, Kashmir." />
-  <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0908" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="RMM Management System — Every table. Every room. One ticket." />
   <meta property="og:description" content="QR ordering, KDS kitchen display, waiter floor feed, and owner dashboard for cafés, restaurants, boutique hotels, and houseboats in Srinagar." />
   <meta property="og:url" content="https://[YOUR_DOMAIN]/" />
-  <!-- Replace with a 1200x630 landscape image before launch -->
   <meta property="og:image" content="https://[YOUR_DOMAIN]/assets/screens/01-welcome-hub.webp" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="RMM Management System" />
   <meta name="twitter:description" content="Every table. Every room. One ticket." />
   <meta name="twitter:image" content="https://[YOUR_DOMAIN]/assets/screens/01-welcome-hub.webp" />
   <link rel="canonical" href="https://[YOUR_DOMAIN]/" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
-  <script>
-    (function () {
-      try {
-        var stored = localStorage.getItem("rmm-theme");
-        var preferDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        if (stored === "light" || (!stored && !preferDark)) document.documentElement.classList.remove("dark");
-        else document.documentElement.classList.add("dark");
-      } catch (e) {}
-    })();
-  </script>
-  <style>
-    :root {
-      /* Light mode: archival warm paper SaaS */
-      --bg: #f7f6f2;
-      --bg-translucent: rgba(247, 246, 242, 0.72);
-      --surface: rgba(255, 254, 250, 0.88);
-      --surface-solid: #fffefa;
-      --surface-2: #f0eee7;
-      --ink: #141413;
-      --muted: rgba(20, 20, 19, 0.62);
-      --faint: rgba(20, 20, 19, 0.44);
-      --border: rgba(20, 20, 19, 0.1);
-      --border-strong: rgba(184, 132, 12, 0.45);
-      --gold: #b8840c;
-      --gold-bright: #eab308;
-      --gold-soft: rgba(234, 179, 8, 0.12);
-      --ok: #15803d;
-      --warn: #b45309;
-      --err: #b91c1c;
-      --shadow: 0 20px 50px rgba(20, 20, 19, 0.06);
-      --shadow-lg: 0 32px 80px rgba(20, 20, 19, 0.12);
-      --device-shell: linear-gradient(155deg, #27241f, #11100e 58%, #090908);
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --max-w: 1220px;
-      --sans: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-      --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    html.dark {
-      /* Dark mode: obsidian charcoal SaaS + warm gold dither */
-      --bg: #0f0f0e;
-      --bg-translucent: rgba(15, 15, 14, 0.72);
-      --surface: rgba(21, 20, 18, 0.84);
-      --surface-solid: #161513;
-      --surface-2: rgba(28, 26, 23, 0.92);
-      --ink: #f5f4f0;
-      --muted: rgba(245, 244, 240, 0.64);
-      --faint: rgba(245, 244, 240, 0.42);
-      --border: rgba(245, 244, 240, 0.09);
-      --border-strong: rgba(234, 179, 8, 0.4);
-      --gold: #eab308;
-      --gold-bright: #f7e6c4;
-      --gold-soft: rgba(234, 179, 8, 0.12);
-      --ok: #4ade80;
-      --warn: #fbbf24;
-      --err: #f87171;
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.46);
-      --shadow-lg: 0 36px 90px rgba(0, 0, 0, 0.64);
-      --device-shell: linear-gradient(155deg, #2a251e, #110f0d 58%, #090807);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 76px;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--sans);
-      -webkit-font-smoothing: antialiased;
-      transition: background 0.35s var(--ease), color 0.35s var(--ease);
-    }
-    body { min-height: 100vh; overflow-x: hidden; background: var(--bg); color: var(--ink); line-height: 1.56; }
-
-    /* ReactBits-style WebGL Bayer Dither Background */
-    #dither-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.55;
-      transition: opacity 0.4s ease;
-    }
-    html.dark #dither-canvas { opacity: 0.68; }
-
-    /* Soft readability scrim so SaaS cards & copy pop cleanly over the dither */
-    .bg-scrim {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(ellipse 90% 80% at 50% 42%, transparent 0%, var(--bg) 96%);
-      opacity: 0.72;
-    }
-
-    #pulse-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
-    #scroll-progress {
-      position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 100;
-      background: linear-gradient(90deg, #a56e36, #eab308, #f7e6c4);
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button, input, select { font-family: inherit; }
-
-    /* =====================================================================
-       HEADER
-       ===================================================================== */
-    .site-header {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 70; height: 68px;
-      border-bottom: 1px solid transparent;
-      transition: background 0.3s var(--ease), border-color 0.3s var(--ease), backdrop-filter 0.3s var(--ease);
-    }
-    .site-header.scrolled {
-      background: var(--bg-translucent);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom-color: var(--border);
-    }
-    .header-inner {
-      max-width: var(--max-w); height: 100%; margin: 0 auto;
-      padding: 0 clamp(18px, 4vw, 40px);
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.025em; }
-    .brand svg { width: 22px; height: 19px; }
-    .brand em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--gold); margin-left: 1px; }
-
-    .nav-desktop { display: flex; align-items: center; gap: 4px; list-style: none; }
-    .nav-desktop a {
-      font-size: 13px; color: var(--muted); padding: 7px 13px; border-radius: 999px;
-      transition: color 0.2s ease, background 0.2s ease;
-    }
-    .nav-desktop a:hover, .nav-desktop a.active { color: var(--ink); background: var(--gold-soft); }
-
-    .header-actions { display: inline-flex; align-items: center; gap: 8px; }
-    .theme-toggle {
-      width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
-      display: grid; place-items: center;
-      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      transition: border-color 0.2s ease, transform 0.2s var(--ease);
-    }
-    .theme-toggle:hover { border-color: var(--border-strong); transform: scale(1.04); }
-    .theme-toggle svg { width: 16px; height: 16px; }
-    .icon-sun { display: none; }
-    .icon-moon { display: block; }
-    html.dark .icon-sun { display: block; }
-    html.dark .icon-moon { display: none; }
-
-    /* Mobile navigation drawer */
-    .menu-toggle {
-      display: none; width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
-      place-items: center; border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-    }
-    .menu-toggle:hover { border-color: var(--border-strong); }
-    .menu-toggle svg { width: 17px; height: 17px; }
-    .mobile-drawer {
-      position: fixed; inset: 68px 0 0 0; z-index: 65; padding: 22px clamp(18px, 4vw, 40px);
-      background: var(--bg-translucent); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      border-top: 1px solid var(--border);
-      opacity: 0; pointer-events: none; transform: translateY(-10px);
-      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
-    }
-    .mobile-drawer.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
-    .mobile-drawer nav { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
-    .mobile-drawer a { padding: 13px 16px; border-radius: 12px; font-size: 16px; color: var(--ink); border: 1px solid transparent; }
-    .mobile-drawer a:hover { background: var(--gold-soft); border-color: var(--border-strong); }
-    .mobile-drawer .btn { margin-top: 10px; width: 100%; }
-
-    /* =====================================================================
-       BUTTONS
-       ===================================================================== */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
-      border: 1px solid transparent; cursor: pointer; position: relative; overflow: hidden;
-      transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.25s ease, background 0.22s ease;
-      white-space: nowrap;
-    }
-    .btn-lg { padding: 12px 24px; font-size: 14px; }
-    .btn-primary {
-      background: #eab308; color: #0f0f0e; font-weight: 600;
-      box-shadow: 0 8px 26px rgba(234, 179, 8, 0.26);
-    }
-    .btn-primary::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
-      background: radial-gradient(120px circle at var(--sx, 50%) var(--sy, 50%), rgba(255,255,255,0.55), transparent 65%);
-    }
-    .btn-primary:hover::before { opacity: 1; }
-    .btn-primary:hover { box-shadow: 0 12px 32px rgba(234, 179, 8, 0.42); transform: translateY(-1px); }
-    .btn-secondary {
-      background: var(--surface); color: var(--ink); border-color: var(--border);
-      backdrop-filter: blur(12px);
-    }
-    .btn-secondary:hover { border-color: var(--border-strong); background: var(--gold-soft); }
-
-    /* =====================================================================
-       SHARED SAAS BANDS & TYPOGRAPHY (Generous breathing room!)
-       ===================================================================== */
-    main { position: relative; z-index: 10; }
-
-    .band {
-      position: relative;
-      border-top: 1px solid var(--border);
-      background: rgba(247, 246, 242, 0.42);
-      backdrop-filter: blur(2px);
-    }
-    html.dark .band { background: rgba(15, 15, 14, 0.56); }
-
-    .section {
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: clamp(118px, 14vh, 176px) clamp(18px, 4vw, 40px);
-    }
-
-    .section-header {
-      max-width: 680px;
-      margin-bottom: 52px;
-    }
-
-    .kicker {
-      display: inline-flex; align-items: center; gap: 10px;
-      font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
-      color: var(--muted); margin-bottom: 18px;
-    }
-    .version-pill {
-      padding: 3px 9px; border-radius: 999px;
-      border: 1px solid var(--border-strong); background: var(--gold-soft);
-      color: var(--gold); font-weight: 500; letter-spacing: 0.06em;
-    }
-
-    h1, h2 {
-      font-family: var(--serif); font-weight: 400; letter-spacing: -0.025em; line-height: 1.04;
-      color: var(--ink);
-    }
-    h1 em, h2 em { font-style: italic; color: var(--gold); }
-    h2 { font-size: clamp(2.15rem, 4.3vw, 3.3rem); margin-bottom: 16px; }
-    .lede { font-size: clamp(1rem, 1.28vw, 1.12rem); color: var(--muted); max-width: 56ch; line-height: 1.66; }
-
-    .spotlight {
-      position: relative; overflow: hidden;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      box-shadow: var(--shadow);
-      transition: border-color 0.3s ease, transform 0.35s var(--ease);
-    }
-    .spotlight::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
-      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(234, 179, 8, 0.11), transparent 60%);
-    }
-    .spotlight:hover { border-color: var(--border-strong); }
-    .spotlight:hover::before { opacity: 1; }
-
-    /* =====================================================================
-       HERO
-       ===================================================================== */
-    .hero {
-      min-height: 100svh; max-width: var(--max-w); margin: 0 auto;
-      padding: 118px clamp(18px, 4vw, 40px) 72px;
-      display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(300px, 0.84fr);
-      gap: clamp(30px, 5vw, 64px); align-items: center;
-    }
-    .hero h1 { font-size: clamp(3rem, 6.2vw, 5.1rem); margin-bottom: 20px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 26px; }
-    .hero-meta {
-      list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px;
-      font-family: var(--mono); font-size: 11px; color: var(--faint);
-    }
-    .hero-meta li { display: inline-flex; align-items: center; gap: 7px; }
-    .hero-meta li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: 0.8; }
-
-    /* Live Queue Preview Card */
-    .preview-card { padding: 22px; }
-    .preview-head {
-      display: flex; align-items: center; justify-content: space-between;
-      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
-    }
-    .preview-head-left { display: inline-flex; align-items: center; gap: 10px; }
-    .preview-head h3 { font-family: var(--sans); font-size: 14px; font-weight: 500; }
-    .preview-count {
-      font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px;
-      background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-strong);
-    }
-    .preview-meta { font-family: var(--mono); font-size: 11px; color: var(--faint); }
-    .preview-list { list-style: none; }
-    .preview-item {
-      display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center;
-      padding: 14px 8px; border-bottom: 1px solid var(--border);
-      transition: background 0.2s ease, transform 0.2s var(--ease); border-radius: 10px;
-      cursor: pointer; width: 100%; border-left: none; border-right: none; border-top: none;
-      background: transparent; text-align: left; color: inherit;
-    }
-    .preview-item:last-child { border-bottom: none; }
-    .preview-item:hover { background: var(--gold-soft); transform: translateX(2px); }
-    .preview-item strong { display: block; font-size: 13px; font-weight: 500; color: var(--ink); }
-    .preview-item small { display: block; font-size: 12px; color: var(--muted); }
-
-    .glyph {
-      width: 34px; height: 34px; border-radius: 9px;
-      border: 1px solid var(--border); background: var(--surface-2);
-      display: grid; place-items: center;
-    }
-    .glyph-grid { display: grid; grid-template-columns: repeat(3, 4px); gap: 3px; }
-    .glyph-grid i { width: 4px; height: 4px; border-radius: 1px; background: var(--border); display: block; }
-    .glyph-grid i.on { background: var(--ink); opacity: 0.72; }
-    .glyph-grid i.gold { background: var(--gold-bright); box-shadow: 0 0 6px var(--gold-bright); }
-    .glyph-grid i.ok { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
-    .glyph-grid i.warn { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
-
-    .status-tag { font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
-    .tag-gold { color: var(--gold); background: var(--gold-soft); border-color: var(--border-strong); }
-    .tag-ok { color: var(--ok); background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.28); }
-    .tag-warn { color: var(--warn); background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.28); }
-
-    .preview-foot {
-      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      font-family: var(--mono); font-size: 11px; color: var(--faint);
-    }
-    .preview-foot a { color: var(--gold); }
-    .preview-foot a:hover { text-decoration: underline; }
-
-    /* =====================================================================
-       13-CHAPTER PINNED 3D WALKTHROUGH
-       ===================================================================== */
-    .walkthrough { position: relative; z-index: 12; border-top: 1px solid var(--border); }
-    .walkthrough-anchors { position: relative; height: 0; pointer-events: none; }
-    .wt-anchor { position: absolute; left: 0; width: 1px; height: 1px; }
-
-    .walkthrough-pin {
-      position: sticky; top: 68px; height: calc(100svh - 68px);
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 22px clamp(18px, 4vw, 40px) 24px;
-      max-width: 1300px; margin: 0 auto; overflow: hidden;
-    }
-    .wt-progress { width: 100%; height: 2px; border-radius: 99px; background: var(--border); overflow: hidden; flex-shrink: 0; }
-    .wt-progress-fill {
-      width: 100%; height: 100%; transform-origin: left center; transform: scaleX(0.077);
-      background: linear-gradient(90deg, #a56e36, #eab308, #f7e6c4);
-      transition: transform 0.12s linear;
-    }
-
-    .wt-viewport {
-      flex: 1; display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-      gap: clamp(20px, 4vw, 52px); align-items: center; position: relative; min-height: 0;
-    }
-    .copy-layer { position: relative; min-height: 210px; display: flex; align-items: center; }
-    .chapter {
-      position: absolute; left: 0; right: 0; opacity: 0; transform: translate3d(0, 16px, 0);
-      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); pointer-events: none;
-    }
-    .chapter.is-before { transform: translate3d(0, -16px, 0); }
-    .chapter.is-active { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
-    .chapter-num {
-      display: inline-flex; align-items: center; gap: 10px;
-      font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 12px;
-    }
-    .chapter-num::after { content: ""; width: 28px; height: 1px; background: var(--border-strong); }
-    .chapter h2 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); margin-bottom: 12px; }
-    .chapter p { color: var(--muted); font-size: clamp(0.95rem, 1.2vw, 1.06rem); max-width: 44ch; line-height: 1.65; }
-
-    .stage-3d {
-      --tilt-x: 0deg; --tilt-y: 0deg; --drift-y: 0px; --sheen-x: 0%;
-      position: relative; height: min(68vh, 540px);
-      display: flex; align-items: center; justify-content: center; perspective: 1400px;
-      transform: translate3d(0, var(--drift-y), 0) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-      transition: transform 0.26s var(--ease);
-    }
-    .device { position: absolute; transition: transform 0.7s var(--ease), opacity 0.52s var(--ease); will-change: transform, opacity; }
-    .device-body {
-      background: var(--device-shell); border: 1px solid rgba(234, 179, 8, 0.32);
-      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(247, 230, 196, 0.24);
-      position: relative; overflow: hidden;
-    }
-    .device-body::after {
-      content: ""; position: absolute; inset: -40%; pointer-events: none;
-      background: linear-gradient(115deg, transparent 36%, rgba(247, 230, 196, 0.08) 50%, transparent 64%);
-      transform: translateX(var(--sheen-x)); transition: transform 0.35s var(--ease);
-    }
-    .screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0c0b0a; }
-    .screen img {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: contain; object-position: center;
-      opacity: 0; transform: scale(1.02);
-      transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
-    }
-    .screen img.is-active { opacity: 1; transform: scale(1); }
-    .phone-body { width: min(246px, 56vw); aspect-ratio: 9 / 19.2; border-radius: 34px; padding: 9px; }
-    .phone-body .screen { border-radius: 25px; }
-    .tablet-body { width: min(490px, 78vw); aspect-ratio: 16 / 10.6; border-radius: 22px; padding: 10px; }
-    .tablet-body .screen { border-radius: 13px; }
-    .tablet-idle {
-      position: absolute; inset: 0; display: grid; place-items: center;
-      background: radial-gradient(circle at 50% 45%, rgba(234, 179, 8, 0.14), #0c0b0a 72%);
-      color: rgba(245, 244, 240, 0.35); font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
-      opacity: 0; transition: opacity 0.4s ease;
-    }
-    .tablet-idle.is-active { opacity: 1; }
-
-    /* Desktop cinematographic side-swap:
-       stage-right (01-06, 13): Copy LEFT, Phone RIGHT
-       stage-both  (07-08):     Copy TOP-CENTER, Phone + Tablet side by side
-       stage-left  (09-12):     Tablet LEFT, Copy RIGHT */
-    @media (min-width: 960px) {
-      .wt-viewport {
-        display: block;
-        position: relative;
-        flex: 1 1 auto;
-        min-height: 0;
-        container-type: size;
-      }
-      .copy-layer {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: min(440px, 38cqw);
-        height: 220px;
-        z-index: 12;
-        pointer-events: none;
-        transition:
-          transform 0.78s cubic-bezier(0.22, 0.8, 0.2, 1),
-          width 0.56s cubic-bezier(0.22, 0.8, 0.2, 1),
-          height 0.56s cubic-bezier(0.22, 0.8, 0.2, 1);
-        will-change: transform;
-      }
-      .walkthrough-pin[data-layout="stage-right"] .copy-layer {
-        width: min(450px, 38cqw);
-        height: 220px;
-        transform: translate3d(0, calc(50cqh - 110px), 0);
-        text-align: left;
-      }
-      .walkthrough-pin[data-layout="stage-both"] .copy-layer {
-        width: min(780px, 82cqw);
-        height: 112px;
-        transform: translate3d(calc(50cqw - 50%), 14px, 0);
-        text-align: center;
-      }
-      .walkthrough-pin[data-layout="stage-both"] .chapter h2 { font-size: clamp(1.75rem, 2.5vw, 2.3rem); margin-bottom: 6px; }
-      .walkthrough-pin[data-layout="stage-both"] .chapter p { max-width: 52rem; margin-inline: auto; font-size: 0.96rem; line-height: 1.45; }
-      .walkthrough-pin[data-layout="stage-both"] .chapter-num { justify-content: center; margin-bottom: 6px; }
-      .walkthrough-pin[data-layout="stage-left"] .copy-layer {
-        width: min(410px, 34cqw);
-        height: 220px;
-        transform: translate3d(calc(100cqw - 100%), calc(50cqh - 110px), 0);
-        text-align: left;
-      }
-      .stage-3d {
-        position: absolute;
-        inset: 0;
-        height: 100%;
-      }
-      .device {
-        transition: transform 0.82s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.54s ease;
-      }
-      .stage-3d[data-layout="stage-right"] .device-phone {
-        transform: translate3d(clamp(165px, 20vw, 290px), 0, 48px) rotateY(-9deg) scale(0.98);
-        opacity: 1; z-index: 4;
-      }
-      .stage-3d[data-layout="stage-right"] .device-tablet {
-        transform: translate3d(clamp(235px, 31vw, 430px), 18px, -145px) rotateY(-18deg) scale(0.66);
-        opacity: 0.14; z-index: 1;
-      }
-      .stage-3d[data-layout="stage-both"] .device-phone {
-        transform: translate3d(clamp(-300px, -23vw, -235px), 68px, 28px) rotateY(7deg) scale(0.76);
-        opacity: 1; z-index: 4;
-      }
-      .stage-3d[data-layout="stage-both"] .device-tablet {
-        transform: translate3d(clamp(82px, 10vw, 145px), 68px, 28px) rotateY(-6deg) scale(0.86);
-        opacity: 1; z-index: 3;
-      }
-      .stage-3d[data-layout="stage-left"] .device-phone {
-        transform: translate3d(clamp(-430px, -33vw, -305px), 18px, -145px) rotateY(18deg) scale(0.64);
-        opacity: 0.14; z-index: 1;
-      }
-      .stage-3d[data-layout="stage-left"] .device-tablet {
-        transform: translate3d(clamp(-255px, -18.5vw, -170px), 0, 48px) rotateY(6deg) scale(0.96);
-        opacity: 1; z-index: 4;
-      }
-    }
-
-    .stage-meta {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); flex-shrink: 0;
-    }
-    .stage-meta-left { display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .wt-skip {
-      font-family: var(--mono); font-size: 11px; color: var(--faint);
-      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
-    .wt-skip:hover { color: var(--gold); border-color: var(--border-strong); }
-    .stage-counter { font-family: var(--mono); font-size: 12px; color: var(--gold); letter-spacing: 0.1em; }
-    .stage-label { font-size: 13px; color: var(--muted); }
-    .stage-dots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .wt-dot { width: 16px; height: 4px; border-radius: 99px; border: none; padding: 0; cursor: pointer; background: var(--border); transition: width 0.28s var(--ease), background 0.25s ease; }
-    .wt-dot:hover { background: var(--border-strong); }
-    .wt-dot.is-active { width: 30px; background: var(--gold); }
-
-    /* =====================================================================
-       SAAS PILLARS (Calm transition out of the 13-step scroll demo!)
-       ===================================================================== */
-    .pillars-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-    .pillar-card {
-      padding: 30px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .pillar-icon {
-      width: 40px; height: 40px; border-radius: 12px;
-      display: grid; place-items: center;
-      border: 1px solid var(--border-strong);
-      background: var(--gold-soft);
-      color: var(--gold);
-    }
-    .pillar-icon svg { width: 20px; height: 20px; }
-    .pillar-card h3 {
-      font-family: var(--sans);
-      font-size: 1.08rem;
-      font-weight: 500;
-      letter-spacing: -0.01em;
-    }
-    .pillar-card p { font-size: 0.92rem; color: var(--muted); line-height: 1.62; }
-    .pillar-replaces {
-      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
-      font-family: var(--mono); font-size: 11px; color: var(--faint);
-    }
-    .pillar-replaces strong { color: var(--gold); font-weight: 500; }
-    .cta-wa-alt {
-      display: inline-flex; align-items: center; gap: 8px; margin-top: 22px;
-      font-size: 13px; font-weight: 500; color: var(--gold);
-      padding: 9px 15px; border-radius: 999px; border: 1px solid var(--border-strong);
-      background: var(--gold-soft); transition: transform 0.2s var(--ease);
-    }
-    .cta-wa-alt:hover { transform: translateY(-1px); }
-    .form-hint { margin-top: 10px; font-size: 11px; color: var(--faint); text-align: center; }
-
-    /* =====================================================================
-       LIVE QR-TO-KITCHEN SIMULATOR
-       ===================================================================== */
-    .sim-dashboard { border-radius: 12px; overflow: hidden; }
-
-    /* Invoicemon-style MacBook Hardware Frame */
-    .macbook-scene { perspective: 1700px; }
-    .macbook-wrap {
-      transform-origin: center top;
-      transition: transform 180ms ease-out;
-      will-change: transform;
-    }
-    .macbook-lid {
-      position: relative;
-      background: linear-gradient(180deg, #1b1e24 0%, #0e1014 100%);
-      border: 2px solid #303640;
-      border-radius: 20px 20px 8px 8px;
-      padding: 18px 14px 14px;
-      box-shadow: 0 38px 72px -30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-    .macbook-notch {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      width: 108px;
-      height: 16px;
-      margin-left: -54px;
-      background: #0e1014;
-      border-radius: 0 0 10px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 4;
-    }
-    .macbook-cam { width: 5px; height: 5px; border-radius: 50%; background: #2d435b; box-shadow: 0 0 4px rgba(80, 160, 255, 0.45); }
-    .macbook-base {
-      height: 14px;
-      margin-inline: -2.5%;
-      background: linear-gradient(180deg, #d7dce3 0%, #9fa7b3 58%, #777f8b 100%);
-      border-radius: 2px 2px 12px 12px;
-      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
-    }
-    .macbook-thumb {
-      width: 112px;
-      height: 5px;
-      margin-inline: auto;
-      background: rgba(16, 18, 22, 0.34);
-      border-radius: 0 0 6px 6px;
-    }
-    .macbook-shadow {
-      height: 18px;
-      margin: 0 8%;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.28), transparent 72%);
-    }
-
-    /* Subtle noise grain + modernized walkthrough glass sheen & dot grid */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      pointer-events: none;
-      opacity: 0.028;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-    .walkthrough-pin {
-      background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-    .device .screen { position: relative; overflow: hidden; }
-    .device .screen::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 3;
-      background: linear-gradient(122deg, rgba(255,255,255,0.12) 0%, transparent 32%, transparent 68%, rgba(255,255,255,0.05) 100%);
-    }
-    .pillar-card, .infra-card {
-      transition: transform 0.26s var(--ease), border-color 0.26s var(--ease), box-shadow 0.26s var(--ease);
-    }
-    .pillar-card:hover, .infra-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-      box-shadow: 0 16px 34px -22px rgba(0, 0, 0, 0.45);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .macbook-wrap, .pillar-card, .infra-card { transition: none !important; }
-    }
-    .sim-topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 14px; padding: 16px 24px; border-bottom: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-    .sim-kpis { display: flex; flex-wrap: wrap; gap: 22px; }
-    .kpi-chip { display: flex; align-items: baseline; gap: 7px; font-size: 12px; color: var(--muted); }
-    .kpi-chip strong { font-family: var(--mono); font-size: 14px; color: var(--ink); font-weight: 500; }
-    .live-badge {
-      display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px;
-      padding: 5px 11px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--border-strong); color: var(--gold);
-    }
-    .live-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: blink 1.6s ease-in-out infinite; }
-    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-    .sim-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
-    .sim-col { padding: 26px; }
-    .sim-col + .sim-col { border-left: 1px solid var(--border); background: rgba(0, 0, 0, 0.02); }
-    html.dark .sim-col + .sim-col { background: rgba(0, 0, 0, 0.24); }
-    .sim-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; display: block; }
-    .table-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; }
-    .chip {
-      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
-      background: transparent; color: var(--muted); font-family: var(--mono); font-size: 12px; cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .chip:hover { border-color: var(--border-strong); color: var(--ink); }
-    .chip.active { background: #eab308; border-color: #eab308; color: #0f0f0e; font-weight: 600; }
-
-    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
-    .dish-btn {
-      text-align: left; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface-solid); color: var(--ink); cursor: pointer;
-      display: flex; flex-direction: column; gap: 3px;
-      transition: transform 0.2s var(--ease), border-color 0.2s ease, background 0.2s ease;
-    }
-    .dish-btn:hover { border-color: var(--gold); transform: translateY(-2px); background: var(--gold-soft); }
-    .dish-btn b { font-size: 0.88rem; font-weight: 500; }
-    .dish-btn small { font-size: 0.78rem; color: var(--gold); font-family: var(--mono); }
-
-    .cart-box { padding: 16px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-2); }
-    .cart-items { display: flex; flex-direction: column; gap: 8px; min-height: 52px; margin-bottom: 12px; font-size: 0.85rem; color: var(--muted); }
-    .cart-row { display: flex; align-items: center; justify-content: space-between; color: var(--ink); }
-    .cart-row button { border: 1px solid var(--border); background: var(--surface-solid); color: var(--muted); width: 22px; height: 22px; border-radius: 6px; cursor: pointer; }
-    .cart-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .cart-total { font-family: var(--mono); font-size: 1.02rem; color: var(--ink); font-weight: 500; }
-    .ghost-sm { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
-    .ghost-sm:hover { border-color: var(--border-strong); color: var(--ink); }
-    .send-btn { padding: 9px 16px; border-radius: 999px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; background: #eab308; color: #0f0f0e; }
-    .send-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-
-    .kds-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .kds-board { display: flex; flex-direction: column; gap: 11px; min-height: 290px; }
-    .kds-empty { border: 1px dashed var(--border); border-radius: 13px; padding: 54px 18px; text-align: center; color: var(--faint); font-size: 0.88rem; }
-    .ticket { padding: 14px 16px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-solid); transition: border-color 0.25s ease, opacity 0.25s ease; }
-    .ticket.is-new { animation: ticketIn 0.38s var(--ease); }
-    .ticket.status-ready { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-soft); }
-    .ticket.status-served { opacity: 0.52; }
-    @keyframes ticketIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .ticket-top, .ticket-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .ticket-top { margin-bottom: 7px; }
-    .ticket-meta { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
-    .ticket-table { padding: 2px 7px; border-radius: 5px; background: var(--gold-soft); color: var(--gold); }
-    .ticket-items { font-size: 0.84rem; color: var(--muted); margin-bottom: 11px; }
-    .ticket-price { font-family: var(--mono); font-size: 0.84rem; color: var(--ink); }
-    .staff-toast { margin-top: 11px; padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--gold-soft); color: var(--gold); font-size: 0.82rem; display: none; }
-    .staff-toast.show { display: block; animation: ticketIn 0.3s var(--ease); }
-
-    /* =====================================================================
-       INFRASTRUCTURE & PLANS
-       ===================================================================== */
-    .infra-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .infra-item { padding: 22px 22px; border-radius: 15px; font-size: 0.94rem; }
-    .infra-item small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 7px; }
-
-    /* =====================================================================
-       DEMO FORM
-       ===================================================================== */
-    .cta-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 68px); align-items: center; }
-    .form-card { padding: clamp(26px, 3.5vw, 38px); }
-    .form-card label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin: 14px 0 6px; }
-    .form-card label:first-of-type { margin-top: 0; }
-    .form-card input[type="text"], .form-card input[type="tel"], .form-card select {
-      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface-solid); color: var(--ink); font-size: 0.94rem; outline: none;
-    }
-    .form-card input:focus, .form-card select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
-    .consent-row { display: flex !important; align-items: flex-start; gap: 9px; margin-top: 16px !important; font-size: 12px !important; line-height: 1.48; cursor: pointer; }
-    .consent-row input { width: 15px; height: 15px; margin-top: 2px; accent-color: #eab308; flex-shrink: 0; }
-    .consent-link { color: var(--gold); text-decoration: underline; }
-    .form-error { margin-top: 10px; font-size: 12px; color: var(--err); }
-    .btn-full { width: 100%; margin-top: 18px; }
-    .done-title { font-family: var(--serif); font-size: 1.6rem; margin-bottom: 10px; }
-    .done-summary { white-space: pre-line; font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); padding: 14px; border-radius: 11px; margin-bottom: 14px; }
-
-    /* Calm staggered reveals so sections settle cleanly as you arrive */
-    .reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
-    }
-    .reveal.d1 { transition-delay: 90ms; }
-    .reveal.d2 { transition-delay: 180ms; }
-    .reveal.in-view { opacity: 1; transform: translateY(0); }
-
-    /* Multi-column SaaS Footer */
-    .footer-wrap {
-      position: relative;
-      z-index: 10;
-      border-top: 1px solid var(--border);
-      background: var(--bg-translucent);
-      backdrop-filter: blur(12px);
-    }
-    .footer {
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 58px clamp(18px, 4vw, 40px) 44px;
-      display: grid;
-      grid-template-columns: minmax(240px, 1.4fr) repeat(3, minmax(120px, 1fr));
-      gap: 32px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .footer-brand { display: flex; flex-direction: column; gap: 8px; }
-    .footer-brand strong { color: var(--ink); font-weight: 500; }
-    .footer-brand span { font-size: 12px; color: var(--faint); line-height: 1.55; }
-    .footer-col h4 {
-      font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
-      color: var(--faint); margin-bottom: 12px; font-weight: 500;
-    }
-    .footer-col a { display: block; padding: 4px 0; font-size: 13px; color: var(--muted); }
-    .footer-col a:hover { color: var(--gold); }
-    .footer-bottom {
-      max-width: var(--max-w); margin: 0 auto;
-      padding: 18px clamp(18px, 4vw, 40px) 32px;
-      border-top: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
-      font-family: var(--mono); font-size: 11px; color: var(--faint);
-    }
-
-    @media (max-width: 980px) {
-      .hero { grid-template-columns: 1fr; padding-top: 104px; }
-      .pillars-grid { grid-template-columns: 1fr; }
-      .infra-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .wt-viewport { grid-template-columns: 1fr; align-content: center; gap: 16px; }
-      .copy-layer { min-height: 150px; order: 2; }
-      .stage-3d { height: 42vh; order: 1; }
-      .stage-3d[data-layout="stage-both"] .device-phone { transform: translate3d(-115px,16px,40px) scale(0.68); }
-      .stage-3d[data-layout="stage-both"] .device-tablet { transform: translate3d(42px,-8px,0) scale(0.7); }
-      .stage-3d[data-layout="stage-left"] .device-phone { transform: translate3d(-120px,24px,-60px) scale(0.54); opacity: 0.2; }
-      .stage-3d[data-layout="stage-left"] .device-tablet { transform: translate3d(0,0,20px) scale(0.84); }
-      .sim-body, .cta-grid { grid-template-columns: 1fr; }
-      .sim-col + .sim-col { border-left: none; border-top: 1px solid var(--border); }
-      .footer { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 820px) {
-      .nav-desktop { display: none; }
-      .header-cta { display: none; }
-      .menu-toggle { display: grid; }
-    }
-    @media (max-width: 680px) {
-      .menu-grid, .infra-grid, .footer { grid-template-columns: 1fr; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
   <div id="scroll-progress" aria-hidden="true"></div>
-  <canvas id="dither-canvas" aria-hidden="true"></canvas>
-  <div class="bg-scrim" aria-hidden="true"></div>
   <canvas id="pulse-canvas" aria-hidden="true"></canvas>
 
   <header class="site-header" id="site-header">
@@ -833,16 +31,16 @@
         <svg viewBox="0 0 28 22" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="rmmGold" x1="0" y1="0" x2="28" y2="22" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#f7e6c4" />
-              <stop offset="55%" stop-color="#eab308" />
-              <stop offset="100%" stop-color="#a56e36" />
+              <stop offset="0%" stop-color="#f0d78c" />
+              <stop offset="55%" stop-color="#c9a227" />
+              <stop offset="100%" stop-color="#8a6a22" />
             </linearGradient>
           </defs>
           <path d="M5 20L10.5 2h3.6L8.6 20H5Z" fill="url(#rmmGold)" />
           <path d="M12.2 20L17.7 2h3.6L15.8 20h-3.6Z" fill="url(#rmmGold)" opacity="0.86" />
           <path d="M19.4 20L24.9 2H28L22.5 20h-3.1Z" fill="url(#rmmGold)" opacity="0.62" />
         </svg>
-        <span>RMM</span>
+        <span>RMM<em>.</em></span>
       </a>
 
       <ul class="nav-desktop" aria-label="Primary">
@@ -855,16 +53,8 @@
       </ul>
 
       <div class="header-actions">
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light and dark mode">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"></path>
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M21 14.3A8.5 8.5 0 0 1 9.7 3 7 7 0 1 0 21 14.3Z" stroke-linejoin="round"></path>
-          </svg>
-        </button>
-        <a class="btn btn-primary specular header-cta" href="#request-demo">Request a demo</a>
+        <div class="chapter-dots" id="chapter-dots" role="tablist" aria-label="Chapter progress"></div>
+        <a class="btn btn-primary header-cta" href="#request-demo">Request a demo</a>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16"/></svg>
         </button>
@@ -887,128 +77,74 @@
   </div>
 
   <main>
-    <!-- HERO -->
-    <section class="hero" id="top">
-      <div>
-        <p class="kicker reveal">
-          <span class="version-pill">Srinagar</span>
-          QR Ordering · KDS · Staff · Owner
-        </p>
-        <h1 class="reveal d1">
-          Every table.<br />
-          Every room.<br />
-          <em>One ticket.</em>
-        </h1>
-        <p class="lede reveal d2">
-          QR ordering and service operations for cafés, restaurants, boutique hotels, and houseboats in Srinagar — zero app installs, real-time kitchen flow.
-        </p>
-        <div class="hero-actions reveal d2">
-          <a class="btn btn-primary btn-lg specular" href="#simulator">Try live simulator</a>
-          <a class="btn btn-secondary btn-lg" href="#walkthrough">Scroll 13 screens ↓</a>
-        </div>
-        <ul class="hero-meta reveal d2">
-          <li>Zero app install for guests</li>
-          <li>Direct UPI to your bank</li>
-          <li>Works on existing tablets</li>
-        </ul>
-      </div>
+    <!-- HERO + 13-CHAPTER WEBGL EXPERIENCE -->
+    <section class="experience" id="experience" data-mode="hero">
+      <div class="experience-sticky" id="top">
+        <canvas id="webgl-stage" aria-hidden="true"></canvas>
 
-      <div class="spotlight preview-card reveal d1" aria-label="Live service flow preview">
-        <div class="preview-head">
-          <div class="preview-head-left">
-            <h3>Live service queue</h3>
-            <span class="preview-count" id="hero-queue-count">3</span>
-          </div>
-          <span class="preview-meta">SSE · demo</span>
-        </div>
-        <ul class="preview-list">
-          <li>
-            <button type="button" class="preview-item" data-jump-chapter="6">
-              <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i class="on"></i><i></i><i class="on"></i><i></i><i class="gold"></i><i></i><i class="on"></i><i></i><i class="on"></i></span></span>
-              <span><strong>Order #1026 · Table T-04</strong><small>Kashmiri Kahwa · Truffle Naan</small></span>
-              <span class="status-tag tag-gold">Preparing</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="preview-item" data-jump-chapter="7">
-              <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="warn"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
-              <span><strong>Service call · Room R-102</strong><small>Guest requested water &amp; bill</small></span>
-              <span class="status-tag tag-warn">Waiting</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="preview-item" data-jump-chapter="12">
-              <span class="glyph" aria-hidden="true"><span class="glyph-grid"><i></i><i class="on"></i><i></i><i class="on"></i><i class="ok"></i><i class="on"></i><i></i><i class="on"></i><i></i></span></span>
-              <span><strong>Houseboat · Suite HB-02</strong><small>Room folio synced cleanly</small></span>
-              <span class="status-tag tag-ok">Settled</span>
-            </button>
-          </li>
-        </ul>
-        <div class="preview-foot">
-          <span>Click a row to inspect →</span>
-          <a href="#simulator">Open simulator</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 13-CHAPTER PINNED 3D WALKTHROUGH -->
-    <section class="walkthrough" id="walkthrough" aria-label="Product walkthrough">
-      <div class="walkthrough-anchors" aria-hidden="true">
-        <span id="kitchen" class="wt-anchor" data-anchor-index="6"></span>
-        <span id="owner" class="wt-anchor" data-anchor-index="9"></span>
-      </div>
-
-      <div class="walkthrough-pin" id="walkthrough-pin" data-layout="stage-right">
-        <div class="wt-progress" aria-hidden="true">
-          <div class="wt-progress-fill" id="wt-progress-fill"></div>
-        </div>
-
-        <div class="wt-viewport">
-          <div class="copy-layer">
-            <article class="chapter is-active" data-index="0" data-phone="01-welcome-hub" data-tablet="idle" data-layout="stage-right" data-label="Welcome Hub"><span class="chapter-num">01</span><h2>Guests scan. <em>Nothing</em> to install.</h2><p>One QR opens the menu, loyalty card, table Wi-Fi, Sudoku, and suggestion box right in the browser.</p></article>
-            <article class="chapter" data-index="1" data-phone="02-loyalty" data-tablet="idle" data-layout="stage-right" data-label="Loyalty Stamp Card"><span class="chapter-num">02</span><h2>Phone-number <em>stamp</em> cards.</h2><p>One stamp is awarded automatically when a visit is settled. No app, no plastic card to lose.</p></article>
-            <article class="chapter" data-index="2" data-phone="03-suggestion" data-tablet="idle" data-layout="stage-right" data-label="Suggestion Box"><span class="chapter-num">03</span><h2>Honest feedback, <em>privately.</em></h2><p>Guests send anonymous notes straight to the owner dashboard before they leave the table.</p></article>
-            <article class="chapter" data-index="3" data-phone="04-menu" data-tablet="idle" data-layout="stage-right" data-label="Guest QR Menu"><span class="chapter-num">04</span><h2>Veg marks, portions, <em>prep times.</em></h2><p>Half and Full variants, instant search, veg-only filtering, and original dish artwork.</p></article>
-            <article class="chapter" data-index="4" data-phone="05-cart" data-tablet="idle" data-layout="stage-right" data-label="Running Cart"><span class="chapter-num">05</span><h2>Live cart, <em>always</em> in reach.</h2><p>Every item updates the running total immediately with zero page reloads.</p></article>
-            <article class="chapter" data-index="5" data-phone="06-checkout" data-tablet="idle" data-layout="stage-right" data-label="Checkout & GST"><span class="chapter-num">06</span><h2>Clear GST <em>before</em> confirming.</h2><p>CGST and SGST calculated server-side with UPI apps, table QR, or at-counter payment options.</p></article>
-            <article class="chapter" data-index="6" data-phone="07-tracker" data-tablet="09-kds" data-layout="stage-both" data-label="Order #1026 → KDS"><span class="chapter-num">07</span><h2>One tap. Straight <em>to the pass.</em></h2><p>Order #1026 tracks live on the guest phone while the kitchen display wakes with a chime, timer, and all-day count.</p></article>
-            <article class="chapter" data-index="7" data-phone="08-call-staff" data-tablet="09-kds" data-layout="stage-both" data-label="Call Staff"><span class="chapter-num">08</span><h2>Water, waiter, or <em>the bill.</em></h2><p>Guests request service from their seat while the kitchen stays focused on cooking.</p></article>
-            <article class="chapter" data-index="8" data-phone="08-call-staff" data-tablet="10-staff" data-layout="stage-left" data-label="Waiter Floor Feed"><span class="chapter-num">09</span><h2>The floor hears <em>every</em> call.</h2><p>Requests, ready-to-serve dishes, and active tables land on one live feed with settle and reset controls.</p></article>
-            <article class="chapter" data-index="9" data-phone="08-call-staff" data-tablet="11-owner" data-layout="stage-left" data-label="Owner Command Center"><span class="chapter-num">10</span><h2>The owner’s <em>desk.</em></h2><p>Today’s sales, order volume, open tabs, hourly peak chart, and open requests in one place.</p></article>
-            <article class="chapter" data-index="10" data-phone="08-call-staff" data-tablet="12-owner-live" data-layout="stage-left" data-label="Live Orders"><span class="chapter-num">11</span><h2>Every ticket, <em>searchable.</em></h2><p>Filter by status or payment state and print GST tax invoices in one click.</p></article>
-            <article class="chapter" data-index="11" data-phone="08-call-staff" data-tablet="13-owner-menu" data-layout="stage-left" data-label="Menu & Stock"><span class="chapter-num">12</span><h2>86 a dish in <em>one toggle.</em></h2><p>Add dishes, edit Half/Full pricing, and hide sold-out items across every guest phone instantly.</p></article>
-            <article class="chapter" data-index="12" data-phone="14-houseboat-hub" data-tablet="13-owner-menu" data-layout="stage-right" data-label="Houseboat & Hotel Mode"><span class="chapter-num">13</span><h2>Tables and rooms, <em>one system.</em></h2><p>Switch between restaurant tables and boutique hotel or houseboat rooms with concierge service and room folio billing.</p></article>
-          </div>
-
-          <div class="stage-3d" id="stage-3d" data-layout="stage-right">
-            <div class="device device-phone">
-              <div class="device-body phone-body">
-                <div class="screen">
-                  <img data-phone="01-welcome-hub" src="assets/screens/01-welcome-hub.webp" alt="Welcome Hub" class="is-active" decoding="async" />
-                  <img data-phone="02-loyalty" src="assets/screens/02-loyalty.webp" alt="Loyalty Stamp Card" loading="lazy" decoding="async" />
-                  <img data-phone="03-suggestion" src="assets/screens/03-suggestion.webp" alt="Suggestion Box" loading="lazy" decoding="async" />
-                  <img data-phone="04-menu" src="assets/screens/04-menu.webp" alt="Guest QR Menu" loading="lazy" decoding="async" />
-                  <img data-phone="05-cart" src="assets/screens/05-cart.webp" alt="Running Cart" loading="lazy" decoding="async" />
-                  <img data-phone="06-checkout" src="assets/screens/06-checkout.webp" alt="Checkout with GST" loading="lazy" decoding="async" />
-                  <img data-phone="07-tracker" src="assets/screens/07-tracker.webp" alt="Live order tracker" loading="lazy" decoding="async" />
-                  <img data-phone="08-call-staff" src="assets/screens/08-call-staff.webp" alt="Call staff drawer" loading="lazy" decoding="async" />
-                  <img data-phone="14-houseboat-hub" src="assets/screens/14-houseboat-hub.webp" alt="Houseboat Welcome Hub" loading="lazy" decoding="async" />
-                </div>
+        <div class="device-fallback" id="device-fallback" data-layout="phone" aria-hidden="true">
+          <div class="fallback-stage">
+            <div class="fb-device fb-phone">
+              <div class="screen">
+                <img data-phone="01-welcome-hub" class="is-active" src="/assets/screens/01-welcome-hub.webp" alt="" decoding="async" />
+                <img data-phone="02-loyalty" src="/assets/screens/02-loyalty.webp" alt="" loading="lazy" decoding="async" />
+                <img data-phone="03-suggestion" src="/assets/screens/03-suggestion.webp" alt="" loading="lazy" decoding="async" />
+                <img data-phone="04-menu" src="/assets/screens/04-menu.webp" alt="" loading="lazy" decoding="async" />
+                <img data-phone="05-cart" src="/assets/screens/05-cart.webp" alt="" loading="lazy" decoding="async" />
+                <img data-phone="06-checkout" src="/assets/screens/06-checkout.webp" alt="" loading="lazy" decoding="async" />
+                <img data-phone="07-tracker" src="/assets/screens/07-tracker.webp" alt="" loading="lazy" decoding="async" />
+                <img data-phone="08-call-staff" src="/assets/screens/08-call-staff.webp" alt="" loading="lazy" decoding="async" />
+                <img data-phone="14-houseboat-hub" src="/assets/screens/14-houseboat-hub.webp" alt="" loading="lazy" decoding="async" />
               </div>
             </div>
-            <div class="device device-tablet">
-              <div class="device-body tablet-body">
-                <div class="screen">
-                  <div class="tablet-idle is-active" data-tablet="idle">RMM · PASS STANDBY</div>
-                  <img data-tablet="09-kds" src="assets/screens/09-kds.webp" alt="Kitchen Display System" loading="lazy" decoding="async" />
-                  <img data-tablet="10-staff" src="assets/screens/10-staff.webp" alt="Waiter Floor Feed" loading="lazy" decoding="async" />
-                  <img data-tablet="11-owner" src="assets/screens/11-owner.webp" alt="Owner Command Center" loading="lazy" decoding="async" />
-                  <img data-tablet="12-owner-live" src="assets/screens/12-owner-live.webp" alt="Owner Live Orders" loading="lazy" decoding="async" />
-                  <img data-tablet="13-owner-menu" src="assets/screens/13-owner-menu.webp" alt="Owner Menu Editor" loading="lazy" decoding="async" />
-                </div>
+            <div class="fb-device fb-tablet">
+              <div class="screen">
+                <div class="fb-idle is-active" data-tablet="idle">RMM · PASS STANDBY</div>
+                <img data-tablet="09-kds" src="/assets/screens/09-kds.webp" alt="" loading="lazy" decoding="async" />
+                <img data-tablet="10-staff" src="/assets/screens/10-staff.webp" alt="" loading="lazy" decoding="async" />
+                <img data-tablet="11-owner" src="/assets/screens/11-owner.webp" alt="" loading="lazy" decoding="async" />
+                <img data-tablet="12-owner-live" src="/assets/screens/12-owner-live.webp" alt="" loading="lazy" decoding="async" />
+                <img data-tablet="13-owner-menu" src="/assets/screens/13-owner-menu.webp" alt="" loading="lazy" decoding="async" />
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="experience-hud">
+          <div class="hero-hud is-active" id="hero-hud">
+            <p class="kicker">
+              <span class="phase-badge" id="phase-badge">PHASE 00</span>
+              Srinagar · QR Ordering · KDS · Owner
+            </p>
+            <h1>
+              Every table.<br />
+              Every room.<br />
+              <em>One ticket.</em>
+            </h1>
+            <p class="lede">
+              QR ordering and service operations for cafés, restaurants, boutique hotels, and houseboats — zero app installs, real-time kitchen flow.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="#simulator">Try live simulator</a>
+              <a class="btn btn-secondary btn-lg" href="#walkthrough">Enter walkthrough</a>
+            </div>
+            <ul class="hero-meta">
+              <li>Zero app install for guests</li>
+              <li>Direct UPI to your bank</li>
+              <li>Works on existing tablets</li>
+            </ul>
+          </div>
+
+          <article class="chapter-copy" id="chapter-copy" aria-live="polite">
+            <span class="chapter-num" id="chapter-num">01</span>
+            <h2 id="chapter-title">Guests scan. <em>Nothing</em> to install.</h2>
+            <p id="chapter-body">One QR opens the menu, loyalty card, table Wi-Fi, Sudoku, and suggestion box right in the browser.</p>
+          </article>
+        </div>
+
+        <div class="scroll-cue" aria-hidden="true">
+          <span>SCROLL TO DISCOVER</span>
+          <span class="chev"></span>
         </div>
 
         <div class="stage-meta">
@@ -1017,12 +153,18 @@
             <span class="stage-label" id="stage-label">Welcome Hub</span>
             <a class="wt-skip" href="#simulator">Skip walkthrough ↓</a>
           </div>
-          <div class="stage-dots" id="stage-dots" role="tablist" aria-label="Jump to screen"></div>
+        </div>
+      </div>
+
+      <div class="walkthrough" id="walkthrough" aria-label="Product walkthrough">
+        <div class="walkthrough-anchors" aria-hidden="true">
+          <span id="kitchen" class="wt-anchor" data-anchor-index="6"></span>
+          <span id="owner" class="wt-anchor" data-anchor-index="9"></span>
         </div>
       </div>
     </section>
 
-    <!-- SAAS PILLARS (Calm spacious transition after walkthrough) -->
+    <!-- PILLARS -->
     <div class="band">
       <section class="section" id="pillars">
         <div class="section-header reveal">
@@ -1032,7 +174,7 @@
         </div>
 
         <div class="pillars-grid">
-          <article class="spotlight pillar-card reveal">
+          <article class="pillar-card reveal">
             <span class="pillar-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
             </span>
@@ -1041,7 +183,7 @@
             <div class="pillar-replaces"><strong>Replaces:</strong> printed menu reprints &amp; manual re-keying</div>
           </article>
 
-          <article class="spotlight pillar-card reveal d1">
+          <article class="pillar-card reveal d1">
             <span class="pillar-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="15" r="3"/></svg>
             </span>
@@ -1050,7 +192,7 @@
             <div class="pillar-replaces"><strong>Replaces:</strong> shouted KOT slips &amp; missed table calls</div>
           </article>
 
-          <article class="spotlight pillar-card reveal d2">
+          <article class="pillar-card reveal d2">
             <span class="pillar-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
             </span>
@@ -1062,7 +204,7 @@
       </section>
     </div>
 
-    <!-- LIVE QR-TO-KITCHEN SIMULATOR -->
+    <!-- LIVE SIMULATOR -->
     <div class="band">
       <section class="section" id="simulator">
         <div class="section-header reveal">
@@ -1075,61 +217,61 @@
           <div class="macbook-wrap" id="macbook-wrap">
             <div class="macbook-lid">
               <div class="macbook-notch" aria-hidden="true"><span class="macbook-cam"></span></div>
-              <div class="spotlight sim-dashboard">
-          <div class="sim-topbar">
-            <div class="sim-kpis">
-              <div class="kpi-chip">Active <strong id="kpi-active">0</strong></div>
-              <div class="kpi-chip">Served <strong id="kpi-served">0</strong></div>
-              <div class="kpi-chip">Demo Sales <strong id="kpi-sales">₹0</strong></div>
-            </div>
-            <div style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <button class="send-btn" id="fire-sample" type="button">Fire sample order</button>
-              <button class="ghost-sm" id="reset-sim" type="button">Reset</button>
-              <button class="ghost-sm" id="sound-toggle" type="button">Chime: Off</button>
-              <span class="live-badge"><i></i>SSE SIMULATED</span>
-            </div>
-          </div>
-
-          <div class="sim-body">
-            <div class="sim-col">
-              <span class="sim-label">01 · Table / Room QR</span>
-              <div class="table-row" id="table-row">
-                <button class="chip active" data-table="T-04" type="button">T-04</button>
-                <button class="chip" data-table="T-08" type="button">T-08</button>
-                <button class="chip" data-table="R-102" type="button">R-102</button>
-                <button class="chip" data-table="HB-02" type="button">HB-02</button>
-              </div>
-              <span class="sim-label">02 · Tap Dishes</span>
-              <div class="menu-grid" id="menu-grid">
-                <button class="dish-btn" data-name="Kashmiri Kahwa" data-price="240" type="button"><b>Kashmiri Kahwa</b><small>₹240</small></button>
-                <button class="dish-btn" data-name="Rogan Josh Bowl" data-price="580" type="button"><b>Rogan Josh Bowl</b><small>₹580</small></button>
-                <button class="dish-btn" data-name="Truffle Garlic Naan" data-price="220" type="button"><b>Truffle Garlic Naan</b><small>₹220</small></button>
-                <button class="dish-btn" data-name="Saffron Phirni" data-price="290" type="button"><b>Saffron Phirni</b><small>₹290</small></button>
-                <button class="dish-btn" data-name="Yakhni Pulao" data-price="460" type="button"><b>Yakhni Pulao</b><small>₹460</small></button>
-                <button class="dish-btn" data-name="Wazwan Tasting Tray" data-price="1250" type="button"><b>Wazwan Tasting Tray</b><small>₹1,250</small></button>
-              </div>
-              <div class="cart-box">
-                <div class="cart-items" id="cart-items">Empty cart — tap any dish above.</div>
-                <div class="cart-foot">
-                  <div class="cart-total" id="cart-total">₹0</div>
-                  <div style="display:inline-flex;gap:8px;flex-wrap:wrap;">
-                    <button class="ghost-sm" id="call-staff-btn" type="button">Call Staff</button>
-                    <button class="ghost-sm" id="clear-cart" type="button">Clear</button>
-                    <button class="send-btn" id="send-order" type="button" disabled>Send to Kitchen →</button>
+              <div class="sim-dashboard">
+                <div class="sim-topbar">
+                  <div class="sim-kpis">
+                    <div class="kpi-chip">Active <strong id="kpi-active">0</strong></div>
+                    <div class="kpi-chip">Served <strong id="kpi-served">0</strong></div>
+                    <div class="kpi-chip">Demo Sales <strong id="kpi-sales">₹0</strong></div>
+                  </div>
+                  <div style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <button class="send-btn" id="fire-sample" type="button">Fire sample order</button>
+                    <button class="ghost-sm" id="reset-sim" type="button">Reset</button>
+                    <button class="ghost-sm" id="sound-toggle" type="button">Chime: Off</button>
+                    <span class="live-badge"><i></i>SSE SIMULATED</span>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            <div class="sim-col">
-              <div class="kds-header">
-                <span class="sim-label" style="margin-bottom:0">03 · Kitchen &amp; Staff Feed</span>
-                <span class="kpi-chip">Queue <strong id="kds-count">1 active</strong></span>
-              </div>
-              <div class="staff-toast" id="staff-toast" role="status" aria-live="polite" style="margin-top:0;margin-bottom:12px;"></div>
-              <div class="kds-board" id="kds-board"></div>
-            </div>
-          </div>
+                <div class="sim-body">
+                  <div class="sim-col">
+                    <span class="sim-label">01 · Table / Room QR</span>
+                    <div class="table-row" id="table-row">
+                      <button class="chip active" data-table="T-04" type="button">T-04</button>
+                      <button class="chip" data-table="T-08" type="button">T-08</button>
+                      <button class="chip" data-table="R-102" type="button">R-102</button>
+                      <button class="chip" data-table="HB-02" type="button">HB-02</button>
+                    </div>
+                    <span class="sim-label">02 · Tap Dishes</span>
+                    <div class="menu-grid" id="menu-grid">
+                      <button class="dish-btn" data-name="Kashmiri Kahwa" data-price="240" type="button"><b>Kashmiri Kahwa</b><small>₹240</small></button>
+                      <button class="dish-btn" data-name="Rogan Josh Bowl" data-price="580" type="button"><b>Rogan Josh Bowl</b><small>₹580</small></button>
+                      <button class="dish-btn" data-name="Truffle Garlic Naan" data-price="220" type="button"><b>Truffle Garlic Naan</b><small>₹220</small></button>
+                      <button class="dish-btn" data-name="Saffron Phirni" data-price="290" type="button"><b>Saffron Phirni</b><small>₹290</small></button>
+                      <button class="dish-btn" data-name="Yakhni Pulao" data-price="460" type="button"><b>Yakhni Pulao</b><small>₹460</small></button>
+                      <button class="dish-btn" data-name="Wazwan Tasting Tray" data-price="1250" type="button"><b>Wazwan Tasting Tray</b><small>₹1,250</small></button>
+                    </div>
+                    <div class="cart-box">
+                      <div class="cart-items" id="cart-items">Empty cart — tap any dish above.</div>
+                      <div class="cart-foot">
+                        <div class="cart-total" id="cart-total">₹0</div>
+                        <div style="display:inline-flex;gap:8px;flex-wrap:wrap;">
+                          <button class="ghost-sm" id="call-staff-btn" type="button">Call Staff</button>
+                          <button class="ghost-sm" id="clear-cart" type="button">Clear</button>
+                          <button class="send-btn" id="send-order" type="button" disabled>Send to Kitchen →</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sim-col">
+                    <div class="kds-header">
+                      <span class="sim-label" style="margin-bottom:0">03 · Kitchen &amp; Staff Feed</span>
+                      <span class="kpi-chip">Queue <strong id="kds-count">1 active</strong></span>
+                    </div>
+                    <div class="staff-toast" id="staff-toast" role="status" aria-live="polite"></div>
+                    <div class="kds-board" id="kds-board"></div>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="macbook-base" aria-hidden="true"><div class="macbook-thumb"></div></div>
@@ -1139,7 +281,7 @@
       </section>
     </div>
 
-    <!-- INFRASTRUCTURE -->
+    <!-- BUILT -->
     <div class="band">
       <section class="section" id="built">
         <div class="section-header reveal">
@@ -1148,14 +290,14 @@
           <p class="lede">No black-box magic — transparent, modern web infrastructure designed for reliability on busy shifts.</p>
         </div>
         <div class="infra-grid reveal d1">
-          <div class="spotlight infra-item"><small>Branding</small>Your own domain &amp; venue identity</div>
-          <div class="spotlight infra-item"><small>Devices</small>Runs on phones, tablets &amp; existing TVs</div>
-          <div class="spotlight infra-item"><small>Integrity</small>Atomic order numbering (zero dupes)</div>
-          <div class="spotlight infra-item"><small>Security</small>Audit logs &amp; persistent rate limiting</div>
-          <div class="spotlight infra-item"><small>Payments</small>Direct UPI app &amp; GST tax invoices</div>
-          <div class="spotlight infra-item"><small>Messaging</small>WhatsApp Cloud API notifications</div>
-          <div class="spotlight infra-item"><small>Backups</small>Automated Postgres backups [Confirm cadence]</div>
-          <div class="spotlight infra-item"><small>Support</small>Local onboarding [Support hours]</div>
+          <div class="infra-item"><small>Branding</small>Your own domain &amp; venue identity</div>
+          <div class="infra-item"><small>Devices</small>Runs on phones, tablets &amp; existing TVs</div>
+          <div class="infra-item"><small>Integrity</small>Atomic order numbering (zero dupes)</div>
+          <div class="infra-item"><small>Security</small>Audit logs &amp; persistent rate limiting</div>
+          <div class="infra-item"><small>Payments</small>Direct UPI app &amp; GST tax invoices</div>
+          <div class="infra-item"><small>Messaging</small>WhatsApp Cloud API notifications</div>
+          <div class="infra-item"><small>Backups</small>Automated Postgres backups [Confirm cadence]</div>
+          <div class="infra-item"><small>Support</small>Local onboarding [Support hours]</div>
         </div>
       </section>
     </div>
@@ -1169,19 +311,19 @@
           <p class="lede">Create your owner login, add tables or rooms, pick a starter menu, and print signed QR codes from one page.</p>
         </div>
         <div class="infra-grid reveal d1">
-          <div class="spotlight infra-item"><small>01 Account</small>Owner email &amp; password</div>
-          <div class="spotlight infra-item"><small>02 Venue</small>Mode, GSTIN &amp; UPI ID</div>
-          <div class="spotlight infra-item"><small>03 Stations</small>Tables or rooms generated</div>
-          <div class="spotlight infra-item"><small>04 Launch</small>Starter menu &amp; signed QRs</div>
+          <div class="infra-item"><small>01 Account</small>Owner email &amp; password</div>
+          <div class="infra-item"><small>02 Venue</small>Mode, GSTIN &amp; UPI ID</div>
+          <div class="infra-item"><small>03 Stations</small>Tables or rooms generated</div>
+          <div class="infra-item"><small>04 Launch</small>Starter menu &amp; signed QRs</div>
         </div>
         <div class="reveal d2" style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
-          <a class="btn btn-primary btn-lg specular" href="https://rmm-management-system-rmm-5f0c.vercel.app/onboarding" target="_blank" rel="noopener noreferrer">Start onboarding →</a>
+          <a class="btn btn-primary btn-lg" href="https://rmm-management-system-rmm-5f0c.vercel.app/onboarding" target="_blank" rel="noopener noreferrer">Start onboarding →</a>
           <a class="btn btn-ghost btn-lg" href="#request-demo">Book a guided setup</a>
         </div>
       </section>
     </div>
 
-    <!-- REQUEST A DEMO -->
+    <!-- DEMO -->
     <div class="band">
       <section class="section" id="request-demo">
         <div class="cta-grid reveal">
@@ -1191,7 +333,7 @@
             <p class="lede">Tell us about your café, restaurant, boutique hotel, or houseboat — we’ll set up a walkthrough tailored to your floor.</p>
             <a class="cta-wa-alt" href="https://wa.me/[WHATSAPP_NUMBER]?text=Hi%2C%20I%27d%20like%20a%20demo%20of%20RMM%20Management%20System." target="_blank" rel="noreferrer">Or message us directly on WhatsApp →</a>
           </div>
-          <div class="spotlight form-card reveal d1">
+          <div class="form-card reveal d1">
             <form id="demo-form" novalidate>
               <label for="f-name">Your name</label>
               <input id="f-name" name="name" type="text" maxlength="80" autocomplete="name" required />
@@ -1211,7 +353,7 @@
                 <span>I agree to the <a class="consent-link" href="privacy.html">Privacy Policy</a> and consent to RMM using these details to contact me about a demo.</span>
               </label>
               <p class="form-error" id="form-error" role="alert" hidden></p>
-              <button type="submit" class="btn btn-primary btn-lg btn-full specular">Request a demo</button>
+              <button type="submit" class="btn btn-primary btn-lg btn-full">Request a demo</button>
               <p class="form-hint">We reply within [X hours] · Zero spam, DPDP Act compliant</p>
             </form>
             <div id="form-done" hidden>
@@ -1229,684 +371,8 @@
     </div>
   </main>
 
-  <footer class="footer-wrap">
-    <div class="footer">
-      <div class="footer-brand">
-        <strong>[Legal Business Name]</strong>
-        <span>QR ordering &amp; service operations for cafés, restaurants, boutique hotels, and houseboats.</span>
-        <span>[Full Registered Address], Srinagar, Jammu &amp; Kashmir</span>
-      </div>
-      <div class="footer-col">
-        <h4>Product</h4>
-        <a href="#walkthrough">Walkthrough</a>
-        <a href="#pillars">Features</a>
-        <a href="#simulator">Live Simulator</a>
-        <a href="#built">Platform Stack</a>
-      </div>
-      <div class="footer-col">
-        <h4>Company</h4>
-        <a href="about.html">About</a>
-        <a href="pricing.html">Pricing</a>
-        <a href="contact.html">Contact</a>
-      </div>
-      <div class="footer-col">
-        <h4>Legal</h4>
-        <a href="privacy.html">Privacy Policy</a>
-        <a href="terms.html">Terms &amp; Conditions</a>
-        <a href="refund.html">Refunds &amp; Cancellations</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>RMM Management System · Srinagar, Jammu &amp; Kashmir</span>
-      <span>Grievance Officer: [Grievance Officer Name] · [grievance@yourdomain.com]</span>
-    </div>
-  </footer>
+  <!-- @footer -->
 
-  <script>
-    (() => {
-      "use strict";
-
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const desktopMQ = window.matchMedia("(min-width: 960px)");
-      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-      /* Theme toggle */
-      document.getElementById("theme-toggle").addEventListener("click", () => {
-        const isDark = document.documentElement.classList.toggle("dark");
-        try { localStorage.setItem("rmm-theme", isDark ? "dark" : "light"); } catch {}
-      });
-
-      /* Mobile navigation drawer */
-      const menuBtn = document.getElementById("menu-toggle");
-      const drawer = document.getElementById("mobile-drawer");
-      if (menuBtn && drawer) {
-        const setDrawer = (open) => {
-          drawer.classList.toggle("open", open);
-          drawer.setAttribute("aria-hidden", open ? "false" : "true");
-          menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-          document.body.style.overflow = open ? "hidden" : "";
-        };
-        menuBtn.addEventListener("click", () => setDrawer(!drawer.classList.contains("open")));
-        drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setDrawer(false)));
-        window.addEventListener("keydown", (e) => { if (e.key === "Escape") setDrawer(false); });
-        window.addEventListener("resize", () => { if (window.innerWidth > 820) setDrawer(false); }, { passive: true });
-      }
-
-      /* Specular CTA rim & spotlight cards */
-      document.querySelectorAll(".specular").forEach((btn) => {
-        btn.addEventListener("pointermove", (e) => {
-          const r = btn.getBoundingClientRect();
-          btn.style.setProperty("--sx", `${e.clientX - r.left}px`);
-          btn.style.setProperty("--sy", `${e.clientY - r.top}px`);
-        });
-      });
-      document.querySelectorAll(".spotlight").forEach((card) => {
-        card.addEventListener("pointermove", (e) => {
-          const r = card.getBoundingClientRect();
-          card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-          card.style.setProperty("--my", `${e.clientY - r.top}px`);
-        });
-      });
-
-      /* ===================================================================
-         REACTBITS-STYLE WEBGL BAYER 8×8 DITHERED FBM WAVE SHADER
-         =================================================================== */
-      const dCanvas = document.getElementById("dither-canvas");
-      const pCanvas = document.getElementById("pulse-canvas");
-      const pCtx = pCanvas.getContext("2d");
-
-      let W = 0, H = 0, pageHidden = false, glLost = false, rafId = 0;
-      const resizeAll = () => {
-        W = window.innerWidth; H = window.innerHeight;
-        // Run Bayer dither at 1x CSS resolution (already quantized by pxSize=3.0) to cut GPU work ~2.25x
-        dCanvas.width = Math.max(1, W); dCanvas.height = Math.max(1, H);
-        const pDpr = Math.min(window.devicePixelRatio || 1, 2);
-        pCanvas.width = Math.round(W * pDpr);
-        pCanvas.height = Math.round(H * pDpr);
-        pCtx.setTransform(pDpr, 0, 0, pDpr, 0, 0);
-      };
-      resizeAll();
-      window.addEventListener("resize", resizeAll);
-      dCanvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); glLost = true; });
-      dCanvas.addEventListener("webglcontextrestored", () => { glLost = false; });
-      document.addEventListener("visibilitychange", () => {
-        pageHidden = document.hidden;
-        if (!pageHidden && !reduceMotion) { lastTs = performance.now(); rafId = requestAnimationFrame(tick); }
-      });
-
-      let mouseX = 0.5, mouseY = 0.5, mSmoothX = 0.5, mSmoothY = 0.5;
-      window.addEventListener("pointermove", (e) => {
-        mouseX = e.clientX / Math.max(1, W);
-        mouseY = 1 - e.clientY / Math.max(1, H);
-      }, { passive: true });
-
-      const gl = dCanvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-      let prog = null, uniforms = null;
-
-      if (gl) {
-        const vsSrc = `
-          attribute vec2 a_pos;
-          void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
-        `;
-        const fsSrc = `
-          precision mediump float;
-          uniform vec2 u_res;
-          uniform float u_time;
-          uniform vec2 u_mouse;
-          uniform float u_dark;
-
-          float hash(vec2 p) {
-            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-          }
-
-          float noise(vec2 p) {
-            vec2 i = floor(p);
-            vec2 f = fract(p);
-            f = f * f * (3.0 - 2.0 * f);
-            return mix(
-              mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), f.x),
-              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
-              f.y
-            );
-          }
-
-          float fbm(vec2 p) {
-            float v = 0.0;
-            float a = 0.5;
-            for (int i = 0; i < 4; i++) {
-              v += a * noise(p);
-              p = p * 2.02 + vec2(1.7, 9.2);
-              a *= 0.5;
-            }
-            return v;
-          }
-
-          // Classic 4×4 Bayer ordered dithering threshold (ReactBits style)
-          float bayer4(vec2 p) {
-            vec2 m = mod(floor(p), 4.0);
-            float i = m.y * 4.0 + m.x;
-            float t = 0.0;
-            if (i < 0.5) t = 0.0;
-            else if (i < 1.5) t = 8.0;
-            else if (i < 2.5) t = 2.0;
-            else if (i < 3.5) t = 10.0;
-            else if (i < 4.5) t = 12.0;
-            else if (i < 5.5) t = 4.0;
-            else if (i < 6.5) t = 14.0;
-            else if (i < 7.5) t = 6.0;
-            else if (i < 8.5) t = 3.0;
-            else if (i < 9.5) t = 11.0;
-            else if (i < 10.5) t = 1.0;
-            else if (i < 11.5) t = 9.0;
-            else if (i < 12.5) t = 15.0;
-            else if (i < 13.5) t = 7.0;
-            else if (i < 14.5) t = 13.0;
-            else t = 5.0;
-            return (t + 0.5) / 16.0;
-          }
-
-          void main() {
-            float pxSize = 3.0;
-            vec2 pixCoord = floor(gl_FragCoord.xy / pxSize);
-            vec2 uv = (pixCoord * pxSize) / u_res;
-            float aspect = u_res.x / max(u_res.y, 1.0);
-            vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
-
-            // Animated flowing FBM wave field
-            float t = u_time * 0.22;
-            vec2 q = vec2(fbm(p * 1.9 + vec2(t, 0.0)), fbm(p * 1.9 + vec2(0.0, t * 0.85)));
-            float wave = fbm(p * 2.1 + q * 1.6 - vec2(0.0, t * 0.5));
-
-            // Interactive mouse radius ripple (ReactBits mouseRadius)
-            vec2 mp = vec2((u_mouse.x - 0.5) * aspect, u_mouse.y - 0.5);
-            float dist = length(p - mp);
-            float radius = 0.34;
-            float effect = 1.0 - smoothstep(0.0, radius, dist);
-            wave -= effect * 0.26 * (0.65 + 0.35 * sin(dist * 28.0 - u_time * 3.0));
-
-            // Ordered Bayer quantization (colorNum = 4 levels)
-            float levels = 4.0;
-            float threshold = bayer4(pixCoord) - 0.5;
-            float d = clamp(wave + threshold * 0.28, 0.0, 1.0);
-            float qVal = floor(d * levels + 0.5) / levels;
-
-            vec3 darkBg = vec3(0.059, 0.059, 0.055);
-            vec3 darkWave = vec3(0.62, 0.44, 0.14);
-            vec3 lightBg = vec3(0.969, 0.965, 0.949);
-            vec3 lightWave = vec3(0.76, 0.62, 0.34);
-
-            vec3 colDark = mix(darkBg, darkWave, qVal * 0.46);
-            vec3 colLight = mix(lightBg, lightWave, qVal * 0.34);
-            vec3 col = mix(colLight, colDark, u_dark);
-
-            gl_FragColor = vec4(col, 1.0);
-          }
-        `;
-
-        const compile = (type, src) => {
-          const sh = gl.createShader(type);
-          gl.shaderSource(sh, src);
-          gl.compileShader(sh);
-          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
-          return sh;
-        };
-        const vs = compile(gl.VERTEX_SHADER, vsSrc);
-        const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
-        if (vs && fs) {
-          prog = gl.createProgram();
-          gl.attachShader(prog, vs);
-          gl.attachShader(prog, fs);
-          gl.linkProgram(prog);
-          if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-            gl.useProgram(prog);
-            const buf = gl.createBuffer();
-            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
-            const loc = gl.getAttribLocation(prog, "a_pos");
-            gl.enableVertexAttribArray(loc);
-            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-            uniforms = {
-              res: gl.getUniformLocation(prog, "u_res"),
-              time: gl.getUniformLocation(prog, "u_time"),
-              mouse: gl.getUniformLocation(prog, "u_mouse"),
-              dark: gl.getUniformLocation(prog, "u_dark"),
-            };
-          } else {
-            prog = null;
-          }
-        }
-      }
-
-      /* Flying pulse effect for Simulator (strictly bounded against rapid-click DoS) */
-      const MAX_PULSES = 30;
-      const pulses = [];
-      function firePulse(fromEl, toEl) {
-        if (reduceMotion || !fromEl || !toEl) return;
-        const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
-        for (let k = 0; k < 5; k++) {
-          if (pulses.length >= MAX_PULSES) pulses.shift();
-          pulses.push({ x0: a.left + a.width * 0.5, y0: a.top + a.height * 0.5, x1: b.left + Math.min(b.width * 0.35, 160), y1: b.top + 60 + k * 8, cx: (a.left + b.left) * 0.5, cy: Math.min(a.top, b.top) - 90 - k * 20, t: -k * 0.07, speed: 1.55 + k * 0.08 });
-        }
-      }
-
-      const progressEl = document.getElementById("scroll-progress");
-      const headerEl = document.getElementById("site-header");
-      const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
-      const lerp = (a, b, t) => a + (b - a) * t;
-      const onScroll = () => {
-        const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        progressEl.style.width = `${clamp(window.scrollY / maxS) * 100}%`;
-        headerEl.classList.toggle("scrolled", window.scrollY > 28);
-      };
-      window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-      let lastTs = performance.now();
-      function tick(now) {
-        if (pageHidden) return;
-        const dt = Math.min(0.05, (now - lastTs) / 1000); lastTs = now;
-        mSmoothX = lerp(mSmoothX, mouseX, 1 - Math.exp(-dt / 0.14));
-        mSmoothY = lerp(mSmoothY, mouseY, 1 - Math.exp(-dt / 0.14));
-        const isDark = document.documentElement.classList.contains("dark");
-
-        if (gl && prog && uniforms && !glLost) {
-          gl.viewport(0, 0, dCanvas.width, dCanvas.height);
-          gl.uniform2f(uniforms.res, dCanvas.width, dCanvas.height);
-          gl.uniform1f(uniforms.time, reduceMotion ? 0 : now * 0.001);
-          gl.uniform2f(uniforms.mouse, mSmoothX, mSmoothY);
-          gl.uniform1f(uniforms.dark, isDark ? 1.0 : 0.0);
-          gl.drawArrays(gl.TRIANGLES, 0, 6);
-        }
-
-        pCtx.clearRect(0, 0, W, H);
-        if (pulses.length) {
-          pCtx.globalCompositeOperation = isDark ? "lighter" : "source-over";
-          for (let i = pulses.length - 1; i >= 0; i--) {
-            const p = pulses[i]; p.t += dt * p.speed;
-            if (p.t > 1) { pulses.splice(i, 1); continue; }
-            if (p.t < 0) continue;
-            const inv = 1 - p.t;
-            const x = inv*inv*p.x0 + 2*inv*p.t*p.cx + p.t*p.t*p.x1;
-            const y = inv*inv*p.y0 + 2*inv*p.t*p.cy + p.t*p.t*p.y1;
-            const g = pCtx.createRadialGradient(x, y, 0, x, y, 22);
-            g.addColorStop(0, isDark ? "rgba(247,230,196,0.95)" : "rgba(234,179,8,0.95)");
-            g.addColorStop(1, "rgba(234,179,8,0)");
-            pCtx.fillStyle = g; pCtx.beginPath(); pCtx.arc(x, y, 22, 0, Math.PI * 2); pCtx.fill();
-          }
-          pCtx.globalCompositeOperation = "source-over";
-        }
-
-        if (!reduceMotion) rafId = requestAnimationFrame(tick);
-      }
-      rafId = requestAnimationFrame(tick);
-
-      /* Calm staggered reveals */
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in-view"); io.unobserve(e.target); } });
-      }, { threshold: 0.12 });
-      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
-      /* 13-Chapter Pinned 3D Walkthrough (balanced step height!) */
-      const walkthrough = document.getElementById("walkthrough");
-      const pin = document.getElementById("walkthrough-pin");
-      const stage = document.getElementById("stage-3d");
-      const counterEl = document.getElementById("stage-counter");
-      const labelEl = document.getElementById("stage-label");
-      const wtFill = document.getElementById("wt-progress-fill");
-      const dotsWrap = document.getElementById("stage-dots");
-      const chapters = [...document.querySelectorAll(".chapter")];
-      const anchors = [...document.querySelectorAll("[data-anchor-index]")];
-      const phoneMedia = [...document.querySelectorAll("[data-phone]")];
-      const tabletMedia = [...document.querySelectorAll("[data-tablet]")];
-      const total = chapters.length;
-      let activeIdx = -1, wtTicking = false;
-
-      const dots = chapters.map((ch, idx) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "wt-dot"; b.setAttribute("role", "tab");
-        b.setAttribute("aria-label", `${String(idx + 1).padStart(2, "0")} ${ch.dataset.label || ""}`);
-        b.addEventListener("click", () => scrollToChapter(idx));
-        dotsWrap.appendChild(b); return b;
-      });
-      function scrollToChapter(idx) {
-        const rect = walkthrough.getBoundingClientRect();
-        const startY = window.scrollY + rect.top - 68;
-        const scrollable = Math.max(1, walkthrough.offsetHeight - pin.offsetHeight);
-        window.scrollTo({ top: startY + (idx / (total - 1)) * scrollable, behavior: reduceMotion ? "auto" : "smooth" });
-      }
-      function syncWt() {
-        const stepPx = desktopMQ.matches ? Math.max(360, Math.round(window.innerHeight * 0.48)) : Math.max(280, Math.round(window.innerHeight * 0.4));
-        const h = pin.offsetHeight + stepPx * (total - 1);
-        walkthrough.style.height = `${h}px`;
-        const scrollable = Math.max(1, h - pin.offsetHeight);
-        anchors.forEach((a) => { a.style.top = `${Math.round((Number(a.dataset.anchorIndex) / (total - 1)) * scrollable)}px`; });
-      }
-      function preloadAround(idx) {
-        for (let k = 1; k <= 2; k++) {
-          const ch = chapters[idx + k];
-          if (!ch) continue;
-          const pImg = phoneMedia.find((el) => el.dataset.phone === ch.dataset.phone && el.tagName === "IMG");
-          const tImg = tabletMedia.find((el) => el.dataset.tablet === ch.dataset.tablet && el.tagName === "IMG");
-          if (pImg) pImg.loading = "eager";
-          if (tImg) tImg.loading = "eager";
-        }
-      }
-      function activate(idx) {
-        if (idx === activeIdx || idx < 0 || idx >= total) return;
-        activeIdx = idx; const ch = chapters[idx];
-        const layout = ch.dataset.layout || "stage-right";
-        pin.dataset.layout = layout;
-        stage.dataset.layout = layout;
-        phoneMedia.forEach((el) => el.classList.toggle("is-active", el.dataset.phone === ch.dataset.phone));
-        tabletMedia.forEach((el) => el.classList.toggle("is-active", el.dataset.tablet === ch.dataset.tablet));
-        chapters.forEach((c, i) => {
-          c.classList.toggle("is-active", i === idx);
-          c.classList.toggle("is-before", i < idx);
-        });
-        dots.forEach((d, i) => { d.classList.toggle("is-active", i === idx); d.setAttribute("aria-selected", i === idx ? "true" : "false"); });
-        counterEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
-        labelEl.textContent = ch.dataset.label || "";
-        preloadAround(idx);
-      }
-      function updateWt() {
-        wtTicking = false;
-        const rect = walkthrough.getBoundingClientRect();
-        const scrollable = Math.max(1, walkthrough.offsetHeight - pin.offsetHeight);
-        const raw = clamp((68 - rect.top) / scrollable);
-        const f = raw * (total - 1), n = Math.round(f);
-        activate(n);
-        wtFill.style.transform = `scaleX(${((1 / total) + raw * (1 - 1 / total)).toFixed(4)})`;
-        if (!reduceMotion) {
-          stage.style.setProperty("--drift-y", `${(-(f - n) * 14).toFixed(2)}px`);
-          stage.style.setProperty("--sheen-x", `${(Math.sin(f * Math.PI * 0.5) * 26).toFixed(2)}%`);
-        }
-      }
-      document.querySelectorAll("[data-jump-chapter]").forEach((btn) => {
-        btn.addEventListener("click", () => scrollToChapter(Number(btn.dataset.jumpChapter)));
-      });
-      window.addEventListener("keydown", (e) => {
-        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
-        const rect = walkthrough.getBoundingClientRect();
-        if (rect.top > 120 || rect.bottom < window.innerHeight * 0.4) return;
-        if (e.key === "ArrowRight") scrollToChapter(Math.min(total - 1, activeIdx + 1));
-        if (e.key === "ArrowLeft") scrollToChapter(Math.max(0, activeIdx - 1));
-      });
-      window.addEventListener("scroll", () => { if (!wtTicking) { wtTicking = true; requestAnimationFrame(updateWt); } }, { passive: true });
-      window.addEventListener("resize", () => { syncWt(); updateWt(); }, { passive: true });
-      desktopMQ.addEventListener("change", () => { syncWt(); updateWt(); });
-      if (!reduceMotion && finePointer) {
-        pin.addEventListener("pointermove", (e) => {
-          if (!desktopMQ.matches) return;
-          const r = pin.getBoundingClientRect();
-          stage.style.setProperty("--tilt-y", `${(((e.clientX - r.left)/r.width - 0.5) * 7).toFixed(2)}deg`);
-          stage.style.setProperty("--tilt-x", `${((0.5 - (e.clientY - r.top)/r.height) * 5).toFixed(2)}deg`);
-        });
-        pin.addEventListener("pointerleave", () => { stage.style.setProperty("--tilt-y", "0deg"); stage.style.setProperty("--tilt-x", "0deg"); });
-      }
-      syncWt(); activate(0); updateWt();
-
-      /* Live QR-to-Kitchen Simulator (hardened: allowlists, caps, cooldowns, XSS-escaped rendering) */
-      const STAGES = ["received", "preparing", "ready", "served"];
-      const LABELS = { received: "Received", preparing: "Preparing", ready: "Ready", served: "Served" };
-      const ALLOWED_TABLES = new Set(["T-04", "T-08", "R-102", "HB-02"]);
-      const ALLOWED_MENU = new Map([
-        ["Kashmiri Kahwa", 240],
-        ["Rogan Josh Bowl", 580],
-        ["Truffle Garlic Naan", 220],
-        ["Saffron Phirni", 290],
-        ["Yakhni Pulao", 460],
-        ["Wazwan Tasting Tray", 1250],
-      ]);
-      const MAX_ACTIVE_ORDERS = 8;
-      const MAX_TOTAL_ORDERS = 20;
-      const MAX_CART_QTY = 30;
-      const SAMPLE_COOLDOWN_MS = 1200;
-      const SEND_COOLDOWN_MS = 800;
-      const STAFF_COOLDOWN_MS = 3000;
-
-      const escapeHtml = (val) => String(val).replace(/[&<>"']/g, (ch) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;",
-      }[ch]));
-      const fmt = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
-      const seedOrders = () => ([
-        { num: 1026, table: "T-04", items: [{ name: "Kashmiri Kahwa", price: 240, qty: 1 }, { name: "Truffle Garlic Naan", price: 220, qty: 1 }], total: 460, status: "preparing", time: "Live" },
-      ]);
-      let table = "T-04", cart = [], orders = seedOrders(), nextNum = 1027, sales = 460, lastNewNum = null, soundOn = false, audioCtx = null;
-      let lastSampleAt = 0, lastSendAt = 0, lastStaffAt = 0, lastChimeAt = 0;
-
-      const playChime = (freq = 660) => {
-        if (!soundOn) return;
-        const nowMs = Date.now();
-        if (nowMs - lastChimeAt < 180) return;
-        lastChimeAt = nowMs;
-        try {
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = "sine"; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          o.frequency.exponentialRampToValueAtTime(freq * 1.25, audioCtx.currentTime + 0.09);
-          g.gain.setValueAtTime(0.06, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
-          o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.3);
-        } catch {}
-      };
-
-      const cartEl = document.getElementById("cart-items"), totalEl = document.getElementById("cart-total");
-      const sendBtn = document.getElementById("send-order"), kdsEl = document.getElementById("kds-board");
-      const sampleBtn = document.getElementById("fire-sample"), callStaffBtn = document.getElementById("call-staff-btn");
-      const toastEl = document.getElementById("staff-toast"), soundBtn = document.getElementById("sound-toggle");
-
-      let toastTimer;
-      function showFeedNotice(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
-      }
-
-      function addOrder(orderTable, items, pulseOrigin) {
-        const safeTable = ALLOWED_TABLES.has(orderTable) ? orderTable : "T-04";
-        const activeCount = orders.filter((o) => o.status !== "served").length;
-        if (activeCount >= MAX_ACTIVE_ORDERS) {
-          showFeedNotice(`Demo queue full (${MAX_ACTIVE_ORDERS} active max) — advance or reset tickets.`);
-          return false;
-        }
-        const safeItems = items.filter((x) => ALLOWED_MENU.has(x.name) && Number.isInteger(x.qty) && x.qty >= 1 && x.qty <= 20)
-          .map((x) => ({ name: x.name, price: ALLOWED_MENU.get(x.name), qty: x.qty }));
-        if (!safeItems.length) return false;
-        const total = safeItems.reduce((a, b) => a + b.price * b.qty, 0);
-        lastNewNum = nextNum;
-        orders.unshift({ num: nextNum++, table: safeTable, items: safeItems, total, status: "received", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-        if (orders.length > MAX_TOTAL_ORDERS) orders.length = MAX_TOTAL_ORDERS;
-        sales += total;
-        renderKds();
-        firePulse(pulseOrigin, kdsEl);
-        playChime(720);
-        return true;
-      }
-
-      soundBtn.addEventListener("click", () => { soundOn = !soundOn; soundBtn.textContent = soundOn ? "Chime: On" : "Chime: Off"; if (soundOn) playChime(587); });
-      document.querySelectorAll("#table-row .chip").forEach((c) => c.addEventListener("click", () => {
-        const nextTable = c.dataset.table;
-        if (!ALLOWED_TABLES.has(nextTable)) return;
-        document.querySelectorAll("#table-row .chip").forEach((x) => x.classList.remove("active"));
-        c.classList.add("active"); table = nextTable;
-      }));
-
-      function renderCart() {
-        if (!cart.length) { cartEl.textContent = "Empty cart — tap any dish above."; totalEl.textContent = "₹0"; sendBtn.disabled = true; return; }
-        const sum = cart.reduce((a, b) => a + b.price * b.qty, 0);
-        cartEl.innerHTML = cart.map((it, i) => `<div class="cart-row"><span>${escapeHtml(it.name)} <em style="color:var(--gold);font-style:normal;">×${Number(it.qty)}</em></span><span style="display:inline-flex;align-items:center;gap:8px;"><span style="font-family:var(--mono);font-size:0.82rem;color:var(--muted);">${escapeHtml(fmt(it.price * it.qty))}</span><button data-dec="${i}" type="button" aria-label="Remove one">−</button></span></div>`).join("");
-        totalEl.textContent = fmt(sum); sendBtn.disabled = false;
-        cartEl.querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => {
-          const i = Number(b.dataset.dec);
-          if (!Number.isInteger(i) || i < 0 || i >= cart.length) return;
-          if (cart[i].qty > 1) cart[i].qty--; else cart.splice(i, 1);
-          renderCart();
-        }));
-      }
-
-      document.querySelectorAll("#menu-grid .dish-btn").forEach((b) => b.addEventListener("click", () => {
-        const name = b.dataset.name;
-        if (!ALLOWED_MENU.has(name)) return;
-        const totalQty = cart.reduce((sum, x) => sum + x.qty, 0);
-        if (totalQty >= MAX_CART_QTY) {
-          showFeedNotice(`Cart limit reached (${MAX_CART_QTY} items max in demo).`);
-          return;
-        }
-        const price = ALLOWED_MENU.get(name);
-        const found = cart.find((x) => x.name === name);
-        if (found) { if (found.qty < 20) found.qty++; } else cart.push({ name, price, qty: 1 });
-        renderCart();
-      }));
-
-      document.getElementById("clear-cart").addEventListener("click", () => { cart = []; renderCart(); });
-      document.getElementById("reset-sim")?.addEventListener("click", () => {
-        cart = []; orders = seedOrders(); nextNum = 1027; sales = 460; lastNewNum = null;
-        lastSampleAt = 0; lastSendAt = 0; lastStaffAt = 0;
-        if (sampleBtn) sampleBtn.disabled = false;
-        if (callStaffBtn) callStaffBtn.disabled = false;
-        toastEl.classList.remove("show");
-        renderCart(); renderKds();
-      });
-
-      sampleBtn?.addEventListener("click", () => {
-        const nowMs = Date.now();
-        if (nowMs - lastSampleAt < SAMPLE_COOLDOWN_MS) return;
-        const samples = [
-          { table: "R-102", items: [{ name: "Yakhni Pulao", qty: 1 }, { name: "Saffron Phirni", qty: 1 }] },
-          { table: "HB-02", items: [{ name: "Wazwan Tasting Tray", qty: 1 }] },
-          { table: "T-08", items: [{ name: "Rogan Josh Bowl", qty: 1 }, { name: "Kashmiri Kahwa", qty: 2 }] },
-        ];
-        const pick = samples[nextNum % samples.length];
-        if (!addOrder(pick.table, pick.items, sampleBtn)) return;
-        lastSampleAt = nowMs;
-        sampleBtn.disabled = true;
-        sampleBtn.textContent = "Dispatched ✓";
-        setTimeout(() => {
-          sampleBtn.disabled = false;
-          sampleBtn.textContent = "Fire sample order";
-        }, SAMPLE_COOLDOWN_MS);
-      });
-
-      callStaffBtn?.addEventListener("click", () => {
-        const nowMs = Date.now();
-        if (nowMs - lastStaffAt < STAFF_COOLDOWN_MS) return;
-        lastStaffAt = nowMs;
-        showFeedNotice(`Floor feed alert sent for ${table} · waiter notified`);
-        playChime(523);
-        callStaffBtn.disabled = true;
-        setTimeout(() => { callStaffBtn.disabled = false; }, STAFF_COOLDOWN_MS);
-      });
-
-      function renderKds() {
-        const act = orders.filter((o) => o.status !== "served").length;
-        const srv = orders.filter((o) => o.status === "served").length;
-        document.getElementById("kds-count").textContent = `${act} active`;
-        document.getElementById("kpi-active").textContent = String(act);
-        document.getElementById("kpi-served").textContent = String(srv);
-        document.getElementById("kpi-sales").textContent = fmt(sales);
-        document.getElementById("hero-queue-count").textContent = String(Math.max(3, act));
-        if (!orders.length) { kdsEl.innerHTML = `<div class="kds-empty">No tickets yet. Build an order on the left and press <strong>Send to Kitchen →</strong>.</div>`; return; }
-        kdsEl.innerHTML = orders.map((o) => {
-          const next = STAGES[STAGES.indexOf(o.status) + 1];
-          const cls = o.status === "ready" ? "tag-gold" : o.status === "preparing" ? "tag-warn" : o.status === "served" ? "tag-ok" : "";
-          const fresh = o.num === lastNewNum ? " is-new" : "";
-          const itemsStr = o.items.map((x) => `${Number(x.qty)}× ${escapeHtml(x.name)}`).join(" · ");
-          return `<div class="ticket status-${escapeHtml(o.status)}${fresh}"><div class="ticket-top"><div class="ticket-meta"><strong style="font-weight:600;">#${Number(o.num)}</strong><span class="ticket-table">${escapeHtml(o.table)}</span><span style="color:var(--faint);">${escapeHtml(o.time)}</span></div><span class="status-tag ${cls}">${escapeHtml(LABELS[o.status])}</span></div><div class="ticket-items">${itemsStr}</div><div class="ticket-foot"><span class="ticket-price">${escapeHtml(fmt(o.total))}</span>${next ? `<button class="ghost-sm" data-adv="${Number(o.num)}" type="button">Mark ${escapeHtml(LABELS[next])} →</button>` : `<span style="font-family:var(--mono);font-size:11px;color:var(--faint);">Completed</span>`}</div></div>`;
-        }).join("");
-        lastNewNum = null;
-        kdsEl.querySelectorAll("[data-adv]").forEach((b) => b.addEventListener("click", () => {
-          const o = orders.find((x) => x.num === Number(b.dataset.adv));
-          if (!o) return;
-          const n = STAGES[STAGES.indexOf(o.status) + 1];
-          if (n) { o.status = n; playChime(n === "ready" ? 784 : 620); renderKds(); }
-        }));
-      }
-
-      sendBtn.addEventListener("click", () => {
-        const nowMs = Date.now();
-        if (!cart.length || nowMs - lastSendAt < SEND_COOLDOWN_MS) return;
-        if (!addOrder(table, cart, sendBtn)) return;
-        lastSendAt = nowMs;
-        cart = [];
-        renderCart();
-      });
-      renderKds();
-
-      /* Request-a-Demo Form (bounded lengths, strict allowlist, E.164 phone range, draft persistence) */
-      const form = document.getElementById("demo-form"), doneBox = document.getElementById("form-done");
-      const doneSummary = document.getElementById("done-summary"), errEl = document.getElementById("form-error");
-      const copyBtn = document.getElementById("copy-request"), resetBtn = document.getElementById("reset-form");
-      const ALLOWED_TYPES = new Set(["Café", "Restaurant", "Boutique Hotel", "Houseboat"]);
-      let lastSummary = "", lastSubmitAt = 0;
-      const DRAFT_KEY = "rmm-demo-draft";
-      try {
-        const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
-        if (saved && form) {
-          ["name", "business", "type", "phone"].forEach((k) => { if (typeof saved[k] === "string" && form.elements[k]) form.elements[k].value = saved[k].slice(0, 100); });
-        }
-      } catch {}
-      form?.addEventListener("input", () => {
-        try {
-          const d = new FormData(form);
-          sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
-            name: String(d.get("name") || "").slice(0, 80),
-            business: String(d.get("business") || "").slice(0, 100),
-            type: ALLOWED_TYPES.has(String(d.get("type"))) ? String(d.get("type")) : "Café",
-            phone: String(d.get("phone") || "").slice(0, 20),
-          }));
-        } catch {}
-      });
-      form?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nowMs = Date.now();
-        if (nowMs - lastSubmitAt < 1500) return;
-        const d = new FormData(form);
-        const name = String(d.get("name") || "").trim().slice(0, 80);
-        const business = String(d.get("business") || "").trim().slice(0, 100);
-        const rawType = String(d.get("type") || "Café");
-        const type = ALLOWED_TYPES.has(rawType) ? rawType : "Café";
-        const phone = String(d.get("phone") || "").trim().slice(0, 20);
-        const digits = phone.replace(/\D/g, "");
-        if (!name || !business || !phone) { errEl.textContent = "Please enter your name, business name, and phone or WhatsApp number."; errEl.hidden = false; return; }
-        if (digits.length < 10 || digits.length > 15) { errEl.textContent = "Please enter a valid phone or WhatsApp number (10–15 digits)."; errEl.hidden = false; return; }
-        if (d.get("consent") !== "on") { errEl.textContent = "Please tick the consent box to submit your demo request."; errEl.hidden = false; return; }
-        errEl.hidden = true;
-        lastSubmitAt = nowMs;
-        try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
-        lastSummary = `Name: ${name}\nBusiness: ${business}\nType: ${type}\nPhone/WhatsApp: ${phone}`;
-        doneSummary.textContent = lastSummary;
-        const waLink = document.getElementById("wa-send");
-        if (waLink) waLink.href = `https://wa.me/[WHATSAPP_NUMBER]?text=${encodeURIComponent("RMM Demo Request:\n" + lastSummary)}`;
-        form.hidden = true; doneBox.hidden = false;
-      });
-      copyBtn?.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(lastSummary); copyBtn.textContent = "Copied"; setTimeout(() => { copyBtn.textContent = "Copy details"; }, 1800); } catch { copyBtn.textContent = "Copy failed"; }
-      });
-      resetBtn?.addEventListener("click", () => {
-        try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
-        form?.reset(); doneBox.hidden = true; form.hidden = false;
-      });
-    })();
-
-    // Scroll-linked MacBook un-tilt (Invoicemon-style reveal)
-    (() => {
-      const wrap = document.getElementById("macbook-wrap");
-      if (!wrap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      let tick = false;
-      const update = () => {
-        tick = false;
-        const rect = wrap.getBoundingClientRect();
-        const vh = window.innerHeight || 800;
-        const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh * 0.68)));
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const tilt = ((1 - eased) * 13).toFixed(2);
-        const scale = (0.94 + eased * 0.06).toFixed(3);
-        wrap.style.transform = `perspective(1700px) rotateX(${tilt}deg) scale(${scale})`;
-      };
-      window.addEventListener("scroll", () => {
-        if (!tick) { tick = true; requestAnimationFrame(update); }
-      }, { passive: true });
-      update();
-    })();
-  </script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
