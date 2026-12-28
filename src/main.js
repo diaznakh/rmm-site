@@ -1,5 +1,6 @@
 import "./styles/main.css";
-import { CHAPTERS } from "./three/chapters.js";
+import { CHAPTERS, chapterForFrame, HERO_FRAME_END, FRAME_COUNT } from "./cinema/chapters.js";
+import { createScrubber } from "./cinema/scrubber.js";
 import { initSimulator } from "./ui/simulator.js";
 import { initNav, initDemoForm, initReveals } from "./ui/nav.js";
 
@@ -11,30 +12,26 @@ initNav();
 initDemoForm();
 initReveals();
 
-/* Smooth scroll (Lenis) — skip on reduced motion / coarse mobile */
 let lenis = null;
 async function initLenis() {
   if (reduceMotion || isMobile) return;
   const { default: Lenis } = await import("lenis");
   lenis = new Lenis({
-    duration: 1.1,
+    duration: 1.05,
     smoothWheel: true,
-    touchMultiplier: 1.4,
+    touchMultiplier: 1.35,
   });
   function raf(time) {
     lenis.raf(time);
     requestAnimationFrame(raf);
   }
   requestAnimationFrame(raf);
+  window.__rmmLenis = lenis;
 }
-void initLenis()
-  .then(() => {
-    // Expose for QA / programmatic chapter jumps without fighting Lenis
-    if (lenis) window.__rmmLenis = lenis;
-  })
-  .catch(() => {});
+void initLenis().catch(() => {});
 
-const canvas = document.getElementById("webgl-stage");
+const canvas = document.getElementById("cinema-stage");
+const canvasWrap = document.getElementById("cinema-wrap");
 const experience = document.getElementById("experience");
 const walkthrough = document.getElementById("walkthrough");
 const chapterCopy = document.getElementById("chapter-copy");
@@ -45,34 +42,21 @@ const stageCounter = document.getElementById("stage-counter");
 const stageLabel = document.getElementById("stage-label");
 const phaseBadge = document.getElementById("phase-badge");
 const dotsWrap = document.getElementById("chapter-dots");
-const fallback = document.getElementById("device-fallback");
 const heroHud = document.getElementById("hero-hud");
+const deviceFrame = document.getElementById("device-frame");
+const deviceScreen = document.getElementById("device-screen");
 
-const useWebGL =
-  canvas &&
-  !reduceMotion &&
-  (() => {
-    try {
-      const c = document.createElement("canvas");
-      return !!(c.getContext("webgl") || c.getContext("experimental-webgl"));
-    } catch {
-      return false;
-    }
-  })();
-
-document.documentElement.classList.toggle("has-webgl", useWebGL);
-document.documentElement.classList.toggle("no-webgl", !useWebGL);
-
-let stage = null;
+let scrubber = null;
 let activeIdx = -2;
 
 function setChapterUI(idx, ch) {
-  if (idx < 0) {
+  if (idx < 0 || !ch) {
     experience?.setAttribute("data-mode", "hero");
     chapterCopy?.classList.remove("is-active");
     heroHud?.classList.add("is-active");
+    deviceFrame?.classList.remove("is-active");
     if (phaseBadge) phaseBadge.textContent = "PHASE 00";
-    if (stageCounter) stageCounter.textContent = "00 / 13";
+    if (stageCounter) stageCounter.textContent = "00 / 08";
     if (stageLabel) stageLabel.textContent = "Hero";
     dotsWrap?.querySelectorAll(".chapter-dot").forEach((d) => {
       d.classList.remove("is-active");
@@ -80,6 +64,7 @@ function setChapterUI(idx, ch) {
     });
     return;
   }
+
   experience?.setAttribute("data-mode", "walkthrough");
   heroHud?.classList.remove("is-active");
   chapterCopy?.classList.add("is-active");
@@ -91,21 +76,25 @@ function setChapterUI(idx, ch) {
   }
   if (stageLabel) stageLabel.textContent = ch.label;
   if (phaseBadge) phaseBadge.textContent = `PHASE ${ch.num}`;
+
   dotsWrap?.querySelectorAll(".chapter-dot").forEach((d, i) => {
     d.classList.toggle("is-active", i === idx);
     d.setAttribute("aria-selected", i === idx ? "true" : "false");
   });
-  if (fallback) {
-    fallback.querySelectorAll("[data-phone]").forEach((el) => {
-      el.classList.toggle("is-active", el.dataset.phone === ch.phone);
-    });
-    fallback.querySelectorAll("[data-tablet]").forEach((el) => {
-      el.classList.toggle(
-        "is-active",
-        ch.tablet ? el.dataset.tablet === ch.tablet : el.dataset.tablet === "idle"
-      );
-    });
-    fallback.dataset.layout = ch.layout;
+
+  if (deviceFrame && deviceScreen) {
+    const nextSrc = `/assets/screens/${ch.screen}`;
+    const changed = deviceScreen.getAttribute("src") !== nextSrc;
+    deviceFrame.dataset.device = ch.device;
+    deviceFrame.classList.add("is-active");
+    if (changed) {
+      deviceFrame.classList.remove("is-enter");
+      // retrigger entrance
+      void deviceFrame.offsetWidth;
+      deviceScreen.src = nextSrc;
+      deviceScreen.alt = ch.label;
+      deviceFrame.classList.add("is-enter");
+    }
   }
 }
 
@@ -126,8 +115,8 @@ function scrollToChapter(idx) {
   const rect = walkthrough.getBoundingClientRect();
   const startY = window.scrollY + rect.top - 72;
   const scrollable = Math.max(1, walkthrough.offsetHeight - window.innerHeight);
-  const top = startY + (idx / (CHAPTERS.length - 1)) * scrollable;
-  if (lenis) lenis.scrollTo(top, { duration: reduceMotion ? 0 : 1.1 });
+  const top = startY + (idx / Math.max(1, CHAPTERS.length - 1)) * scrollable;
+  if (lenis) lenis.scrollTo(top, { duration: reduceMotion ? 0 : 1.0 });
   else window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
 }
 
@@ -140,8 +129,8 @@ document.querySelectorAll("[data-jump-chapter]").forEach((btn) => {
 function syncWalkthroughHeight() {
   if (!walkthrough) return;
   const step = Math.max(
-    isMobile ? 320 : 420,
-    Math.round(window.innerHeight * (isMobile ? 0.55 : 0.7))
+    isMobile ? 380 : 480,
+    Math.round(window.innerHeight * (isMobile ? 0.65 : 0.85))
   );
   walkthrough.style.height = `${window.innerHeight + step * (CHAPTERS.length - 1)}px`;
 }
@@ -151,70 +140,74 @@ function updateScrollDriver() {
   const wtRect = walkthrough.getBoundingClientRect();
   const vh = window.innerHeight;
   const expBottom = experience.getBoundingClientRect().bottom;
-  // Pause as soon as the sticky experience leaves the viewport
-  const pastWalkthrough = expBottom < vh * 0.55;
+  const past = expBottom < vh * 0.55;
 
-  // Hard-stop WebGL once past walkthrough (native scroll FPS for the rest of the page)
-  stage?.setIdle(pastWalkthrough || document.hidden || reduceMotion);
-  experience?.classList.toggle("webgl-paused", pastWalkthrough);
+  scrubber?.setIdle(past || document.hidden);
+  experience?.classList.toggle("cinema-paused", past);
 
-  let t = -0.2;
+  /*
+   * Progress 0 → 1 across hero hold + walkthrough scrub.
+   * Before walkthrough pins: ease through hero frames (0..HERO_FRAME_END).
+   * Once walkthrough is sticky-pinned: map remaining frames across chapters.
+   */
+  let t = 0;
   if (wtRect.top <= 72) {
     const scrollable = Math.max(1, walkthrough.offsetHeight - vh);
-    t = Math.min(1, Math.max(0, (72 - wtRect.top) / scrollable));
+    const wtT = Math.min(1, Math.max(0, (72 - wtRect.top) / scrollable));
+    // Walkthrough owns frames after hero end
+    const heroShare = (HERO_FRAME_END + 1) / FRAME_COUNT;
+    t = heroShare + wtT * (1 - heroShare);
   } else {
-    const heroBlend = Math.min(
+    // Approaching walkthrough — blend hero frames
+    const approach = Math.min(
       1,
-      Math.max(0, (vh * 0.45 - (wtRect.top - vh * 0.55)) / (vh * 0.45))
+      Math.max(0, (vh * 0.65 - (wtRect.top - vh * 0.35)) / (vh * 0.65))
     );
-    t = -0.2 + heroBlend * 0.2;
+    t = approach * ((HERO_FRAME_END + 1) / FRAME_COUNT);
   }
 
-  if (pastWalkthrough) t = 1;
+  if (past) t = 1;
+  scrubber?.setProgress(t);
 
-  stage?.setScrollProgress(t);
-
-  const idx =
-    t < 0
-      ? -1
-      : Math.round(Math.min(1, Math.max(0, t)) * (CHAPTERS.length - 1));
+  // Drive HUD from target frame estimate
+  const approxFrame = Math.round(t * (FRAME_COUNT - 1));
+  const ch = chapterForFrame(approxFrame);
+  const idx = ch ? ch.index : -1;
   if (idx !== activeIdx) {
     activeIdx = idx;
-    setChapterUI(idx, idx >= 0 ? CHAPTERS[idx] : null);
+    setChapterUI(idx, ch);
   }
 }
 
-if (useWebGL) {
-  void import("./three/stage.js")
-    .then(({ createStage }) => {
-      stage = createStage(canvas, {
-        reduceMotion,
-        isMobile,
-        onChapter() {
-          /* HUD is scroll-driven in updateScrollDriver */
-        },
-      });
-      if (finePointer) {
-        window.addEventListener(
-          "pointermove",
-          (e) => {
-            const nx = (e.clientX / window.innerWidth) * 2 - 1;
-            const ny = -((e.clientY / window.innerHeight) * 2 - 1);
-            stage?.setMouse(nx, ny);
-          },
-          { passive: true }
-        );
+if (canvas) {
+  scrubber = createScrubber(canvas, {
+    reduceMotion,
+    wrapper: canvasWrap,
+    onFrame(frameIndex) {
+      const ch = chapterForFrame(frameIndex);
+      const idx = ch ? ch.index : -1;
+      if (idx !== activeIdx) {
+        activeIdx = idx;
+        setChapterUI(idx, ch);
       }
-      updateScrollDriver();
-    })
-    .catch(() => {
-      document.documentElement.classList.remove("has-webgl");
-      document.documentElement.classList.add("no-webgl");
-      setChapterUI(0, CHAPTERS[0]);
-      activeIdx = 0;
-    });
+    },
+  });
+
+  if (finePointer && !reduceMotion) {
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = -((e.clientY / window.innerHeight) * 2 - 1);
+        scrubber?.setMouse(nx, ny);
+      },
+      { passive: true }
+    );
+  }
+
+  setChapterUI(-1, null);
+  updateScrollDriver();
 } else {
-  // Show CSS device fallback with first chapter
   setChapterUI(0, CHAPTERS[0]);
   activeIdx = 0;
 }
@@ -236,12 +229,13 @@ window.addEventListener(
   },
   { passive: true }
 );
+
 window.addEventListener(
   "resize",
   () => {
     syncWalkthroughHeight();
     updateScrollDriver();
-    stage?.resize();
+    scrubber?.resize();
   },
   { passive: true }
 );
@@ -262,7 +256,7 @@ window.addEventListener("keydown", (e) => {
     scrollToChapter(Math.max(0, (activeIdx < 0 ? 0 : activeIdx) - 1));
 });
 
-/* Pulse canvas for simulator */
+/* Simulator pulse canvas (2D HUD only) */
 const pulseCanvas = document.getElementById("pulse-canvas");
 const pulses = [];
 const MAX_PULSES = 30;
@@ -287,6 +281,7 @@ if (pulseCanvas) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    if (!pulses.length) return;
     ctx.globalCompositeOperation = "lighter";
     for (let i = pulses.length - 1; i >= 0; i--) {
       const p = pulses[i];
@@ -337,28 +332,13 @@ if (pulseCanvas) {
 
 /* MacBook un-tilt for simulator */
 (() => {
-  const wrap = document.getElementById("macbook-wrap");
-  if (!wrap || reduceMotion) return;
-  let tick = false;
-  const update = () => {
-    tick = false;
-    const rect = wrap.getBoundingClientRect();
-    const vh = window.innerHeight || 800;
-    const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh * 0.68)));
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const tilt = ((1 - eased) * 13).toFixed(2);
-    const scale = (0.94 + eased * 0.06).toFixed(3);
-    wrap.style.transform = `perspective(1700px) rotateX(${tilt}deg) scale(${scale})`;
-  };
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!tick) {
-        tick = true;
-        requestAnimationFrame(update);
-      }
+  const shell = document.querySelector(".macbook-shell");
+  if (!shell || reduceMotion) return;
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      shell.classList.toggle("is-flat", entry.isIntersecting && entry.intersectionRatio > 0.45);
     },
-    { passive: true }
+    { threshold: [0.45, 0.6] }
   );
-  update();
+  io.observe(shell);
 })();

@@ -58,10 +58,14 @@ if (!fs.existsSync(favicon)) {
 }
 
 const screens = path.join(dist, "assets", "screens");
+const frames = path.join(dist, "assets", "frames");
 const screenCount = fs.existsSync(screens)
-  ? fs.readdirSync(screens).filter((f) => f.endsWith(".webp")).length
+  ? fs.readdirSync(screens).filter((f) => /\.(png|webp)$/i.test(f)).length
+  : 0;
+const frameCount = fs.existsSync(frames)
+  ? fs.readdirSync(frames).filter((f) => f.endsWith(".webp")).length
   : 0;
 
 console.log(
-  `Built static rmm-site into dist/ (${htmlFiles.length} pages, ${screenCount} screen textures)`
+  `Built static rmm-site into dist/ (${htmlFiles.length} pages, ${frameCount} cinema frames, ${screenCount} screens)`
 );
