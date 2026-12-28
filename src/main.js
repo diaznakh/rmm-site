@@ -27,7 +27,12 @@ async function initLenis() {
   }
   requestAnimationFrame(raf);
 }
-void initLenis().catch(() => {});
+void initLenis()
+  .then(() => {
+    // Expose for QA / programmatic chapter jumps without fighting Lenis
+    if (lenis) window.__rmmLenis = lenis;
+  })
+  .catch(() => {});
 
 const canvas = document.getElementById("webgl-stage");
 const experience = document.getElementById("experience");
@@ -46,7 +51,6 @@ const heroHud = document.getElementById("hero-hud");
 const useWebGL =
   canvas &&
   !reduceMotion &&
-  !window.matchMedia("(max-width: 640px)").matches &&
   (() => {
     try {
       const c = document.createElement("canvas");
@@ -148,8 +152,25 @@ function updateScrollDriver() {
   const wtRect = walkthrough.getBoundingClientRect();
   const vh = window.innerHeight;
 
-  const inExperience = expRect.bottom > 0 && expRect.top < vh;
-  stage?.setIdle(!inExperience);
+  const pillars = document.getElementById("pillars");
+  const simulator = document.getElementById("simulator");
+  const inExperience = expRect.bottom > vh * 0.15 && expRect.top < vh;
+  const pastWalkthrough = wtRect.bottom < vh * 0.35;
+  // Keep canvas alive as atmospheric backdrop through pillars/simulator; idle deeper down
+  const deepContent = simulator
+    ? simulator.getBoundingClientRect().bottom < 0
+    : pastWalkthrough;
+  stage?.setIdle(deepContent || document.hidden);
+
+  // Dim devices / lift calm atmosphere once pillars enter view
+  if (pillars && stage) {
+    const pRect = pillars.getBoundingClientRect();
+    const pillarsVis = Math.min(
+      1,
+      Math.max(0, (vh - pRect.top) / (vh * 0.55))
+    );
+    stage.setAtmosphereDim(1 - pillarsVis * 0.45);
+  }
 
   let t = -0.2;
   if (wtRect.top <= 72) {
@@ -163,9 +184,11 @@ function updateScrollDriver() {
     t = -0.2 + heroBlend * 0.2;
   }
 
+  // After walkthrough finishes, hold last chapter pose lightly faded via dim
+  if (pastWalkthrough && inExperience) t = 1;
+
   stage?.setScrollProgress(t);
 
-  // Drive HUD from scroll even before WebGL stage reports chapters
   const idx =
     t < 0
       ? -1
@@ -305,6 +328,7 @@ if (pulseCanvas) {
 
   initSimulator({
     onPulse(fromEl, toEl) {
+      stage?.triggerShockwave({ x: 0.6 + Math.random() * 0.5, z: 0.2 });
       if (reduceMotion || !fromEl || !toEl) return;
       const a = fromEl.getBoundingClientRect();
       const b = toEl.getBoundingClientRect();
@@ -324,7 +348,11 @@ if (pulseCanvas) {
     },
   });
 } else {
-  initSimulator();
+  initSimulator({
+    onPulse() {
+      stage?.triggerShockwave({ x: 0.8, z: 0.3 });
+    },
+  });
 }
 
 /* MacBook un-tilt for simulator */

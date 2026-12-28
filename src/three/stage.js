@@ -1,7 +1,14 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { createPhone, createTablet } from "./devices.js";
 import { createAtmosphere } from "./atmosphere.js";
 import { createTicketPulse } from "./ticketPulse.js";
+import { createHeroCore } from "./heroCore.js";
 import {
   CHAPTERS,
   poseForChapter,
@@ -39,8 +46,47 @@ function applyPose(obj, pos, rot, scale) {
   obj.scale.setScalar(Math.max(0.001, scale));
 }
 
+/** Subtle vignette + film grain after bloom */
+const VignetteGrainShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0 },
+    uVignette: { value: 0.42 },
+    uGrain: { value: 0.035 },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    precision highp float;
+    uniform sampler2D tDiffuse;
+    uniform float uTime;
+    uniform float uVignette;
+    uniform float uGrain;
+    varying vec2 vUv;
+
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+    }
+
+    void main() {
+      vec4 color = texture2D(tDiffuse, vUv);
+      float d = distance(vUv, vec2(0.5));
+      float vig = smoothstep(0.95, 0.28, d);
+      color.rgb *= mix(1.0 - uVignette, 1.0, vig);
+      float g = (hash(vUv * vec2(1920.0, 1080.0) + uTime) - 0.5) * uGrain;
+      color.rgb += g;
+      gl_FragColor = color;
+    }
+  `,
+};
+
 /**
- * Persistent WebGL stage for hero + 13-chapter scroll walkthrough.
+ * Persistent cinema-grade WebGL stage for hero + 13-chapter walkthrough.
  */
 export function createStage(canvas, options = {}) {
   const reduceMotion = options.reduceMotion ?? false;
@@ -50,54 +96,90 @@ export function createStage(canvas, options = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: !isMobile,
-    alpha: true,
+    alpha: false,
     powerPreference: isMobile ? "low-power" : "high-performance",
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = !isMobile;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
-  camera.position.set(0, 0.4, 5.2);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+  camera.position.set(0.15, 0.55, 5.1);
 
-  // Lights — warm gold rim + cool fill
-  const ambient = new THREE.AmbientLight(0x2a241c, 0.55);
-  scene.add(ambient);
+  // Studio PBR environment
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = envRT.texture;
 
-  const key = new THREE.DirectionalLight(0xffe6b0, 1.35);
-  key.position.set(3.5, 4.5, 3.2);
+  // Lights — restrained key + gold rim (screens must stay readable)
+  scene.add(new THREE.AmbientLight(0x1c1824, 0.42));
+
+  const key = new THREE.DirectionalLight(0xffe6b0, 1.05);
+  key.position.set(4.2, 5.5, 3.5);
   key.castShadow = !isMobile;
   if (key.castShadow) {
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.near = 1;
-    key.shadow.camera.far = 16;
+    key.shadow.camera.far = 20;
   }
   scene.add(key);
 
-  const rimGold = new THREE.DirectionalLight(0xf0d78c, 1.6);
-  rimGold.position.set(-4.5, 2.2, -2.5);
+  const rimGold = new THREE.DirectionalLight(0xf0d78c, 1.15);
+  rimGold.position.set(-5.5, 2.8, -3.2);
   scene.add(rimGold);
 
-  const rimCool = new THREE.DirectionalLight(0x9eb6ff, 0.45);
-  rimCool.position.set(2.5, -1.5, -3);
+  const rimCool = new THREE.DirectionalLight(0x6e7cff, 0.4);
+  rimCool.position.set(2.8, -0.8, -4);
   scene.add(rimCool);
 
-  const fill = new THREE.PointLight(0xc9a227, 18, 12, 2);
-  fill.position.set(0, 1.2, 2.4);
+  const fill = new THREE.PointLight(0xc9a227, 6, 12, 2);
+  fill.position.set(1.6, 1.4, 2.4);
   scene.add(fill);
 
   const atmosphere = createAtmosphere(scene);
+  const heroCore = createHeroCore();
+  scene.add(heroCore.group);
+
   const pulse = createTicketPulse();
   scene.add(pulse.group);
 
   const phone = createPhone(null);
   const tablet = createTablet(null);
+  phone.userData.setEnvMap?.(envRT.texture);
+  tablet.userData.setEnvMap?.(envRT.texture);
+  // Also env for hero shell physical materials
+  heroCore.group.traverse((obj) => {
+    if (obj.isMesh && obj.material && obj.material.envMapIntensity != null) {
+      obj.material.envMap = envRT.texture;
+      obj.material.needsUpdate = true;
+    }
+  });
   scene.add(phone);
   scene.add(tablet);
+
+  // Post-processing
+  const composer = new EffectComposer(renderer);
+  const renderPass = new RenderPass(scene, camera);
+  composer.addPass(renderPass);
+
+  // High threshold — only emissive gold ribbons / lanterns bloom cleanly
+  const bloom = new UnrealBloomPass(
+    new THREE.Vector2(1, 1),
+    isMobile ? 0.28 : 0.36,
+    0.42,
+    0.86
+  );
+  composer.addPass(bloom);
+
+  const vignettePass = new ShaderPass(VignetteGrainShader);
+  vignettePass.uniforms.uVignette.value = isMobile ? 0.28 : 0.38;
+  vignettePass.uniforms.uGrain.value = reduceMotion ? 0 : 0.022;
+  composer.addPass(vignettePass);
+  composer.addPass(new OutputPass());
 
   let width = 1;
   let height = 1;
@@ -106,9 +188,9 @@ export function createStage(canvas, options = {}) {
   let idle = false;
   let raf = 0;
   let lastTs = performance.now();
-  let chapterIndex = 0;
-  let scrollT = 0; // -0.15 hero … 0..1 walkthrough
-  let targetScrollT = 0;
+  let chapterIndex = -1;
+  let scrollT = -0.2;
+  let targetScrollT = -0.2;
   let mouse = { x: 0, y: 0 };
   let smoothMouse = { x: 0, y: 0 };
   let currentPhoneKey = null;
@@ -131,7 +213,6 @@ export function createStage(canvas, options = {}) {
     }
   }
 
-  // Preload hero + early walkthrough screens (phone + tablet)
   void ensureTextures(CHAPTERS[0]).catch(() => {});
   void loadTexture("01-welcome-hub")
     .then((tex) => {
@@ -158,14 +239,16 @@ export function createStage(canvas, options = {}) {
     height = parent.clientHeight || window.innerHeight;
     camera.aspect = width / Math.max(1, height);
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
+    composer.setSize(width, height);
+    bloom.setSize(width, height);
   }
 
   function poseAt(t) {
     const ratio = width / Math.max(1, height);
     if (t <= 0) {
-      // Blend hero → chapter 0 as t approaches 0 from negative
       const hero = heroPose(ratio);
       const first = poseForChapter(CHAPTERS[0], ratio);
       const u = THREE.MathUtils.clamp((t + 0.2) / 0.2, 0, 1);
@@ -176,11 +259,12 @@ export function createStage(canvas, options = {}) {
     const i0 = Math.floor(f);
     const i1 = Math.min(max, i0 + 1);
     const local = f - i0;
-    // Smoothstep between chapters
     const s = local * local * (3 - 2 * local);
-    const a = poseForChapter(CHAPTERS[i0], ratio);
-    const b = poseForChapter(CHAPTERS[i1], ratio);
-    return lerpPose(a, b, s);
+    return lerpPose(
+      poseForChapter(CHAPTERS[i0], ratio),
+      poseForChapter(CHAPTERS[i1], ratio),
+      s
+    );
   }
 
   function syncChapterFromScroll(t) {
@@ -191,13 +275,16 @@ export function createStage(canvas, options = {}) {
       }
       return;
     }
-    const idx = Math.round(THREE.MathUtils.clamp(t, 0, 1) * (CHAPTERS.length - 1));
+    const idx = Math.round(
+      THREE.MathUtils.clamp(t, 0, 1) * (CHAPTERS.length - 1)
+    );
     if (idx !== chapterIndex) {
       chapterIndex = idx;
       const ch = CHAPTERS[idx];
       void ensureTextures(ch).catch(() => {});
-      // Prefetch neighbors
-      if (CHAPTERS[idx + 1]) void ensureTextures(CHAPTERS[idx + 1]).catch(() => {});
+      if (CHAPTERS[idx + 1]) {
+        void ensureTextures(CHAPTERS[idx + 1]).catch(() => {});
+      }
       onChapter(idx, ch);
     }
   }
@@ -209,6 +296,7 @@ export function createStage(canvas, options = {}) {
 
     const dt = Math.min(0.05, (now - lastTs) / 1000);
     lastTs = now;
+    const t = now * 0.001;
 
     if (reduceMotion) {
       scrollT = targetScrollT;
@@ -222,30 +310,25 @@ export function createStage(canvas, options = {}) {
 
     syncChapterFromScroll(scrollT);
     const pose = poseAt(scrollT);
-
-    // Mouse parallax tilt on devices + camera
     const parallax = reduceMotion || isMobile ? 0 : 1;
+
     camera.position.set(
-      pose.camPos.x + smoothMouse.x * 0.35 * parallax,
-      pose.camPos.y + smoothMouse.y * 0.2 * parallax,
+      pose.camPos.x + smoothMouse.x * 0.28 * parallax,
+      pose.camPos.y + smoothMouse.y * 0.16 * parallax,
       pose.camPos.z
     );
-    camera.lookAt(
-      pose.camTarget.x,
-      pose.camTarget.y,
-      pose.camTarget.z
-    );
+    camera.lookAt(pose.camTarget.x, pose.camTarget.y, pose.camTarget.z);
 
     applyPose(
       phone,
       {
-        x: pose.phonePos.x + smoothMouse.x * 0.12 * parallax,
-        y: pose.phonePos.y + smoothMouse.y * 0.08 * parallax,
+        x: pose.phonePos.x + smoothMouse.x * 0.1 * parallax,
+        y: pose.phonePos.y + smoothMouse.y * 0.06 * parallax,
         z: pose.phonePos.z,
       },
       {
-        x: pose.phoneRot.x + smoothMouse.y * 0.12 * parallax,
-        y: pose.phoneRot.y + smoothMouse.x * 0.2 * parallax,
+        x: pose.phoneRot.x + smoothMouse.y * 0.1 * parallax,
+        y: pose.phoneRot.y + smoothMouse.x * 0.16 * parallax,
         z: pose.phoneRot.z,
       },
       pose.phoneScale
@@ -254,13 +337,13 @@ export function createStage(canvas, options = {}) {
     applyPose(
       tablet,
       {
-        x: pose.tabletPos.x + smoothMouse.x * 0.08 * parallax,
-        y: pose.tabletPos.y + smoothMouse.y * 0.05 * parallax,
+        x: pose.tabletPos.x + smoothMouse.x * 0.07 * parallax,
+        y: pose.tabletPos.y + smoothMouse.y * 0.04 * parallax,
         z: pose.tabletPos.z,
       },
       {
-        x: pose.tabletRot.x + smoothMouse.y * 0.08 * parallax,
-        y: pose.tabletRot.y - smoothMouse.x * 0.12 * parallax,
+        x: pose.tabletRot.x + smoothMouse.y * 0.07 * parallax,
+        y: pose.tabletRot.y - smoothMouse.x * 0.1 * parallax,
         z: pose.tabletRot.z,
       },
       pose.tabletScale
@@ -269,27 +352,39 @@ export function createStage(canvas, options = {}) {
     phone.visible = pose.phoneScale > 0.05;
     tablet.visible = pose.tabletScale > 0.05;
 
-    // Gentle idle float
+    const coreT = pose.coreOpacity ?? 0;
+    heroCore.setOpacity(coreT);
     if (!reduceMotion) {
-      const t = now * 0.001;
-      phone.position.y += Math.sin(t * 0.9) * 0.015;
-      tablet.position.y += Math.sin(t * 0.7 + 1.2) * 0.012;
-      atmosphere.update(t, 1);
+      heroCore.update(t);
+      atmosphere.update(t, camera, dt);
+      if (phone.visible) phone.position.y += Math.sin(t * 0.85) * 0.012;
+      if (tablet.visible) tablet.position.y += Math.sin(t * 0.7 + 1.1) * 0.01;
+    } else {
+      atmosphere.update(0, camera, dt);
+    }
+    // Narrow / mobile: lift & shrink core into upper half above bottom copy scrim
+    if (coreT > 0.02 && width / Math.max(1, height) < 0.72) {
+      heroCore.group.position.set(0.15, 1.15, 0);
+      heroCore.group.scale.setScalar(0.58 * coreT + 0.001);
     }
 
-    // Ticket pulse on order-firing chapters
-    const ch =
-      chapterIndex >= 0 ? CHAPTERS[chapterIndex] : null;
-    const pulseOn = Boolean(ch?.pulse) && !reduceMotion;
+    // Drive ribbon from layout, not only discrete chapter index (smooth scroll)
+    const pulseOn =
+      !reduceMotion &&
+      tablet.visible &&
+      phone.visible &&
+      pose.tabletScale > 0.35 &&
+      pose.phoneScale > 0.35;
     pulse.setActive(pulseOn);
     if (pulseOn) {
-      const from = phone.position.clone().add(new THREE.Vector3(0.2, 0.4, 0.2));
-      const to = tablet.position.clone().add(new THREE.Vector3(-0.3, 0.2, 0.2));
+      const from = phone.position.clone().add(new THREE.Vector3(0.12, 0.4, 0.12));
+      const to = tablet.position.clone().add(new THREE.Vector3(-0.35, 0.1, 0.12));
       pulse.setEndpoints(from, to);
-      pulse.update(dt);
+      pulse.update(dt, t);
     }
 
-    renderer.render(scene, camera);
+    vignettePass.uniforms.uTime.value = t;
+    composer.render();
   }
 
   function start() {
@@ -307,7 +402,6 @@ export function createStage(canvas, options = {}) {
 
   const onResize = () => resize();
   window.addEventListener("resize", onResize, { passive: true });
-
   const onVis = () => {
     visible = !document.hidden;
     if (visible && running) lastTs = performance.now();
@@ -332,6 +426,12 @@ export function createStage(canvas, options = {}) {
     setIdle(v) {
       idle = v;
     },
+    setAtmosphereDim(v) {
+      atmosphere.setDim(v);
+    },
+    triggerShockwave(origin) {
+      atmosphere.triggerShockwave(origin);
+    },
     getChapterIndex: () => chapterIndex,
     dispose() {
       disposed = true;
@@ -340,6 +440,10 @@ export function createStage(canvas, options = {}) {
       document.removeEventListener("visibilitychange", onVis);
       atmosphere.dispose();
       pulse.dispose();
+      heroCore.dispose();
+      envRT.dispose();
+      pmrem.dispose();
+      composer.dispose();
       renderer.dispose();
     },
   };

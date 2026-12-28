@@ -134,54 +134,78 @@ export const CHAPTERS = [
   },
 ];
 
-/** Camera / device pose keyframes per chapter (world units). */
+/**
+ * Camera / device pose keyframes.
+ * Devices stay centre-right so left copy column never overlaps.
+ */
 export function poseForChapter(ch, widthRatio = 1) {
   const narrow = widthRatio < 0.85;
   const base = {
-    camPos: newVec(0, 0.35, narrow ? 6.2 : 5.4),
-    camTarget: newVec(0, 0.1, 0),
-    phonePos: newVec(0, 0.05, 0),
-    phoneRot: newVec(-0.08, 0.18, 0.04),
+    camPos: newVec(0.55, 0.55, narrow ? 5.6 : 4.9),
+    camTarget: newVec(1.05, 0.15, 0),
+    phonePos: newVec(1.15, 0.12, 0.2),
+    phoneRot: newVec(-0.12, -0.28, 0.02),
     phoneScale: 1,
-    tabletPos: newVec(2.8, 0.2, -0.4),
-    tabletRot: newVec(-0.35, -0.2, 0),
+    tabletPos: newVec(2.6, 0.2, -0.3),
+    tabletRot: newVec(-0.3, -0.18, 0),
     tabletScale: 0.001,
     phoneOpacity: 1,
     tabletOpacity: 0,
+    coreOpacity: 0,
   };
+
+  // Ch.13 houseboat — wider water vista, phone returns
+  if (ch.index === 12) {
+    return {
+      ...base,
+      camPos: newVec(0.2, 0.72, narrow ? 6.4 : 5.8),
+      camTarget: newVec(1.1, 0.05, 0),
+      phonePos: newVec(narrow ? 0.5 : 1.2, 0.05, 0.2),
+      phoneRot: newVec(-0.08, -0.28, 0.02),
+      phoneScale: narrow ? 0.9 : 1.0,
+      tabletScale: 0.001,
+      tabletOpacity: 0,
+    };
+  }
 
   switch (ch.layout) {
     case "phone":
       return {
         ...base,
-        phonePos: newVec(narrow ? 0 : 0.85, 0.05, 0.15),
-        phoneRot: newVec(-0.1, -0.22, 0.03),
+        // Upper-right 60% — leave left caption column open
+        phonePos: newVec(narrow ? 0.65 : 1.35, 0.12, 0.25),
+        phoneRot: newVec(-0.1, -0.32, 0.03),
+        phoneScale: narrow ? 0.9 : 1.0,
         tabletScale: 0.001,
         tabletOpacity: 0,
       };
     case "both":
       return {
         ...base,
-        camPos: newVec(0, 0.45, narrow ? 6.8 : 5.8),
-        phonePos: newVec(narrow ? -0.85 : -1.35, -0.05, 0.35),
-        phoneRot: newVec(-0.12, 0.35, -0.04),
-        phoneScale: narrow ? 0.88 : 1,
-        tabletPos: newVec(narrow ? 0.7 : 1.15, 0.15, -0.15),
-        tabletRot: newVec(-0.28, -0.25, 0.02),
+        // Pull back to frame phone (left-centre) + KDS tablet (right-centre)
+        camPos: newVec(0.15, 0.7, narrow ? 6.6 : 5.9),
+        camTarget: newVec(0.95, 0.15, 0),
+        phonePos: newVec(narrow ? -0.05 : 0.15, -0.05, 0.55),
+        phoneRot: newVec(-0.12, 0.38, -0.04),
+        phoneScale: narrow ? 0.72 : 0.82,
+        tabletPos: newVec(narrow ? 1.05 : 1.45, 0.28, -0.15),
+        tabletRot: newVec(-0.38, -0.42, 0.04),
         tabletScale: narrow ? 0.82 : 0.95,
         tabletOpacity: 1,
       };
     case "tablet":
       return {
         ...base,
-        camPos: newVec(0.2, 0.4, narrow ? 6.4 : 5.5),
-        phonePos: newVec(narrow ? -1.6 : -2.1, -0.35, 0.2),
-        phoneRot: newVec(-0.2, 0.5, -0.08),
-        phoneScale: 0.72,
-        phoneOpacity: 0.55,
-        tabletPos: newVec(narrow ? 0.15 : 0.35, 0.12, 0.05),
-        tabletRot: newVec(-0.22, -0.12, 0.01),
-        tabletScale: narrow ? 0.9 : 1.05,
+        camPos: newVec(0.55, 0.52, narrow ? 5.8 : 5.1),
+        camTarget: newVec(1.35, 0.16, 0),
+        // Phone glides off / fades — tablet takes centre-right
+        phonePos: newVec(narrow ? -1.2 : -0.85, -0.4, 0.2),
+        phoneRot: newVec(-0.2, 0.55, -0.08),
+        phoneScale: 0.001,
+        phoneOpacity: 0,
+        tabletPos: newVec(narrow ? 0.95 : 1.35, 0.16, 0.05),
+        tabletRot: newVec(-0.22, -0.18, 0.01),
+        tabletScale: narrow ? 0.9 : 1.02,
         tabletOpacity: 1,
       };
     default:
@@ -192,16 +216,19 @@ export function poseForChapter(ch, widthRatio = 1) {
 export function heroPose(widthRatio = 1) {
   const narrow = widthRatio < 0.85;
   return {
-    camPos: newVec(0.15, 0.55, narrow ? 5.8 : 5.0),
-    camTarget: newVec(0, 0.15, 0),
-    phonePos: newVec(narrow ? -0.15 : -0.55, 0.15, 0.4),
-    phoneRot: newVec(-0.18, 0.42, 0.08),
-    phoneScale: narrow ? 1.05 : 1.15,
-    tabletPos: newVec(narrow ? 0.55 : 1.05, -0.05, -0.35),
-    tabletRot: newVec(-0.45, -0.35, 0.06),
-    tabletScale: narrow ? 0.78 : 0.92,
-    phoneOpacity: 1,
-    tabletOpacity: 1,
+    // Low over water, looking slightly up at centre-right core
+    camPos: newVec(narrow ? 0.05 : 0.1, 0.48, narrow ? 5.6 : 5.15),
+    camTarget: newVec(narrow ? 1.55 : 1.85, 0.22, 0),
+    // Devices hidden — sculptural core is the hero focal
+    phonePos: newVec(2.8, 0.2, -0.5),
+    phoneRot: newVec(-0.2, -0.3, 0),
+    phoneScale: 0.001,
+    tabletPos: newVec(3.4, 0.2, -0.8),
+    tabletRot: newVec(-0.3, -0.2, 0),
+    tabletScale: 0.001,
+    phoneOpacity: 0,
+    tabletOpacity: 0,
+    coreOpacity: 1,
   };
 }
 
@@ -225,8 +252,9 @@ export function lerpPose(a, b, t) {
     tabletPos: lv(a.tabletPos, b.tabletPos),
     tabletRot: lv(a.tabletRot, b.tabletRot),
     tabletScale: l(a.tabletScale, b.tabletScale),
-    phoneOpacity: l(a.phoneOpacity, b.phoneOpacity),
-    tabletOpacity: l(a.tabletOpacity, b.tabletOpacity),
+    phoneOpacity: l(a.phoneOpacity ?? 1, b.phoneOpacity ?? 1),
+    tabletOpacity: l(a.tabletOpacity ?? 1, b.tabletOpacity ?? 1),
+    coreOpacity: l(a.coreOpacity ?? 0, b.coreOpacity ?? 0),
   };
 }
 
