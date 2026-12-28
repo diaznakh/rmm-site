@@ -1,38 +1,26 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
-import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
-const GLB_URL = "/3d/rmm_master_scene.glb";
-const HDR_URL = "/3d/twilight_env.hdr";
+const GLB_URL = "/3d/rmm_scene_v7.glb";
 const DRACO_PATH = "/draco/";
+const TIMELINE_DURATION = 41.6667;
 
 function clamp01(v) {
   return Math.min(1, Math.max(0, v));
-}
-
-function smoothstep(edge0, edge1, x) {
-  const t = clamp01((x - edge0) / Math.max(1e-6, edge1 - edge0));
-  return t * t * (3 - 2 * t);
 }
 
 function expDamp(current, target, lambda, dt) {
   return current + (target - current) * (1 - Math.exp(-lambda * dt));
 }
 
-function stageWeights(p) {
-  const s1 = 1 - smoothstep(0.32, 0.4, p);
-  const s2 = smoothstep(0.32, 0.4, p) * (1 - smoothstep(0.64, 0.72, p));
-  const s3 = smoothstep(0.64, 0.72, p);
-  return [s1, s2, s3];
-}
-
 /**
- * Real-time Blender GLB showcase: scroll-scrubbed camera, stage morphs, bloom, mouse tilt.
+ * RMM v7 lakeside showcase: scroll-scrubbed MainCamera + 55 clips, daylight IBL, soft bloom.
  */
 export function createShowcase(canvas, options = {}) {
   const {
@@ -50,17 +38,18 @@ export function createShowcase(canvas, options = {}) {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.82;
+  renderer.toneMappingExposure = 0.96;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2("#141122", 0.012);
-  scene.background = new THREE.Color("#141122");
+  // Soft golden-hour haze — lakeside daylight, not twilight night.
+  scene.fog = new THREE.Fog("#c5d4e8", 45, 180);
+  scene.background = new THREE.Color("#9eb6d4");
 
-  const renderCam = new THREE.PerspectiveCamera(35, 1, 0.05, 200);
-  renderCam.position.set(0, 1.4, 6);
+  const renderCam = new THREE.PerspectiveCamera(56.7, 1, 0.05, 2000);
+  renderCam.position.set(-1.35, 1.52, -6.24);
 
   const clock = new THREE.Clock();
   const mouseTarget = new THREE.Vector2(0, 0);
@@ -73,37 +62,37 @@ export function createShowcase(canvas, options = {}) {
   let composer = null;
   let bloomPass = null;
   let mixer = null;
-  let camAction = null;
-  let actActions = [];
-  let moteAction = null;
-  let camDuration = 10;
-  let camTime = 0;
+  let scrubActions = [];
+  let emberAction = null;
+  let camDuration = TIMELINE_DURATION;
   let targetProgress = 0;
   let smoothProgress = 0;
   let mainCamera = null;
-  let orbitRig = null;
-  let stageRoots = [];
-  let qrCore = null;
-  let hqRings = [];
-  let waterMat = null;
   let ready = false;
   let disposed = false;
   let raf = 0;
 
-  const goldKey = new THREE.DirectionalLight("#ffd79a", 1.4);
-  goldKey.position.set(3.2, 5.5, 2.4);
-  goldKey.castShadow = true;
-  goldKey.shadow.mapSize.set(1024, 1024);
-  goldKey.shadow.bias = -0.0002;
-  scene.add(goldKey);
+  const hemi = new THREE.HemisphereLight("#b8d8ff", "#4a5a3a", 0.72);
+  scene.add(hemi);
 
-  const coolRim = new THREE.DirectionalLight("#6b7fd7", 0.8);
-  coolRim.position.set(-4.2, 3.4, -2.6);
-  scene.add(coolRim);
+  const sun = new THREE.DirectionalLight("#fff1d6", 1.85);
+  sun.position.set(22, 32, 14);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.00015;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 140;
+  sun.shadow.camera.left = -45;
+  sun.shadow.camera.right = 45;
+  sun.shadow.camera.top = 45;
+  sun.shadow.camera.bottom = -45;
+  scene.add(sun);
+  scene.add(sun.target);
 
-  const heroGlow = new THREE.PointLight("#ffbe6b", 2.2, 12, 2);
-  heroGlow.position.set(0, 1.55, 0.35);
-  scene.add(heroGlow);
+  const fill = new THREE.DirectionalLight("#9eb7e8", 0.38);
+  fill.position.set(-14, 10, -8);
+  scene.add(fill);
 
   function resize() {
     const w = Math.max(1, canvas.clientWidth || window.innerWidth);
@@ -115,57 +104,78 @@ export function createShowcase(canvas, options = {}) {
     if (bloomPass) bloomPass.setSize(w, h);
   }
 
+  /** Daylight polish only — clamp Cycles emissive strengths, never force night colors. */
   function polishMaterials(root) {
     root.traverse((obj) => {
       if (!obj.isMesh) return;
+
+      // Blender fill-light cards / mist planes export as bright grey quads — hide them.
+      const objName = obj.name || "";
+      if (/^Plane\.003$/i.test(objName)) {
+        obj.visible = false;
+        return;
+      }
+
       obj.castShadow = true;
       obj.receiveShadow = true;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const mat of mats) {
         if (!mat) continue;
         const name = mat.name || "";
-        if (/brushed.?brass|qr.?brass|ring.?brass|brushed.?gold/i.test(name)) {
-          mat.color?.set("#e8b254");
-          mat.metalness = 0.94;
+
+        if (/^Material\.006$/i.test(name)) {
+          obj.visible = false;
+          continue;
+        }
+
+        // Untextured Blender placeholders export near-white — tint them into the landscape.
+        if (/^Material\.004$/i.test(name)) {
+          mat.color?.set("#4f7a38");
+          mat.roughness = 0.88;
+          mat.metalness = 0.0;
+          mat.envMapIntensity = 0.3;
+          mat.needsUpdate = true;
+        } else if (/^The one(\.\d+)?$/i.test(name)) {
+          mat.color?.set("#5c4a32");
+          mat.roughness = 0.9;
+          mat.metalness = 0.0;
+          mat.envMapIntensity = 0.3;
+          mat.needsUpdate = true;
+        }
+
+        if (/V7_Cloche_RichWarmGold|Cloche_RichWarmGold/i.test(name)) {
+          mat.metalness = 0.92;
           mat.roughness = 0.22;
-          mat.envMapIntensity = 1.3;
+          mat.envMapIntensity = 1.15;
+          mat.needsUpdate = true;
+        } else if (/V7_HQ_CrispGold|HQ_CrispGold/i.test(name)) {
+          mat.envMapIntensity = 1.1;
           if ("emissiveIntensity" in mat) {
-            mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0, 0.55);
+            mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0.4, 0.55);
           }
           mat.needsUpdate = true;
-        } else if (/obsidian/i.test(name)) {
-          mat.color?.set("#101014");
-          mat.metalness = 0.35;
-          mat.roughness = 0.20;
-          mat.envMapIntensity = 1.1;
+        } else if (/V7_FrostedGlass|FrostedGlass/i.test(name)) {
+          if ("transmission" in mat) mat.transmission = Math.max(mat.transmission || 0, 0.92);
+          mat.roughness = Math.min(mat.roughness ?? 0.16, 0.16);
+          mat.envMapIntensity = 1.05;
           mat.needsUpdate = true;
-        } else if (/dal.?water|dal.?lake/i.test(name)) {
-          mat.color?.set("#090b14");
+        } else if (/QRGlowingGold|AmberCoreGlow|GoldenEmberMote/i.test(name)) {
+          // Cycles emissiveStrength values (3–8.5) blow out ACES + bloom in daylight.
+          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.0, 1.45);
+          mat.needsUpdate = true;
+        } else if ("emissiveIntensity" in mat && mat.emissiveIntensity > 2) {
+          mat.emissiveIntensity = Math.min(mat.emissiveIntensity, 1.35);
+          mat.needsUpdate = true;
+        }
+
+        if (/^water$/i.test(name)) {
+          mat.color?.set("#2f5f6e");
           mat.roughness = 0.08;
-          mat.metalness = 0.45;
-          mat.envMapIntensity = 0.85;
-          mat.needsUpdate = true;
-          waterMat = mat;
-        } else if (/window.?glow/i.test(name)) {
-          // Cabin panes sit close to camera; keep them warm amber instead of clipped white.
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.0, 0.62);
-          mat.needsUpdate = true;
-        } else if (/gold.?glow|lantern|qr.?glow|amber|mote|ember/i.test(name)) {
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.0, 1.35);
-          mat.needsUpdate = true;
-        } else if ("emissiveIntensity" in mat) {
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0, 1.2);
+          mat.metalness = 0.05;
+          mat.envMapIntensity = 1.1;
           mat.needsUpdate = true;
         }
       }
-    });
-  }
-
-  function applyStageMorph(_p) {
-    // Master scene places Acts 1, 2, 3 along X (0, 9, 18) for continuous camera travel.
-    stageRoots.forEach((root) => {
-      if (!root) return;
-      root.visible = true;
     });
   }
 
@@ -185,26 +195,18 @@ export function createShowcase(canvas, options = {}) {
       renderCam.updateProjectionMatrix();
     }
 
-    // Live mouse reactivity layered on animated MainCamera
+    // Subtle live mouse parallax around the scrubbed MainCamera pose.
     const mx = mouseSmooth.x;
     const my = mouseSmooth.y;
-    renderCam.translateX(mx * 0.28);
-    renderCam.translateY(my * 0.28);
+    renderCam.translateX(mx * 0.22);
+    renderCam.translateY(my * 0.16);
     tmpEuler.set(
-      -my * THREE.MathUtils.degToRad(2.5),
-      mx * THREE.MathUtils.degToRad(2.5),
+      -my * THREE.MathUtils.degToRad(1.8),
+      mx * THREE.MathUtils.degToRad(2.0),
       0
     );
     tmpQuat.setFromEuler(tmpEuler);
     renderCam.quaternion.multiply(tmpQuat);
-
-    // The houseboat is ~6m long and the authored camera sits ~6.5m away,
-    // which crops the hull. Dolly back once the camera reaches Act 3.
-    const boatFrame = smoothstep(0.74, 0.86, smoothProgress);
-    if (boatFrame > 0) {
-      renderCam.translateZ(boatFrame * 4.2);
-      renderCam.translateY(boatFrame * 0.15);
-    }
   }
 
   function tick() {
@@ -214,41 +216,33 @@ export function createShowcase(canvas, options = {}) {
 
     mouseSmooth.x = expDamp(mouseSmooth.x, mouseTarget.x, 6.5, dt);
     mouseSmooth.y = expDamp(mouseSmooth.y, mouseTarget.y, 6.5, dt);
-    smoothProgress = expDamp(smoothProgress, targetProgress, reduceMotion ? 18 : 5.5, dt);
+    smoothProgress = expDamp(
+      smoothProgress,
+      targetProgress,
+      reduceMotion ? 18 : 5.5,
+      dt
+    );
 
-    if (ready && mixer && camAction) {
-      camTime = smoothProgress * camDuration;
-      camAction.time = camTime;
-      for (const action of actActions) {
+    if (ready && mixer && scrubActions.length) {
+      const camTime = smoothProgress * camDuration;
+      for (const action of scrubActions) {
         action.time = camTime;
       }
-      if (moteAction) {
-        // Advance motes continuously even while camera is scrubbed
-        moteAction.time =
-          (moteAction.time + dt * (reduceMotion ? 0.25 : 1)) %
-          Math.max(0.001, moteAction.getClip().duration);
+      if (emberAction) {
+        const emberDur = Math.max(0.001, emberAction.getClip().duration);
+        emberAction.time =
+          (emberAction.time + dt * (reduceMotion ? 0.2 : 1)) % emberDur;
       }
       mixer.update(0);
-
-      if (qrCore && !reduceMotion) {
-        qrCore.rotation.y += dt * 0.35;
-      }
-      if (!reduceMotion) {
-        hqRings.forEach((ring, i) => {
-          if (!ring) return;
-          ring.rotation.y += dt * (0.18 + i * 0.07) * (i % 2 === 0 ? 1 : -1);
-        });
-      }
-      if (waterMat?.normalMap && !reduceMotion) {
-        waterMat.normalMap.offset.x += dt * 0.018;
-        waterMat.normalMap.offset.y += dt * 0.011;
-      }
-
-      applyStageMorph(smoothProgress);
       syncCameraFromClip();
-      // Track hero point light smoothly along the camera's active act zone (X = 0..18)
-      heroGlow.position.set(renderCam.position.x, 1.8, 1.2);
-      goldKey.position.set(renderCam.position.x + 3.2, 5.5, 2.8);
+
+      // Keep the sun aimed near the framed lakeside hero cluster.
+      sun.target.position.set(
+        renderCam.position.x + 4,
+        0.5,
+        renderCam.position.z - 6
+      );
+      sun.target.updateMatrixWorld();
     }
 
     if (composer) composer.render();
@@ -266,22 +260,17 @@ export function createShowcase(canvas, options = {}) {
 
     const gltfLoader = new GLTFLoader(manager);
     gltfLoader.setDRACOLoader(draco);
-    const rgbe = new RGBELoader(manager);
+    // EXT_texture_webp is handled natively by three@0.170 GLTFLoader.
 
     try {
-      const [hdr, gltf] = await Promise.all([
-        rgbe.loadAsync(HDR_URL),
-        gltfLoader.loadAsync(GLB_URL),
-      ]);
+      const gltf = await gltfLoader.loadAsync(GLB_URL);
 
       const pmrem = new THREE.PMREMGenerator(renderer);
-      pmrem.compileEquirectangularShader();
-      const env = pmrem.fromEquirectangular(hdr);
+      const roomEnv = new RoomEnvironment();
+      const env = pmrem.fromScene(roomEnv, 0.04);
       scene.environment = env.texture;
-      scene.background = env.texture;
-      scene.environmentIntensity = 0.65;
-      scene.backgroundIntensity = 0.75;
-      hdr.dispose();
+      scene.environmentIntensity = 0.78;
+      roomEnv.dispose?.();
       pmrem.dispose();
 
       const root = gltf.scene;
@@ -291,62 +280,48 @@ export function createShowcase(canvas, options = {}) {
       });
       polishMaterials(root);
 
-      orbitRig = root.getObjectByName("Camera_Orbit_Rig") || null;
       mainCamera =
-        root.getObjectByName("rmm_camera") ||
         root.getObjectByName("MainCamera") ||
         gltf.cameras?.[0] ||
         null;
       if (mainCamera?.isPerspectiveCamera) {
-        renderCam.fov = mainCamera.fov;
+        // Authored vertical FOV is 0.99027 rad (~56.7°).
+        renderCam.fov = THREE.MathUtils.radToDeg(0.9902748465538025);
         renderCam.near = mainCamera.near;
         renderCam.far = mainCamera.far;
         renderCam.updateProjectionMatrix();
       }
 
-      stageRoots = [
-        root.getObjectByName("Act1_QR_Cube"),
-        root.getObjectByName("Act2_Brass_Cloche"),
-        root.getObjectByName("Act3_Houseboat"),
-      ];
-      qrCore = null;
-      hqRings = [];
-
       mixer = new THREE.AnimationMixer(root);
-      const camClip =
-        gltf.animations.find((a) => a.name === "rmm_camera") ||
-        gltf.animations.find((a) => a.name === "MainCameraAction") ||
-        gltf.animations.find((a) => /camera/i.test(a.name));
-      const moteClip = gltf.animations.find(
-        (a) => a.name === "Particles_MotesAction"
-      );
-      const actClips = ["Act1_QR_Cube", "Act2_Brass_Cloche", "Act3_Houseboat"]
-        .map((name) => gltf.animations.find((a) => a.name === name))
-        .filter(Boolean);
+      scrubActions = [];
+      emberAction = null;
 
-      if (camClip) {
-        camDuration = camClip.duration || 10;
-        camAction = mixer.clipAction(camClip);
-        camAction.play();
-        camAction.paused = true;
-        camAction.time = 0;
-      }
-      actActions = actClips.map((clip) => {
+      // Play ALL 55 clips: MainCamera + 40 shards + 13 transitions scrubbed;
+      // Zone2_RisingEmbers advances with real time so motes keep drifting.
+      for (const clip of gltf.animations) {
         const action = mixer.clipAction(clip);
+        action.enabled = true;
+        action.setEffectiveWeight(1);
         action.play();
         action.paused = true;
         action.time = 0;
-        return action;
-      });
-      if (moteClip) {
-        moteAction = mixer.clipAction(moteClip);
-        moteAction.play();
-        moteAction.paused = true;
-        moteAction.time = 0;
+
+        if (clip.name === "Zone2_RisingEmbersAction") {
+          emberAction = action;
+          continue;
+        }
+
+        scrubActions.push(action);
+        if (clip.name === "MainCameraAction") {
+          camDuration = clip.duration || TIMELINE_DURATION;
+        }
+      }
+
+      if (!scrubActions.length && gltf.animations[0]) {
+        camDuration = gltf.animations[0].duration || TIMELINE_DURATION;
       }
 
       mixer.update(0);
-      applyStageMorph(0);
       syncCameraFromClip();
 
       const w = Math.max(1, canvas.clientWidth || window.innerWidth);
@@ -354,12 +329,8 @@ export function createShowcase(canvas, options = {}) {
       composer = new EffectComposer(renderer);
       composer.setSize(w, h);
       composer.addPass(new RenderPass(scene, renderCam));
-      bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(w, h),
-        0.22,
-        0.35,
-        1.15
-      );
+      // Soft luxury bloom — high threshold so only QR glow / sun highlights bloom.
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.22, 0.38, 1.05);
       composer.addPass(bloomPass);
       composer.addPass(new OutputPass());
 
@@ -384,8 +355,6 @@ export function createShowcase(canvas, options = {}) {
       mouseTarget.set(0, 0);
       return;
     }
-    mouseTarget.set(clamp01((nx + 1) / 2) * 2 - 1, clamp01((ny + 1) / 2) * 2 - 1);
-    // nx/ny already expected in [-1,1]
     mouseTarget.set(
       Math.max(-1, Math.min(1, nx)),
       Math.max(-1, Math.min(1, ny))
