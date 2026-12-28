@@ -57,15 +57,19 @@ if (!fs.existsSync(favicon)) {
   console.warn("Warning: assets/favicon.svg missing from dist/");
 }
 
-const screens = path.join(dist, "assets", "screens");
-const frames = path.join(dist, "assets", "frames");
-const screenCount = fs.existsSync(screens)
-  ? fs.readdirSync(screens).filter((f) => /\.(png|webp)$/i.test(f)).length
-  : 0;
-const frameCount = fs.existsSync(frames)
-  ? fs.readdirSync(frames).filter((f) => f.endsWith(".webp")).length
+const glb = path.join(dist, "3d", "rmm_scene_v3.glb");
+const hdr = path.join(dist, "3d", "twilight_env.hdr");
+const dracoDir = path.join(dist, "draco");
+const dracoCount = fs.existsSync(dracoDir)
+  ? fs.readdirSync(dracoDir).filter((f) => !f.startsWith(".")).length
   : 0;
 
+if (!fs.existsSync(glb)) console.warn("Warning: 3d/rmm_scene_v3.glb missing from dist/");
+if (!fs.existsSync(hdr)) console.warn("Warning: 3d/twilight_env.hdr missing from dist/");
+
+const glbKb = fs.existsSync(glb) ? (fs.statSync(glb).size / 1024).toFixed(0) : "?";
+const hdrKb = fs.existsSync(hdr) ? (fs.statSync(hdr).size / 1024).toFixed(0) : "?";
+
 console.log(
-  `Built static rmm-site into dist/ (${htmlFiles.length} pages, ${frameCount} cinema frames, ${screenCount} screens)`
+  `Built static rmm-site into dist/ (${htmlFiles.length} pages, GLB ${glbKb}KB, HDR ${hdrKb}KB, ${dracoCount} draco files)`
 );

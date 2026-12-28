@@ -8,26 +8,37 @@
   <meta name="theme-color" content="#0a0908" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="RMM Management System — Every table. Every room. One ticket." />
-  <meta property="og:description" content="QR ordering, KDS kitchen display, waiter floor feed, and owner dashboard for cafés, restaurants, boutique hotels, and houseboats in Srinagar." />
+  <meta property="og:description" content="QR ordering, KDS kitchen display, waiter floor feed, and multi-branch HQ for cafés, restaurants, boutique hotels, and houseboats in Srinagar." />
   <meta property="og:url" content="https://[YOUR_DOMAIN]/" />
-  <meta property="og:image" content="https://[YOUR_DOMAIN]/assets/screens/01-guest-menu-phone.png" />
+  <meta property="og:image" content="https://[YOUR_DOMAIN]/assets/favicon.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="RMM Management System" />
   <meta name="twitter:description" content="Every table. Every room. One ticket." />
-  <meta name="twitter:image" content="https://[YOUR_DOMAIN]/assets/screens/01-guest-menu-phone.png" />
+  <meta name="twitter:image" content="https://[YOUR_DOMAIN]/assets/favicon.svg" />
   <link rel="canonical" href="https://[YOUR_DOMAIN]/" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
-<body>
+<body class="showcase-page">
   <div id="scroll-progress" aria-hidden="true"></div>
-  <canvas id="pulse-canvas" aria-hidden="true"></canvas>
+
+  <div class="webgl-root" id="webgl-root" aria-hidden="true">
+    <canvas id="webgl-canvas"></canvas>
+  </div>
+
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-inner">
+      <p class="loader-brand">RMM<em>.</em></p>
+      <div class="loader-bar" aria-hidden="true"><span id="loader-fill"></span></div>
+      <p class="loader-pct"><span id="loader-pct">0</span>%</p>
+    </div>
+  </div>
 
   <header class="site-header" id="site-header">
     <div class="header-inner">
-      <a class="brand" href="#top" aria-label="RMM home">
+      <a class="brand" href="#intro" aria-label="RMM home">
         <svg viewBox="0 0 28 22" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="rmmGold" x1="0" y1="0" x2="28" y2="22" gradientUnits="userSpaceOnUse">
@@ -44,16 +55,14 @@
       </a>
 
       <ul class="nav-desktop" aria-label="Primary">
-        <li><a href="#walkthrough">Walkthrough</a></li>
-        <li><a href="#pillars">Features</a></li>
-        <li><a href="#simulator">Simulator</a></li>
-        <li><a href="#built">Platform</a></li>
-        <li><a href="#onboarding">Onboarding</a></li>
+        <li><a href="#stage-qr">QR Ordering</a></li>
+        <li><a href="#stage-cloche">Kitchen</a></li>
+        <li><a href="#stage-hq">Multi-Branch HQ</a></li>
         <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="about.html">About</a></li>
       </ul>
 
       <div class="header-actions">
-        <div class="chapter-dots" id="chapter-dots" role="tablist" aria-label="Chapter progress"></div>
         <a class="btn btn-primary header-cta" href="#request-demo">Request a demo</a>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16"/></svg>
@@ -64,11 +73,9 @@
 
   <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
     <nav aria-label="Mobile">
-      <a href="#walkthrough">Walkthrough</a>
-      <a href="#pillars">Features</a>
-      <a href="#simulator">Simulator</a>
-      <a href="#built">Platform</a>
-      <a href="#onboarding">Onboarding</a>
+      <a href="#stage-qr">QR Ordering</a>
+      <a href="#stage-cloche">Kitchen</a>
+      <a href="#stage-hq">Multi-Branch HQ</a>
       <a href="pricing.html">Pricing</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
@@ -76,283 +83,113 @@
     </nav>
   </div>
 
-  <main>
-    <!-- HERO + 8-CHAPTER CINEMA SCROLL-SCRUB -->
-    <section class="experience" id="experience" data-mode="hero">
-      <div class="experience-sticky" id="top">
-        <div class="cinema-wrap" id="cinema-wrap">
-          <canvas id="cinema-stage" tabindex="-1" aria-hidden="true"></canvas>
-        </div>
-        <div class="cinema-vignette" aria-hidden="true"></div>
+  <nav class="stage-rail" id="stage-rail" aria-label="Story progress">
+    <button type="button" class="stage-rail-dot is-active" data-jump="0.04" aria-label="Intro"></button>
+    <button type="button" class="stage-rail-dot" data-jump="0.27" aria-label="QR Glass Egg"></button>
+    <button type="button" class="stage-rail-dot" data-jump="0.55" aria-label="Brushed-Gold Cloche"></button>
+    <button type="button" class="stage-rail-dot" data-jump="0.80" aria-label="HQ Crown"></button>
+    <button type="button" class="stage-rail-dot" data-jump="0.96" aria-label="Request access"></button>
+  </nav>
 
-        <div class="experience-hud">
-          <div class="hud-left">
-            <div class="hero-hud is-active" id="hero-hud">
-              <p class="kicker">
-                <span class="phase-badge" id="phase-badge">PHASE 00</span>
-                Srinagar · QR Ordering · KDS · Owner
-              </p>
-              <h1>
-                Every table.<br />
-                Every room.<br />
-                <em>One ticket.</em>
-              </h1>
-              <p class="lede">
-                QR ordering and service operations for cafés, restaurants, boutique hotels, and houseboats — zero app installs, real-time kitchen flow.
-              </p>
-              <div class="hero-actions">
-                <a class="btn btn-primary btn-lg" href="#simulator">Try live simulator</a>
-                <a class="btn btn-secondary btn-lg" href="#walkthrough">Enter walkthrough</a>
-              </div>
-              <ul class="hero-meta">
-                <li>Zero app install for guests</li>
-                <li>Direct UPI to your bank</li>
-                <li>Works on existing tablets</li>
-              </ul>
-            </div>
-
-            <article class="chapter-copy" id="chapter-copy" aria-live="polite">
-              <span class="chapter-num" id="chapter-num">01</span>
-              <h2 id="chapter-title">Veg marks, portions, <em>prep times.</em></h2>
-              <p id="chapter-body">Chinar Brew &amp; Kitchen — Half and Full variants, veg-only filtering, and prep-time cues right in the browser.</p>
-            </article>
-          </div>
-
-          <div class="hud-right">
-            <div class="device-frame" id="device-frame" data-device="phone" aria-hidden="true">
-              <div class="device-bezel">
-                <img id="device-screen" src="/assets/screens/01-guest-menu-phone.png" alt="" decoding="async" />
-              </div>
+  <main class="story" id="story">
+    <div class="story-track">
+      <div class="story-sticky">
+        <section class="editorial is-active" id="intro" data-p0="0" data-p1="0.15">
+          <div class="editorial-copy">
+            <p class="kicker"><span class="phase-badge">RMM</span> Restaurant Menu Manager</p>
+            <h1>
+              Every table.<br />
+              Every room.<br />
+              <em>One ticket.</em>
+            </h1>
+            <p class="lede">
+              QR ordering and live service operations for cafés, restaurants, boutique hotels, and houseboats — zero app installs.
+            </p>
+            <div class="scroll-cue" aria-hidden="true">
+              <span>SCROLL TO DISCOVER</span>
+              <span class="chev"></span>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="scroll-cue" aria-hidden="true">
-          <span>SCROLL TO DISCOVER</span>
-          <span class="chev"></span>
-        </div>
-
-        <div class="stage-meta">
-          <div class="stage-meta-left">
-            <span class="stage-counter" id="stage-counter">00 / 08</span>
-            <span class="stage-label" id="stage-label">Hero</span>
-            <a class="wt-skip" href="#simulator">Skip walkthrough ↓</a>
+        <section class="editorial" id="stage-qr" data-p0="0.15" data-p1="0.40">
+          <div class="editorial-copy">
+            <p class="kicker"><span class="phase-badge">01</span> Stage · QR Glass Egg</p>
+            <h2>Instant Table <em>QR Ordering</em></h2>
+            <p class="lede">
+              Zero-app guest menus open from a table or room QR — live kitchen sync, GST-ready carts, and instant UPI checkout.
+            </p>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="walkthrough" id="walkthrough" aria-label="Product walkthrough">
-        <div class="walkthrough-anchors" aria-hidden="true">
-          <span id="kitchen" class="wt-anchor" data-anchor-index="4"></span>
-          <span id="owner" class="wt-anchor" data-anchor-index="6"></span>
-        </div>
-      </div>
-    </section>
+        <section class="editorial" id="stage-cloche" data-p0="0.40" data-p1="0.70">
+          <div class="editorial-copy">
+            <p class="kicker"><span class="phase-badge">02</span> Stage · Brushed-Gold Cloche</p>
+            <h2>Live Kitchen &amp; Floor <em>Orchestration</em></h2>
+            <p class="lede">
+              Service feed, KDS cooking tickets with timers, and table settlement stay in sync across the floor in real time.
+            </p>
+          </div>
+        </section>
 
-    <!-- PILLARS -->
-    <div class="band">
-      <section class="section" id="pillars">
-        <div class="section-header reveal">
-          <p class="kicker"><span class="version-pill">Platform</span> Designed for service floors</p>
-          <h2>Everything your venue runs, <em>in one calm workspace.</em></h2>
-          <p class="lede">Replace scattered paper KOTs, mismatched WhatsApp messages, and manual billing with one browser-native operating layer.</p>
-        </div>
+        <section class="editorial" id="stage-hq" data-p0="0.70" data-p1="0.90">
+          <div class="editorial-copy">
+            <p class="kicker"><span class="phase-badge">03</span> Stage · 5-Branch HQ Crown</p>
+            <h2>Multi-Branch HQ <em>Command</em></h2>
+            <p class="lede">
+              Unified analytics, live revenue, and menu control across every outlet — one calm command view for the whole group.
+            </p>
+          </div>
+        </section>
 
-        <div class="pillars-grid">
-          <article class="pillar-card reveal">
-            <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
-            </span>
-            <h3>Zero-app guest ordering</h3>
-            <p>Table and room QR codes open fast menus, Half/Full variants, GST breakdowns, loyalty stamps, and UPI checkout directly in Safari or Chrome.</p>
-            <div class="pillar-replaces"><strong>Replaces:</strong> printed menu reprints &amp; manual re-keying</div>
-          </article>
+        <section class="editorial editorial-cta" id="request-demo" data-p0="0.90" data-p1="1.00">
+          <div class="editorial-copy cta-copy">
+            <p class="kicker"><span class="phase-badge">Access</span> Srinagar &amp; beyond</p>
+            <h2>Request Early <em>Access</em></h2>
+            <p class="lede">
+              Tell us about your café, restaurant, boutique hotel, or houseboat — we’ll set up a walkthrough tailored to your floor.
+            </p>
+            <div class="cta-actions">
+              <a class="btn btn-primary btn-lg" href="contact.html">Book a Demo</a>
+              <a class="btn btn-secondary btn-lg" href="https://wa.me/[WHATSAPP_NUMBER]?text=Hi%2C%20I%27d%20like%20early%20access%20to%20RMM." target="_blank" rel="noreferrer">WhatsApp us</a>
+            </div>
 
-          <article class="pillar-card reveal d1">
-            <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="15" r="3"/></svg>
-            </span>
-            <h3>Real-time kitchen &amp; floor sync</h3>
-            <p>Every order and guest call streams over Server-Sent Events to KDS lanes and waiter feeds with timers, item checkoffs, and table transfers.</p>
-            <div class="pillar-replaces"><strong>Replaces:</strong> shouted KOT slips &amp; missed table calls</div>
-          </article>
-
-          <article class="pillar-card reveal d2">
-            <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
-            </span>
-            <h3>Multi-venue isolation</h3>
-            <p>Separate menus, staff PINs, audit logs, and Postgres Row-Level Security keep every café, hotel, and houseboat cleanly partitioned.</p>
-            <div class="pillar-replaces"><strong>Replaces:</strong> shared spreadsheets &amp; end-of-day guesswork</div>
-          </article>
-        </div>
-      </section>
-    </div>
-
-    <!-- LIVE SIMULATOR -->
-    <div class="band">
-      <section class="section" id="simulator">
-        <div class="section-header reveal">
-          <p class="kicker"><span class="version-pill">Live Check</span> Interactive flow simulator</p>
-          <h2>Fire a ticket. Follow the <em>pulse.</em></h2>
-          <p class="lede">Pick a table or room, add dishes, and send straight into the KDS lane. Every dispatch triggers a live pulse and updates the dashboard counters.</p>
-        </div>
-
-        <div class="macbook-scene reveal d1" id="macbook-scene">
-          <div class="macbook-wrap" id="macbook-wrap">
-            <div class="macbook-lid">
-              <div class="macbook-notch" aria-hidden="true"><span class="macbook-cam"></span></div>
-              <div class="sim-dashboard">
-                <div class="sim-topbar">
-                  <div class="sim-kpis">
-                    <div class="kpi-chip">Active <strong id="kpi-active">0</strong></div>
-                    <div class="kpi-chip">Served <strong id="kpi-served">0</strong></div>
-                    <div class="kpi-chip">Demo Sales <strong id="kpi-sales">₹0</strong></div>
-                  </div>
-                  <div style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                    <button class="send-btn" id="fire-sample" type="button">Fire sample order</button>
-                    <button class="ghost-sm" id="reset-sim" type="button">Reset</button>
-                    <button class="ghost-sm" id="sound-toggle" type="button">Chime: Off</button>
-                    <span class="live-badge"><i></i>SSE SIMULATED</span>
-                  </div>
-                </div>
-
-                <div class="sim-body">
-                  <div class="sim-col">
-                    <span class="sim-label">01 · Table / Room QR</span>
-                    <div class="table-row" id="table-row">
-                      <button class="chip active" data-table="T-04" type="button">T-04</button>
-                      <button class="chip" data-table="T-08" type="button">T-08</button>
-                      <button class="chip" data-table="R-102" type="button">R-102</button>
-                      <button class="chip" data-table="HB-02" type="button">HB-02</button>
-                    </div>
-                    <span class="sim-label">02 · Tap Dishes</span>
-                    <div class="menu-grid" id="menu-grid">
-                      <button class="dish-btn" data-name="Kashmiri Kahwa" data-price="240" type="button"><b>Kashmiri Kahwa</b><small>₹240</small></button>
-                      <button class="dish-btn" data-name="Rogan Josh Bowl" data-price="580" type="button"><b>Rogan Josh Bowl</b><small>₹580</small></button>
-                      <button class="dish-btn" data-name="Truffle Garlic Naan" data-price="220" type="button"><b>Truffle Garlic Naan</b><small>₹220</small></button>
-                      <button class="dish-btn" data-name="Saffron Phirni" data-price="290" type="button"><b>Saffron Phirni</b><small>₹290</small></button>
-                      <button class="dish-btn" data-name="Yakhni Pulao" data-price="460" type="button"><b>Yakhni Pulao</b><small>₹460</small></button>
-                      <button class="dish-btn" data-name="Wazwan Tasting Tray" data-price="1250" type="button"><b>Wazwan Tasting Tray</b><small>₹1,250</small></button>
-                    </div>
-                    <div class="cart-box">
-                      <div class="cart-items" id="cart-items">Empty cart — tap any dish above.</div>
-                      <div class="cart-foot">
-                        <div class="cart-total" id="cart-total">₹0</div>
-                        <div style="display:inline-flex;gap:8px;flex-wrap:wrap;">
-                          <button class="ghost-sm" id="call-staff-btn" type="button">Call Staff</button>
-                          <button class="ghost-sm" id="clear-cart" type="button">Clear</button>
-                          <button class="send-btn" id="send-order" type="button" disabled>Send to Kitchen →</button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="sim-col">
-                    <div class="kds-header">
-                      <span class="sim-label" style="margin-bottom:0">03 · Kitchen &amp; Staff Feed</span>
-                      <span class="kpi-chip">Queue <strong id="kds-count">1 active</strong></span>
-                    </div>
-                    <div class="staff-toast" id="staff-toast" role="status" aria-live="polite"></div>
-                    <div class="kds-board" id="kds-board"></div>
-                  </div>
+            <div class="form-card reveal">
+              <form id="demo-form" novalidate>
+                <label for="f-name">Your name</label>
+                <input id="f-name" name="name" type="text" maxlength="80" autocomplete="name" required />
+                <label for="f-business">Business name</label>
+                <input id="f-business" name="business" type="text" maxlength="100" autocomplete="organization" required />
+                <label for="f-type">Type</label>
+                <select id="f-type" name="type">
+                  <option value="Café">Café</option>
+                  <option value="Restaurant">Restaurant</option>
+                  <option value="Boutique Hotel">Boutique Hotel</option>
+                  <option value="Houseboat">Houseboat</option>
+                </select>
+                <label for="f-phone">Phone or WhatsApp</label>
+                <input id="f-phone" name="phone" type="tel" maxlength="20" autocomplete="tel" required />
+                <label class="consent-row" for="f-consent">
+                  <input id="f-consent" name="consent" type="checkbox" required />
+                  <span>I agree to the <a class="consent-link" href="privacy.html">Privacy Policy</a> and consent to RMM using these details to contact me about a demo.</span>
+                </label>
+                <p class="form-error" id="form-error" role="alert" hidden></p>
+                <button type="submit" class="btn btn-primary btn-lg btn-full">Request Early Access</button>
+                <p class="form-hint">We reply within [X hours] · Zero spam, DPDP Act compliant</p>
+              </form>
+              <div id="form-done" hidden>
+                <p class="done-title">Request saved.</p>
+                <p class="done-summary" id="done-summary"></p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <a class="send-btn" id="wa-send" href="https://wa.me/[WHATSAPP_NUMBER]" target="_blank" rel="noreferrer">Send on WhatsApp →</a>
+                  <button type="button" class="ghost-sm" id="copy-request">Copy details</button>
+                  <button type="button" class="ghost-sm" id="reset-form">New request</button>
                 </div>
               </div>
             </div>
-            <div class="macbook-base" aria-hidden="true"><div class="macbook-thumb"></div></div>
-            <div class="macbook-shadow" aria-hidden="true"></div>
           </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- BUILT -->
-    <div class="band">
-      <section class="section" id="built">
-        <div class="section-header reveal">
-          <p class="kicker"><span class="version-pill">Architecture</span> Production foundations</p>
-          <h2>Built to run a <em>real</em> business.</h2>
-          <p class="lede">No black-box magic — transparent, modern web infrastructure designed for reliability on busy shifts.</p>
-        </div>
-        <div class="infra-grid reveal d1">
-          <div class="infra-item"><small>Branding</small>Your own domain &amp; venue identity</div>
-          <div class="infra-item"><small>Devices</small>Runs on phones, tablets &amp; existing TVs</div>
-          <div class="infra-item"><small>Integrity</small>Atomic order numbering (zero dupes)</div>
-          <div class="infra-item"><small>Security</small>Audit logs &amp; persistent rate limiting</div>
-          <div class="infra-item"><small>Payments</small>Direct UPI app &amp; GST tax invoices</div>
-          <div class="infra-item"><small>Messaging</small>WhatsApp Cloud API notifications</div>
-          <div class="infra-item"><small>Backups</small>Automated Postgres backups [Confirm cadence]</div>
-          <div class="infra-item"><small>Support</small>Local onboarding [Support hours]</div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ONBOARDING -->
-    <div class="band">
-      <section class="section" id="onboarding">
-        <div class="section-header reveal">
-          <p class="kicker"><span class="version-pill">Self-Serve</span> Go live online</p>
-          <h2>Set up your venue in <em>minutes</em>.</h2>
-          <p class="lede">Create your owner login, add tables or rooms, pick a starter menu, and print signed QR codes from one page.</p>
-        </div>
-        <div class="infra-grid reveal d1">
-          <div class="infra-item"><small>01 Account</small>Owner email &amp; password</div>
-          <div class="infra-item"><small>02 Venue</small>Mode, GSTIN &amp; UPI ID</div>
-          <div class="infra-item"><small>03 Stations</small>Tables or rooms generated</div>
-          <div class="infra-item"><small>04 Launch</small>Starter menu &amp; signed QRs</div>
-        </div>
-        <div class="reveal d2" style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
-          <a class="btn btn-primary btn-lg" href="https://rmm-management-system-rmm-5f0c.vercel.app/onboarding" target="_blank" rel="noopener noreferrer">Start onboarding →</a>
-          <a class="btn btn-ghost btn-lg" href="#request-demo">Book a guided setup</a>
-        </div>
-      </section>
-    </div>
-
-    <!-- DEMO -->
-    <div class="band">
-      <section class="section" id="request-demo">
-        <div class="cta-grid reveal">
-          <div>
-            <p class="kicker"><span class="version-pill">Demo</span> Srinagar &amp; beyond</p>
-            <h2>See it at your <em>own</em> table.</h2>
-            <p class="lede">Tell us about your café, restaurant, boutique hotel, or houseboat — we’ll set up a walkthrough tailored to your floor.</p>
-            <a class="cta-wa-alt" href="https://wa.me/[WHATSAPP_NUMBER]?text=Hi%2C%20I%27d%20like%20a%20demo%20of%20RMM%20Management%20System." target="_blank" rel="noreferrer">Or message us directly on WhatsApp →</a>
-          </div>
-          <div class="form-card reveal d1">
-            <form id="demo-form" novalidate>
-              <label for="f-name">Your name</label>
-              <input id="f-name" name="name" type="text" maxlength="80" autocomplete="name" required />
-              <label for="f-business">Business name</label>
-              <input id="f-business" name="business" type="text" maxlength="100" autocomplete="organization" required />
-              <label for="f-type">Type</label>
-              <select id="f-type" name="type">
-                <option value="Café">Café</option>
-                <option value="Restaurant">Restaurant</option>
-                <option value="Boutique Hotel">Boutique Hotel</option>
-                <option value="Houseboat">Houseboat</option>
-              </select>
-              <label for="f-phone">Phone or WhatsApp</label>
-              <input id="f-phone" name="phone" type="tel" maxlength="20" autocomplete="tel" required />
-              <label class="consent-row" for="f-consent">
-                <input id="f-consent" name="consent" type="checkbox" required />
-                <span>I agree to the <a class="consent-link" href="privacy.html">Privacy Policy</a> and consent to RMM using these details to contact me about a demo.</span>
-              </label>
-              <p class="form-error" id="form-error" role="alert" hidden></p>
-              <button type="submit" class="btn btn-primary btn-lg btn-full">Request a demo</button>
-              <p class="form-hint">We reply within [X hours] · Zero spam, DPDP Act compliant</p>
-            </form>
-            <div id="form-done" hidden>
-              <p class="done-title">Request saved.</p>
-              <p class="done-summary" id="done-summary"></p>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <a class="send-btn" id="wa-send" href="https://wa.me/[WHATSAPP_NUMBER]" target="_blank" rel="noreferrer">Send on WhatsApp →</a>
-                <button type="button" class="ghost-sm" id="copy-request">Copy details</button>
-                <button type="button" class="ghost-sm" id="reset-form">New request</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   </main>
 

@@ -7,10 +7,10 @@
 /assets/build/*
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/frames/*
+/3d/*
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/screens/*
+/draco/*
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/favicon.svg
