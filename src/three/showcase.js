@@ -7,13 +7,9 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
-const GLB_URL = "/3d/rmm_scene_v3.glb";
+const GLB_URL = "/3d/rmm_master_scene.glb";
 const HDR_URL = "/3d/twilight_env.hdr";
 const DRACO_PATH = "/draco/";
-
-const STAGE1 = "Stage1_QREgg_Root";
-const STAGE2 = "Stage2_Cloche_Root";
-const STAGE3 = "Stage3_HQCrown_Root";
 
 function clamp01(v) {
   return Math.min(1, Math.max(0, v));
@@ -127,78 +123,44 @@ export function createShowcase(canvas, options = {}) {
       for (const mat of mats) {
         if (!mat) continue;
         const name = mat.name || "";
-        if (name === "BrushedGold" || /brushed.?gold/i.test(name)) {
+        if (/brushed.?brass|qr.?brass|ring.?brass|brushed.?gold/i.test(name)) {
           mat.color?.set("#e8b254");
-          mat.metalness = 0.95;
-          mat.roughness = 0.2;
-          mat.envMapIntensity = 1.25;
+          mat.metalness = 0.94;
+          mat.roughness = 0.22;
+          mat.envMapIntensity = 1.3;
+          if ("emissiveIntensity" in mat) {
+            mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0, 0.55);
+          }
           mat.needsUpdate = true;
-        } else if (name === "SmokedGlassEgg" || /smoked.?glass/i.test(name)) {
-          mat.color?.set("#1a1f30");
-          if ("transmission" in mat) mat.transmission = 0.88;
-          if ("ior" in mat) mat.ior = 1.45;
-          if ("thickness" in mat && !mat.thickness) mat.thickness = 0.6;
-          mat.roughness = 0.06;
-          mat.metalness = 0;
-          mat.envMapIntensity = 0.9;
-          mat.transparent = true;
+        } else if (/obsidian/i.test(name)) {
+          mat.color?.set("#101014");
+          mat.metalness = 0.35;
+          mat.roughness = 0.20;
+          mat.envMapIntensity = 1.1;
           mat.needsUpdate = true;
-        } else if (name === "DalLakeWater" || /dal.?lake/i.test(name)) {
+        } else if (/dal.?water|dal.?lake/i.test(name)) {
           mat.color?.set("#090b14");
           mat.roughness = 0.08;
-          mat.metalness = 0.25;
-          mat.envMapIntensity = 0.75;
+          mat.metalness = 0.45;
+          mat.envMapIntensity = 0.85;
           mat.needsUpdate = true;
           waterMat = mat;
-        } else if (
-          name === "Zabarwan_Far_Mat" ||
-          name === "Zabarwan_Mid_Mat" ||
-          name === "Zabarwan_Near_Mat" ||
-          /zabarwan/i.test(name)
-        ) {
-          mat.color?.set("#0b0d17");
-          mat.roughness = 0.96;
-          mat.metalness = 0.0;
-          mat.envMapIntensity = 0.18;
-          if (mat.emissive) mat.emissive.set("#000000");
-          mat.emissiveIntensity = 0;
-          mat.needsUpdate = true;
-        } else if (
-          name === "QRGlowingGold" ||
-          name === "AmberCoreGlow" ||
-          name === "DistantLantern" ||
-          name === "GoldenEmberMote" ||
-          /qr.?glow|amber|lantern|mote|ember/i.test(name)
-        ) {
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.0, 1.6);
+        } else if (/gold.?glow|lantern|window.?glow|qr.?glow|amber|mote|ember/i.test(name)) {
+          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.2, 1.8);
           mat.needsUpdate = true;
         } else if ("emissiveIntensity" in mat) {
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0, 1.6);
+          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0, 1.2);
           mat.needsUpdate = true;
         }
       }
     });
   }
 
-  function applyStageMorph(p) {
-    const weights = stageWeights(p);
-    stageRoots.forEach((root, i) => {
+  function applyStageMorph(_p) {
+    // Master scene places Acts 1, 2, 3 along X (0, 9, 18) for continuous camera travel.
+    stageRoots.forEach((root) => {
       if (!root) return;
-      const w = weights[i];
-      const scale = Math.max(0.001, w);
-      root.scale.setScalar(scale);
-      // Subtle spin during metamorphosis windows
-      const transition =
-        i === 0
-          ? smoothstep(0.32, 0.4, p)
-          : i === 1
-            ? Math.max(
-                smoothstep(0.32, 0.4, p) * (1 - smoothstep(0.36, 0.42, p)),
-                smoothstep(0.64, 0.72, p)
-              )
-            : smoothstep(0.64, 0.72, p) * (1 - smoothstep(0.72, 0.78, p));
-      root.rotation.y = transition * Math.PI * 0.42 * (i % 2 === 0 ? 1 : -1);
-      root.visible = w > 0.012;
+      root.visible = true;
     });
   }
 
@@ -268,6 +230,9 @@ export function createShowcase(canvas, options = {}) {
 
       applyStageMorph(smoothProgress);
       syncCameraFromClip();
+      // Track hero point light smoothly along the camera's active act zone (X = 0..18)
+      heroGlow.position.set(renderCam.position.x, 1.8, 1.2);
+      goldKey.position.set(renderCam.position.x + 3.2, 5.5, 2.8);
     }
 
     if (composer) composer.render();
@@ -312,6 +277,7 @@ export function createShowcase(canvas, options = {}) {
 
       orbitRig = root.getObjectByName("Camera_Orbit_Rig") || null;
       mainCamera =
+        root.getObjectByName("rmm_camera") ||
         root.getObjectByName("MainCamera") ||
         gltf.cameras?.[0] ||
         null;
@@ -323,16 +289,12 @@ export function createShowcase(canvas, options = {}) {
       }
 
       stageRoots = [
-        root.getObjectByName(STAGE1),
-        root.getObjectByName(STAGE2),
-        root.getObjectByName(STAGE3),
+        root.getObjectByName("Act1_QR_Cube"),
+        root.getObjectByName("Act2_Brass_Cloche"),
+        root.getObjectByName("Act3_Houseboat"),
       ];
-      qrCore = root.getObjectByName("QR_ObsidianCore");
-      hqRings = [
-        root.getObjectByName("HQ_Ring_Inner"),
-        root.getObjectByName("HQ_Ring_Mid"),
-        root.getObjectByName("HQ_Ring_Outer"),
-      ];
+      qrCore = null;
+      hqRings = [];
 
       mixer = new THREE.AnimationMixer(root);
       const camClip =

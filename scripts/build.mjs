@@ -57,14 +57,14 @@ if (!fs.existsSync(favicon)) {
   console.warn("Warning: assets/favicon.svg missing from dist/");
 }
 
-const glb = path.join(dist, "3d", "rmm_scene_v3.glb");
+const glb = path.join(dist, "3d", "rmm_master_scene.glb");
 const hdr = path.join(dist, "3d", "twilight_env.hdr");
 const dracoDir = path.join(dist, "draco");
 const dracoCount = fs.existsSync(dracoDir)
   ? fs.readdirSync(dracoDir).filter((f) => !f.startsWith(".")).length
   : 0;
 
-if (!fs.existsSync(glb)) console.warn("Warning: 3d/rmm_scene_v3.glb missing from dist/");
+if (!fs.existsSync(glb)) console.warn("Warning: 3d/rmm_master_scene.glb missing from dist/");
 if (!fs.existsSync(hdr)) console.warn("Warning: 3d/twilight_env.hdr missing from dist/");
 
 const glbKb = fs.existsSync(glb) ? (fs.statSync(glb).size / 1024).toFixed(0) : "?";
