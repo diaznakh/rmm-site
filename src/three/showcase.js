@@ -74,6 +74,7 @@ export function createShowcase(canvas, options = {}) {
   let bloomPass = null;
   let mixer = null;
   let camAction = null;
+  let actActions = [];
   let moteAction = null;
   let camDuration = 10;
   let camTime = 0;
@@ -145,8 +146,12 @@ export function createShowcase(canvas, options = {}) {
           mat.envMapIntensity = 0.85;
           mat.needsUpdate = true;
           waterMat = mat;
-        } else if (/gold.?glow|lantern|window.?glow|qr.?glow|amber|mote|ember/i.test(name)) {
-          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.2, 1.8);
+        } else if (/window.?glow/i.test(name)) {
+          // Cabin panes sit close to camera; keep them warm amber instead of clipped white.
+          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.0, 0.62);
+          mat.needsUpdate = true;
+        } else if (/gold.?glow|lantern|qr.?glow|amber|mote|ember/i.test(name)) {
+          mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 1.0, 1.35);
           mat.needsUpdate = true;
         } else if ("emissiveIntensity" in mat) {
           mat.emissiveIntensity = Math.min(mat.emissiveIntensity || 0, 1.2);
@@ -192,6 +197,14 @@ export function createShowcase(canvas, options = {}) {
     );
     tmpQuat.setFromEuler(tmpEuler);
     renderCam.quaternion.multiply(tmpQuat);
+
+    // The houseboat is ~6m long and the authored camera sits ~6.5m away,
+    // which crops the hull. Dolly back once the camera reaches Act 3.
+    const boatFrame = smoothstep(0.74, 0.86, smoothProgress);
+    if (boatFrame > 0) {
+      renderCam.translateZ(boatFrame * 4.2);
+      renderCam.translateY(boatFrame * 0.15);
+    }
   }
 
   function tick() {
@@ -206,6 +219,9 @@ export function createShowcase(canvas, options = {}) {
     if (ready && mixer && camAction) {
       camTime = smoothProgress * camDuration;
       camAction.time = camTime;
+      for (const action of actActions) {
+        action.time = camTime;
+      }
       if (moteAction) {
         // Advance motes continuously even while camera is scrubbed
         moteAction.time =
@@ -298,11 +314,15 @@ export function createShowcase(canvas, options = {}) {
 
       mixer = new THREE.AnimationMixer(root);
       const camClip =
+        gltf.animations.find((a) => a.name === "rmm_camera") ||
         gltf.animations.find((a) => a.name === "MainCameraAction") ||
-        gltf.animations[0];
+        gltf.animations.find((a) => /camera/i.test(a.name));
       const moteClip = gltf.animations.find(
         (a) => a.name === "Particles_MotesAction"
       );
+      const actClips = ["Act1_QR_Cube", "Act2_Brass_Cloche", "Act3_Houseboat"]
+        .map((name) => gltf.animations.find((a) => a.name === name))
+        .filter(Boolean);
 
       if (camClip) {
         camDuration = camClip.duration || 10;
@@ -311,6 +331,13 @@ export function createShowcase(canvas, options = {}) {
         camAction.paused = true;
         camAction.time = 0;
       }
+      actActions = actClips.map((clip) => {
+        const action = mixer.clipAction(clip);
+        action.play();
+        action.paused = true;
+        action.time = 0;
+        return action;
+      });
       if (moteClip) {
         moteAction = mixer.clipAction(moteClip);
         moteAction.play();
