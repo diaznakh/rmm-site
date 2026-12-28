@@ -148,29 +148,15 @@ function syncWalkthroughHeight() {
 
 function updateScrollDriver() {
   if (!experience || !walkthrough) return;
-  const expRect = experience.getBoundingClientRect();
   const wtRect = walkthrough.getBoundingClientRect();
   const vh = window.innerHeight;
+  const expBottom = experience.getBoundingClientRect().bottom;
+  // Pause as soon as the sticky experience leaves the viewport
+  const pastWalkthrough = expBottom < vh * 0.55;
 
-  const pillars = document.getElementById("pillars");
-  const simulator = document.getElementById("simulator");
-  const inExperience = expRect.bottom > vh * 0.15 && expRect.top < vh;
-  const pastWalkthrough = wtRect.bottom < vh * 0.35;
-  // Keep canvas alive as atmospheric backdrop through pillars/simulator; idle deeper down
-  const deepContent = simulator
-    ? simulator.getBoundingClientRect().bottom < 0
-    : pastWalkthrough;
-  stage?.setIdle(deepContent || document.hidden);
-
-  // Dim devices / lift calm atmosphere once pillars enter view
-  if (pillars && stage) {
-    const pRect = pillars.getBoundingClientRect();
-    const pillarsVis = Math.min(
-      1,
-      Math.max(0, (vh - pRect.top) / (vh * 0.55))
-    );
-    stage.setAtmosphereDim(1 - pillarsVis * 0.45);
-  }
+  // Hard-stop WebGL once past walkthrough (native scroll FPS for the rest of the page)
+  stage?.setIdle(pastWalkthrough || document.hidden || reduceMotion);
+  experience?.classList.toggle("webgl-paused", pastWalkthrough);
 
   let t = -0.2;
   if (wtRect.top <= 72) {
@@ -179,13 +165,12 @@ function updateScrollDriver() {
   } else {
     const heroBlend = Math.min(
       1,
-      Math.max(0, (vh * 0.55 - (wtRect.top - vh * 0.45)) / (vh * 0.55))
+      Math.max(0, (vh * 0.45 - (wtRect.top - vh * 0.55)) / (vh * 0.45))
     );
     t = -0.2 + heroBlend * 0.2;
   }
 
-  // After walkthrough finishes, hold last chapter pose lightly faded via dim
-  if (pastWalkthrough && inExperience) t = 1;
+  if (pastWalkthrough) t = 1;
 
   stage?.setScrollProgress(t);
 
@@ -328,7 +313,6 @@ if (pulseCanvas) {
 
   initSimulator({
     onPulse(fromEl, toEl) {
-      stage?.triggerShockwave({ x: 0.6 + Math.random() * 0.5, z: 0.2 });
       if (reduceMotion || !fromEl || !toEl) return;
       const a = fromEl.getBoundingClientRect();
       const b = toEl.getBoundingClientRect();
@@ -348,11 +332,7 @@ if (pulseCanvas) {
     },
   });
 } else {
-  initSimulator({
-    onPulse() {
-      stage?.triggerShockwave({ x: 0.8, z: 0.3 });
-    },
-  });
+  initSimulator();
 }
 
 /* MacBook un-tilt for simulator */

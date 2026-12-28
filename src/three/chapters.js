@@ -134,106 +134,100 @@ export const CHAPTERS = [
   },
 ];
 
+function newVec(x, y, z) {
+  return { x, y, z };
+}
+
 /**
- * Camera / device pose keyframes.
- * Devices stay centre-right so left copy column never overlaps.
+ * Studio product-photography keyframes.
+ * Devices stay on the right half — left copy column never overlaps.
  */
 export function poseForChapter(ch, widthRatio = 1) {
   const narrow = widthRatio < 0.85;
-  const base = {
-    camPos: newVec(0.55, 0.55, narrow ? 5.6 : 4.9),
-    camTarget: newVec(1.05, 0.15, 0),
-    phonePos: newVec(1.15, 0.12, 0.2),
-    phoneRot: newVec(-0.12, -0.28, 0.02),
-    phoneScale: 1,
-    tabletPos: newVec(2.6, 0.2, -0.3),
-    tabletRot: newVec(-0.3, -0.18, 0),
-    tabletScale: 0.001,
-    phoneOpacity: 1,
-    tabletOpacity: 0,
-    coreOpacity: 0,
-  };
 
-  // Ch.13 houseboat — wider water vista, phone returns
+  // Ch.13 — phone returns, slight warm framing
   if (ch.index === 12) {
     return {
-      ...base,
-      camPos: newVec(0.2, 0.72, narrow ? 6.4 : 5.8),
-      camTarget: newVec(1.1, 0.05, 0),
-      phonePos: newVec(narrow ? 0.5 : 1.2, 0.05, 0.2),
-      phoneRot: newVec(-0.08, -0.28, 0.02),
-      phoneScale: narrow ? 0.9 : 1.0,
+      camPos: newVec(0.2, 0.35, narrow ? 5.4 : 4.7),
+      camTarget: newVec(1.15, 0.05, 0),
+      phonePos: newVec(narrow ? 0.55 : 1.2, 0.02, 0.15),
+      phoneRot: newVec(-0.08, -0.22, 0.02),
+      phoneScale: narrow ? 0.95 : 1.05,
+      tabletPos: newVec(2.8, 0.1, -0.6),
+      tabletRot: newVec(-0.2, -0.2, 0),
       tabletScale: 0.001,
-      tabletOpacity: 0,
     };
   }
 
   switch (ch.layout) {
-    case "phone":
-      return {
-        ...base,
-        // Upper-right 60% — leave left caption column open
-        phonePos: newVec(narrow ? 0.65 : 1.35, 0.12, 0.25),
-        phoneRot: newVec(-0.1, -0.32, 0.03),
-        phoneScale: narrow ? 0.9 : 1.0,
-        tabletScale: 0.001,
-        tabletOpacity: 0,
-      };
     case "both":
       return {
-        ...base,
-        // Pull back to frame phone (left-centre) + KDS tablet (right-centre)
-        camPos: newVec(0.15, 0.7, narrow ? 6.6 : 5.9),
-        camTarget: newVec(0.95, 0.15, 0),
-        phonePos: newVec(narrow ? -0.05 : 0.15, -0.05, 0.55),
-        phoneRot: newVec(-0.12, 0.38, -0.04),
-        phoneScale: narrow ? 0.72 : 0.82,
-        tabletPos: newVec(narrow ? 1.05 : 1.45, 0.28, -0.15),
-        tabletRot: newVec(-0.38, -0.42, 0.04),
+        camPos: newVec(0.1, 0.42, narrow ? 5.8 : 5.2),
+        camTarget: newVec(0.95, 0.08, 0),
+        phonePos: newVec(narrow ? 0.0 : 0.2, -0.08, 0.4),
+        phoneRot: newVec(-0.1, 0.35, -0.03),
+        phoneScale: narrow ? 0.78 : 0.88,
+        tabletPos: newVec(narrow ? 1.15 : 1.5, 0.18, -0.1),
+        tabletRot: newVec(-0.32, -0.38, 0.03),
         tabletScale: narrow ? 0.82 : 0.95,
-        tabletOpacity: 1,
       };
     case "tablet":
       return {
-        ...base,
-        camPos: newVec(0.55, 0.52, narrow ? 5.8 : 5.1),
-        camTarget: newVec(1.35, 0.16, 0),
-        // Phone glides off / fades — tablet takes centre-right
-        phonePos: newVec(narrow ? -1.2 : -0.85, -0.4, 0.2),
-        phoneRot: newVec(-0.2, 0.55, -0.08),
+        camPos: newVec(0.45, 0.38, narrow ? 5.3 : 4.7),
+        camTarget: newVec(1.25, 0.08, 0),
+        phonePos: newVec(narrow ? -1.4 : -1.1, -0.35, 0.3),
+        phoneRot: newVec(-0.15, 0.55, -0.08),
         phoneScale: 0.001,
-        phoneOpacity: 0,
-        tabletPos: newVec(narrow ? 0.95 : 1.35, 0.16, 0.05),
-        tabletRot: newVec(-0.22, -0.18, 0.01),
-        tabletScale: narrow ? 0.9 : 1.02,
-        tabletOpacity: 1,
+        tabletPos: newVec(narrow ? 0.9 : 1.25, 0.1, 0.05),
+        tabletRot: newVec(-0.2, -0.16, 0.01),
+        tabletScale: narrow ? 0.95 : 1.08,
       };
-    default:
-      return base;
+    case "phone":
+    default: {
+      // Varied 3/4 studio poses per chapter index
+      const i = ch.index % 6;
+      const yaw = -0.28 + (i % 3) * 0.06;
+      const pitch = -0.1 + (i % 2) * 0.04;
+      return {
+        camPos: newVec(0.35, 0.32, narrow ? 5.2 : 4.55),
+        camTarget: newVec(1.15, 0.05, 0),
+        phonePos: newVec(narrow ? 0.6 : 1.25, 0.02 + (i % 3) * 0.02, 0.2),
+        phoneRot: newVec(pitch, yaw, 0.02),
+        phoneScale: narrow ? 0.95 : 1.08,
+        tabletPos: newVec(2.6, 0.15, -0.5),
+        tabletRot: newVec(-0.25, -0.2, 0),
+        tabletScale: 0.001,
+      };
+    }
   }
 }
 
+/** Hero: phone + angled tablet — Apple-style studio composition, right half. */
 export function heroPose(widthRatio = 1) {
-  const narrow = widthRatio < 0.85;
+  const narrow = widthRatio < 0.72;
+  if (narrow) {
+    // Mobile: devices in upper band only; lower half is copy
+    return {
+      camPos: newVec(0.0, 1.35, 5.4),
+      camTarget: newVec(0.5, 1.05, 0),
+      phonePos: newVec(0.0, 1.0, 0.25),
+      phoneRot: newVec(-0.08, -0.25, 0.02),
+      phoneScale: 0.62,
+      tabletPos: newVec(0.95, 1.15, -0.3),
+      tabletRot: newVec(-0.28, -0.35, 0.03),
+      tabletScale: 0.5,
+    };
+  }
   return {
-    // Low over water, looking slightly up at centre-right core
-    camPos: newVec(narrow ? 0.05 : 0.1, 0.48, narrow ? 5.6 : 5.15),
-    camTarget: newVec(narrow ? 1.55 : 1.85, 0.22, 0),
-    // Devices hidden — sculptural core is the hero focal
-    phonePos: newVec(2.8, 0.2, -0.5),
-    phoneRot: newVec(-0.2, -0.3, 0),
-    phoneScale: 0.001,
-    tabletPos: newVec(3.4, 0.2, -0.8),
-    tabletRot: newVec(-0.3, -0.2, 0),
-    tabletScale: 0.001,
-    phoneOpacity: 0,
-    tabletOpacity: 0,
-    coreOpacity: 1,
+    camPos: newVec(0.15, 0.4, 4.9),
+    camTarget: newVec(1.15, 0.1, 0),
+    phonePos: newVec(0.75, 0.05, 0.35),
+    phoneRot: newVec(-0.12, -0.32, 0.04),
+    phoneScale: 0.98,
+    tabletPos: newVec(1.75, 0.22, -0.25),
+    tabletRot: newVec(-0.35, -0.4, 0.05),
+    tabletScale: 0.88,
   };
-}
-
-function newVec(x, y, z) {
-  return { x, y, z };
 }
 
 export function lerpPose(a, b, t) {
@@ -252,9 +246,6 @@ export function lerpPose(a, b, t) {
     tabletPos: lv(a.tabletPos, b.tabletPos),
     tabletRot: lv(a.tabletRot, b.tabletRot),
     tabletScale: l(a.tabletScale, b.tabletScale),
-    phoneOpacity: l(a.phoneOpacity ?? 1, b.phoneOpacity ?? 1),
-    tabletOpacity: l(a.tabletOpacity ?? 1, b.tabletOpacity ?? 1),
-    coreOpacity: l(a.coreOpacity ?? 0, b.coreOpacity ?? 0),
   };
 }
 

@@ -1,22 +1,22 @@
 :root {
-  --bg: #0a0908;
-  --bg-elevated: #12100e;
-  --bg-translucent: rgba(10, 9, 8, 0.72);
-  --surface: rgba(22, 19, 16, 0.78);
-  --surface-solid: #161310;
-  --surface-2: rgba(32, 27, 22, 0.92);
-  --ink: #f4efe6;
-  --muted: rgba(244, 239, 230, 0.64);
-  --faint: rgba(244, 239, 230, 0.4);
-  --border: rgba(244, 239, 230, 0.1);
-  --border-strong: rgba(201, 162, 39, 0.45);
-  --gold: #c9a227;
-  --gold-bright: #f0d78c;
-  --gold-soft: rgba(201, 162, 39, 0.14);
+  --bg: #07080c;
+  --bg-elevated: #0e1016;
+  --bg-translucent: rgba(7, 8, 12, 0.78);
+  --surface: rgba(16, 18, 24, 0.82);
+  --surface-solid: #12141c;
+  --surface-2: rgba(22, 24, 32, 0.94);
+  --ink: #f2efe8;
+  --muted: rgba(242, 239, 232, 0.62);
+  --faint: rgba(242, 239, 232, 0.38);
+  --border: rgba(242, 239, 232, 0.1);
+  --border-strong: rgba(196, 165, 116, 0.4);
+  --gold: #c4a574;
+  --gold-bright: #e8d4a8;
+  --gold-soft: rgba(196, 165, 116, 0.12);
   --ok: #4ade80;
   --warn: #fbbf24;
   --err: #f87171;
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --max-w: 1180px;
   --sans: "Sora", system-ui, sans-serif;
@@ -336,7 +336,12 @@ h2 em {
 .experience {
   position: relative;
   z-index: 10;
-  background: #07060c;
+  /* Clean dark studio — CSS only, zero GPU sky/water shaders */
+  background:
+    radial-gradient(ellipse 70% 55% at 72% 42%, rgba(196, 165, 116, 0.07), transparent 58%),
+    radial-gradient(ellipse 55% 50% at 18% 70%, rgba(120, 140, 180, 0.05), transparent 55%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(8, 10, 16, 0.9), transparent 50%),
+    #07080c;
 }
 .experience-sticky {
   position: sticky;
@@ -344,6 +349,10 @@ h2 em {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse 65% 55% at 70% 45%, rgba(196, 165, 116, 0.08), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 20% 75%, rgba(100, 120, 160, 0.06), transparent 55%),
+    #07080c;
 }
 #webgl-stage {
   position: absolute;
@@ -352,6 +361,12 @@ h2 em {
   height: 100%;
   display: block;
   z-index: 1;
+  background: transparent;
+  transition: opacity 0.45s var(--ease);
+}
+.experience.webgl-paused #webgl-stage {
+  opacity: 0;
+  pointer-events: none;
 }
 .no-webgl #webgl-stage {
   display: none;
@@ -373,13 +388,13 @@ h2 em {
 }
 
 .hero-hud {
-  /* Strict left column — never overlaps centre-right 3D focal */
-  max-width: 440px;
-  width: min(440px, 100%);
+  /* Clean 2-col: left editorial column, right half reserved for 3D devices */
+  max-width: 480px;
+  width: min(480px, 100%);
   margin: 0;
-  padding-right: 12px;
+  padding-right: 16px;
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(14px);
   transition:
     opacity 0.45s var(--ease),
     transform 0.45s var(--ease);
@@ -391,9 +406,9 @@ h2 em {
   pointer-events: auto;
 }
 .hero-hud h1 {
-  font-size: clamp(2.4rem, 5.5vw, 4.2rem);
-  margin-bottom: 16px;
-  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  font-size: clamp(2.35rem, 5.2vw, 3.85rem);
+  margin-bottom: 18px;
+  letter-spacing: -0.02em;
 }
 .hero-hud .lede {
   margin-bottom: 22px;
@@ -1378,19 +1393,25 @@ h2 em {
     padding-bottom: 120px;
     padding-top: calc(var(--header-h) + 12px);
   }
-  /* Strong bottom scrim so copy never collides with 3D / fallback devices */
+  /* Strong bottom scrim — devices live in upper half, copy in lower third */
   .hero-hud.is-active,
   .chapter-copy.is-active {
     background: linear-gradient(
       180deg,
-      transparent 0%,
-      rgba(7, 6, 12, 0.82) 18%,
-      rgba(7, 6, 12, 0.92) 100%
+      rgba(7, 8, 12, 0) 0%,
+      rgba(7, 8, 12, 0.88) 22%,
+      rgba(7, 8, 12, 0.96) 100%
     );
-    padding: 28px 12px 14px 0;
+    padding: 36px 12px 14px 0;
     border-radius: 0;
     width: 100%;
     max-width: 100%;
+  }
+  .hero-hud .lede {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .no-webgl .device-fallback {
     align-items: flex-start;
@@ -1414,9 +1435,15 @@ h2 em {
   .fb-tablet {
     width: min(300px, 88vw);
   }
-  /* Mobile hero: copy pinned to lower third; 3D reads above the scrim */
+  /* Mobile: upper band for 3D, lower half for copy — no overlap */
   .experience-hud {
     justify-content: flex-end;
+    padding-top: 48vh;
+  }
+  .hero-hud.is-active,
+  .chapter-copy.is-active {
+    background: rgba(7, 8, 12, 0.94);
+    padding-top: 18px;
   }
   .hero-hud.is-active {
     margin-top: auto;
@@ -1424,9 +1451,17 @@ h2 em {
   .hero-meta {
     display: none;
   }
+  .hero-hud h1 {
+    font-size: clamp(1.85rem, 8vw, 2.25rem);
+  }
   .hero-hud .lede {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     max-width: 34ch;
+    margin-bottom: 14px;
+  }
+  .chapter-copy {
+    top: auto;
+    max-height: 42vh;
   }
 }
 
